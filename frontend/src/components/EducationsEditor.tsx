@@ -233,7 +233,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
               onClick={toggleNewInProgress}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
                 newInProgress
-                  ? 'bg-accent/15 border-accent text-accent-light'
+                  ? 'bg-accent-solid/15 border-accent text-accent-light'
                   : 'bg-surface-100 border-surface-border text-txt-secondary hover:text-txt-primary'
               }`}
             >
@@ -251,7 +251,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
               <button
                 type="button"
                 onClick={addEducation}
-                className="px-3 py-1 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold"
+                className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold"
               >
                 {t('profile.saveEducation')}
               </button>
@@ -327,7 +327,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                     onClick={toggleEditInProgress}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
                       editInProgress
-                        ? 'bg-accent/15 border-accent text-accent-light'
+                        ? 'bg-accent-solid/15 border-accent text-accent-light'
                         : 'bg-surface-100 border-surface-border text-txt-secondary hover:text-txt-primary'
                     }`}
                   >
@@ -348,7 +348,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                     <button
                       type="button"
                       onClick={saveEdit}
-                      className="px-3 py-1 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1"
+                      className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1"
                     >
                       <Check className="w-3.5 h-3.5" />
                       {t('common.save')}

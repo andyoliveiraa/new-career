@@ -461,7 +461,7 @@ export const CVBuilderView: React.FC = () => {
             type="button"
             onClick={handleSaveTemplate}
             disabled={saving}
-            className="h-9 flex items-center gap-1.5 px-4 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-medium transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="h-9 flex items-center gap-1.5 px-4 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-medium transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <Save className="w-3.5 h-3.5" />
             {saving ? t('common.saving') : t('common.save')}
@@ -579,7 +579,7 @@ export const CVBuilderView: React.FC = () => {
                       onClick={() => updateTemplateField('layout', layoutOpt.id as any)}
                       className={`w-full p-3 rounded-lg border text-start transition-colors ${
                         selectedTemplate?.layout === layoutOpt.id
-                          ? 'border-accent bg-accent/10'
+                          ? 'border-accent bg-accent-solid/10'
                           : 'border-surface-border bg-surface-200/50 hover:bg-surface-200'
                       }`}
                     >
@@ -610,7 +610,7 @@ export const CVBuilderView: React.FC = () => {
                         onClick={() => updateTemplateField('font_size_scale', scale.id as any)}
                         className={`h-8 text-xs rounded-lg border font-medium transition-colors ${
                           selectedTemplate?.font_size_scale === scale.id
-                            ? 'border-accent bg-accent/10 text-accent-light'
+                            ? 'border-accent bg-accent-solid/10 text-accent-light'
                             : 'border-surface-border bg-surface-200 text-txt-secondary hover:text-txt-primary'
                         }`}
                       >
@@ -651,7 +651,7 @@ export const CVBuilderView: React.FC = () => {
                             onClick={() => handleToggleBlock(blockKey)}
                             title={isVisible ? t('cvBuilder.hideBlock') : t('cvBuilder.showBlock')}
                             className={`p-1 rounded-md transition-colors ${
-                              isVisible ? 'text-accent-light hover:bg-accent/10' : 'text-txt-muted hover:bg-surface-300'
+                              isVisible ? 'text-accent-light hover:bg-accent-solid/10' : 'text-txt-muted hover:bg-surface-300'
                             }`}
                           >
                             {isVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -723,7 +723,7 @@ export const CVBuilderView: React.FC = () => {
                         title={preset.fullName}
                         className={`flex items-center gap-1.5 p-1.5 rounded-lg border text-start text-[11px] transition-colors ${
                           selectedTemplate?.accent_color?.toLowerCase() === preset.hex.toLowerCase()
-                            ? 'border-accent bg-accent/10 font-medium text-txt-primary'
+                            ? 'border-accent bg-accent-solid/10 font-medium text-txt-primary'
                             : 'border-surface-border bg-surface-200 hover:bg-surface-300 text-txt-secondary'
                         }`}
                       >
@@ -879,7 +879,7 @@ export const CVBuilderView: React.FC = () => {
                           }}
                           className={`w-full p-5 rounded-lg border border-dashed text-center transition-colors flex flex-col items-center gap-2 ${
                             isDraggingPhoto
-                              ? 'border-accent bg-accent/10 text-txt-primary'
+                              ? 'border-accent bg-accent-solid/10 text-txt-primary'
                               : 'border-surface-border bg-surface-200/50 hover:bg-surface-200 text-txt-secondary hover:text-txt-primary'
                           }`}
                         >
@@ -1268,7 +1268,7 @@ export const CVBuilderView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold"
+                  className="px-4 py-1.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold"
                 >
                   {t('cvBuilder.createTemplateBtn')}
                 </button>

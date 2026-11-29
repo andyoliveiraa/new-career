@@ -258,7 +258,7 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background text-txt-primary flex flex-col font-sans selection:bg-accent selection:text-white">
+    <div className="min-h-screen bg-background text-txt-primary flex flex-col font-sans selection:bg-accent-solid selection:text-white">
       <Navbar
         activeTab={activeTab}
         setActiveTab={(tab: string) => setActiveTab(tab as any)}

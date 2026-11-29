@@ -39,7 +39,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
     <main className="grid min-h-screen bg-background lg:grid-cols-[minmax(0,1fr)_minmax(420px,520px)]">
       <section className="relative hidden overflow-hidden border-r border-surface-border bg-surface-100 p-10 lg:flex lg:flex-col lg:justify-between xl:p-16">
         <div className="relative z-10 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent text-sm font-semibold text-background">NC</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-solid text-sm font-semibold text-white">NC</span>
           <span className="font-display text-lg font-semibold text-txt-primary">{t('auth.brandName')}</span>
         </div>
         <div className="relative z-10 max-w-xl">
@@ -52,7 +52,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
           </p>
         </div>
         <div className="relative z-10 flex items-center gap-3 text-xs text-txt-muted">
-          <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-accent-solid" aria-hidden="true" />
           <span>Private by design</span>
         </div>
         <div className="pointer-events-none absolute bottom-24 right-16 h-64 w-64 rounded-full border border-mauve/30" aria-hidden="true" />
@@ -66,7 +66,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
           <div className="mb-8 lg:hidden">
             <div className="mb-5 flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-sm font-semibold text-background">NC</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent-solid text-sm font-semibold text-white">NC</span>
               <span className="font-display text-lg font-semibold text-txt-primary">{t('auth.brandName')}</span>
             </div>
             <p className="text-sm text-txt-secondary">{t('auth.brandSubtitle')}</p>
@@ -93,7 +93,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
               <label htmlFor="login-password" className="mb-2 block text-sm font-medium text-txt-secondary">{t('auth.passwordLabel')}</label>
               <input id="login-password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('auth.passwordPlaceholder')} className="nc-control w-full px-3.5 text-sm transition-colors focus:border-accent focus:outline-none" />
             </div>
-            <button type="submit" disabled={loading} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-background transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={loading} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-accent-solid px-4 text-sm font-semibold text-background transition-colors hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-background/30 border-t-background" aria-label={t('app.loadingApp')} /> : <><span>{t('auth.loginButton')}</span><LogIn className="h-4 w-4" aria-hidden="true" /></>}
             </button>
           </form>

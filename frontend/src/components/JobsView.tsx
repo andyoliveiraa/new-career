@@ -150,7 +150,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+            className="px-3 py-1.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
             {t('jobs.addJob')}
@@ -330,7 +330,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                         </span>
                       )}
                       {j.match_score !== undefined && j.match_score !== null && (
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-accent/10 text-accent-light rounded border border-accent/20 flex items-center gap-1">
+                        <span className="px-2 py-0.5 text-[10px] font-bold bg-accent-solid/10 text-accent-light rounded border border-accent/20 flex items-center gap-1">
                           <Sparkles className="w-3 h-3" />
                           {t('jobs.matchSuffix', { score: Math.round(j.match_score) })}
                         </span>
@@ -409,7 +409,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenJobAI(j)}
-                      className="px-3 py-1.5 text-xs font-medium bg-accent hover:bg-accent-hover text-white rounded-lg transition-colors flex items-center gap-1 shadow-sm"
+                      className="px-3 py-1.5 text-xs font-medium bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg transition-colors flex items-center gap-1 shadow-sm"
                     >
                       <Sparkles className="w-3 h-3" />
                       {t('dashboard.aiStudio')}
@@ -615,7 +615,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                 <button
                   type="submit"
                   disabled={addingJob}
-                  className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+                  className="px-4 py-2 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold disabled:opacity-50"
                 >
                   {addingJob ? t('common.saving') : t('jobs.modalSave')}
                 </button>

@@ -280,7 +280,7 @@ export const SettingsView: React.FC = () => {
           type="button"
           onClick={handleSaveSettings}
           disabled={saving}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-hover text-white rounded-xl text-xs font-semibold transition-colors shadow-sm disabled:opacity-50"
+          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-xl text-xs font-semibold transition-colors shadow-sm disabled:opacity-50"
         >
           {saving ? (
             <>
@@ -325,7 +325,7 @@ export const SettingsView: React.FC = () => {
                 onClick={() => handleLanguageSelect(lang.code)}
                 className={`p-2.5 rounded-xl border text-center transition-all ${
                   isSelected
-                    ? 'border-accent bg-accent/10 text-txt-primary font-semibold ring-1 ring-accent'
+                    ? 'border-accent bg-accent-solid/10 text-txt-primary font-semibold ring-1 ring-accent'
                     : 'border-surface-border bg-surface-200/50 text-txt-secondary hover:bg-surface-200 hover:text-txt-primary'
                 }`}
               >
@@ -497,7 +497,7 @@ export const SettingsView: React.FC = () => {
       <div className="bg-surface-100 border border-surface-border rounded-2xl p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent-light">
+            <div className="w-10 h-10 rounded-xl bg-accent-solid/10 border border-accent/20 flex items-center justify-center text-accent-light">
               <Key className="w-5 h-5" />
             </div>
             <div>
@@ -663,7 +663,7 @@ export const SettingsView: React.FC = () => {
                 onClick={() => handleFieldChange('primary_ai_provider', opt.id)}
                 className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                   isSelected
-                    ? 'border-accent bg-accent/5 ring-1 ring-accent'
+                    ? 'border-accent bg-accent-solid/5 ring-1 ring-accent'
                     : 'border-surface-border bg-surface-200/50 hover:bg-surface-200'
                 }`}
               >

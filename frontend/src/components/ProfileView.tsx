@@ -164,7 +164,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm shrink-0"
+          className="px-4 py-2 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm shrink-0"
         >
           {savedSuccess ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Save className="w-4 h-4" />}
           {saving ? t('common.saving') : savedSuccess ? t('common.saved') : t('profile.saveChanges')}
@@ -340,7 +340,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
                 <button type="button" onClick={() => setShowAddProj(false)} className="px-2.5 py-1 text-xs text-txt-secondary hover:text-txt-primary">
                   {t('common.cancel')}
                 </button>
-                <button type="button" onClick={addProject} className="px-3 py-1 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold">
+                <button type="button" onClick={addProject} className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold">
                   {t('profile.saveProject')}
                 </button>
               </div>

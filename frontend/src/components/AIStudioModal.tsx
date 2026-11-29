@@ -218,7 +218,7 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
                     type="button"
                     onClick={handleRunAnalysis}
                     disabled={loading}
-                    className="px-5 py-2.5 bg-accent hover:bg-accent-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
+                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
                   >
                     {loading ? t('aiStudio.fitRunning') : t('aiStudio.fitRunBtn')}
                   </button>
@@ -323,7 +323,7 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
                     type="button"
                     onClick={handleTailorCV}
                     disabled={loading}
-                    className="px-5 py-2.5 bg-accent hover:bg-accent-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
+                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
                   >
                     {loading ? t('aiStudio.cvAdapting') : t('aiStudio.cvAdaptBtn')}
                   </button>
@@ -358,7 +358,7 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
                     <div className="text-xs font-bold text-txt-muted uppercase">{t('aiStudio.highlightedSkills')}</div>
                     <div className="flex flex-wrap gap-1.5">
                       {tailorResult.highlighted_skills.map((s, idx) => (
-                        <span key={idx} className="px-2 py-0.5 text-xs rounded bg-accent/10 border border-accent/20 text-accent-light font-medium">
+                        <span key={idx} className="px-2 py-0.5 text-xs rounded bg-accent-solid/10 border border-accent/20 text-accent-light font-medium">
                           {s}
                         </span>
                       ))}
@@ -384,7 +384,7 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
                     type="button"
                     onClick={handleGenerateCover}
                     disabled={loading}
-                    className="px-5 py-2.5 bg-accent hover:bg-accent-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
+                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
                   >
                     {loading ? t('aiStudio.coverGenerating') : t('aiStudio.coverGenerateBtn')}
                   </button>
@@ -444,7 +444,7 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
                     type="button"
                     onClick={handleGenerateInterviewPrep}
                     disabled={loading}
-                    className="px-5 py-2.5 bg-accent hover:bg-accent-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
+                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
                   >
                     {loading ? t('aiStudio.interviewGenerating') : t('aiStudio.interviewGenerateBtn')}
                   </button>

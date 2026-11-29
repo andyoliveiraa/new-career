@@ -19,6 +19,8 @@
   --surface-base: #26213b;
   --surface-raised: #332844;
   --border-subtle: #654d62;
+  --color-action-solid: #9a4c95;
+  --color-action-solid-hover: #7f3e7b;
 }
 
 * {

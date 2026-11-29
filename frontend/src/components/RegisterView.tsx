@@ -56,7 +56,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin, onO
     <main className="grid min-h-screen bg-background lg:grid-cols-[minmax(0,1fr)_minmax(460px,560px)]">
       <section className="relative hidden overflow-hidden border-r border-surface-border bg-surface-100 p-10 lg:flex lg:flex-col lg:justify-between xl:p-16">
         <div className="relative z-10 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent text-sm font-semibold text-white">NC</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-solid text-sm font-semibold text-white">NC</span>
           <span className="font-display text-lg font-semibold text-txt-primary">{t('auth.brandName')}</span>
         </div>
         <div className="relative z-10 max-w-xl">
@@ -78,7 +78,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin, onO
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <div className="mb-8 lg:hidden">
             <div className="mb-5 flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-sm font-semibold text-white">NC</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent-solid text-sm font-semibold text-white">NC</span>
               <span className="font-display text-lg font-semibold text-txt-primary">{t('auth.brandName')}</span>
             </div>
             <p className="text-sm text-txt-secondary">{t('auth.registerPageSubtitle')}</p>
@@ -122,7 +122,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin, onO
                 <input id="register-confirm" type="password" required autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t('auth.confirmPasswordPlaceholder')} className="nc-control w-full px-3.5 text-sm focus:border-accent focus:outline-none" />
               </div>
             </div>
-            <button type="submit" disabled={loading} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={loading} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-accent-solid px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-50">
               {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-label={t('app.loadingApp')} /> : <><span>{t('auth.registerButton')}</span><UserPlus className="h-4 w-4" aria-hidden="true" /></>}
             </button>
           </form>

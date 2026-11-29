@@ -168,7 +168,7 @@ export const ExperiencesEditor: React.FC<ExperiencesEditorProps> = ({
             <button
               type="button"
               onClick={addExperience}
-              className="px-3 py-1 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold"
+              className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold"
             >
               {t('profile.addExperience')}
             </button>
@@ -241,7 +241,7 @@ export const ExperiencesEditor: React.FC<ExperiencesEditorProps> = ({
                   <button
                     type="button"
                     onClick={saveEdit}
-                    className="px-3 py-1 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1"
+                    className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1"
                   >
                     <Check className="w-3.5 h-3.5" />
                     {t('common.save')}

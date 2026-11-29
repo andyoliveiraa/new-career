@@ -45,7 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, statsTo
           onClick={() => handleSelectTab('dashboard')}
           aria-label={t('nav.dashboard')}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-sm font-semibold text-background">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent-solid text-sm font-semibold text-white">
             NC
           </span>
           <span className="hidden sm:block">
