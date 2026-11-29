@@ -148,12 +148,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
   ];
 
   return (
-    <div className="min-h-screen bg-[#090d16] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       {/* Top bar */}
       <header className="border-b border-surface-border bg-surface-100/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-accent" />
+            <div aria-hidden="true"><ShieldCheck className="w-5 h-5 text-accent" /></div>
             <span className="font-semibold text-txt-primary text-sm">Admin</span>
             <span className="text-surface-border text-sm">·</span>
             <span className="text-txt-secondary text-sm">New Career</span>
@@ -164,25 +164,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
               disabled={loading}
               className="inline-flex items-center gap-1.5 text-xs text-txt-secondary hover:text-txt-primary border border-surface-border rounded-lg px-2.5 py-1.5 transition-colors disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw aria-hidden="true" className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Atualizar
             </button>
             <button
               onClick={onLogout}
               className="inline-flex items-center gap-1.5 text-xs text-txt-secondary hover:text-red-400 border border-surface-border rounded-lg px-2.5 py-1.5 transition-colors"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut aria-hidden="true" className="w-3.5 h-3.5" />
               Terminar Sessão
             </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {/* Error banner */}
         {error && (
           <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-sm text-red-400">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
             {error}
           </div>
         )}
@@ -198,7 +198,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
                   <p className="text-2xl font-bold text-txt-primary tabular-nums mt-1">{loading ? '—' : kpi.value}</p>
                 </div>
                 <div className="w-9 h-9 rounded-lg bg-surface-200 border border-surface-border flex items-center justify-center shrink-0">
-                  <Icon className={`w-4 h-4 ${kpi.color}`} />
+                  <Icon aria-hidden="true" className={`w-4 h-4 ${kpi.color}`} />
                 </div>
               </div>
             );
@@ -210,15 +210,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
           {/* Table header */}
           <div className="px-4 py-3 border-b border-surface-border flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-accent" />
-              <h2 className="text-sm font-semibold text-txt-primary">Utilizadores Registados</h2>
+              <Users aria-hidden="true" className="w-4 h-4 text-accent" />
+              <h1 className="text-sm font-semibold text-txt-primary">Utilizadores Registados</h1>
               <span className="text-xs text-txt-muted bg-surface-200 border border-surface-border rounded-md px-2 py-0.5 tabular-nums">
                 {filtered.length}
               </span>
             </div>
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-txt-muted" />
+              <Search aria-hidden="true" className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-txt-muted" />
+              <label htmlFor="admin-user-search" className="sr-only">Pesquisar utilizadores</label>
               <input
+                id="admin-user-search"
                 type="search"
                 placeholder="Nome ou email..."
                 value={search}
@@ -282,14 +284,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
                       </td>
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1 text-xs text-txt-secondary bg-surface-200 border border-surface-border rounded px-1.5 py-0.5">
-                          <Globe className="w-3 h-3" />
+                          <Globe aria-hidden="true" className="w-3 h-3" />
                           {LANG_LABELS[user.preferred_language] ?? user.preferred_language}
                         </span>
                       </td>
                       <td className="px-4 py-3">
                         {user.has_completed_onboarding ? (
                           <span className="inline-flex items-center gap-1 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded px-1.5 py-0.5">
-                            <CheckCircle2 className="w-3 h-3" />
+                            <CheckCircle2 aria-hidden="true" className="w-3 h-3" />
                             Sim
                           </span>
                         ) : (
@@ -316,14 +318,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
                   disabled={page === 1}
                   className="p-1.5 rounded-lg border border-surface-border text-txt-secondary hover:text-txt-primary disabled:opacity-40 transition-colors"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <ChevronLeft aria-hidden="true" className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   className="p-1.5 rounded-lg border border-surface-border text-txt-secondary hover:text-txt-primary disabled:opacity-40 transition-colors"
                 >
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight aria-hidden="true" className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -334,7 +336,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
         {metrics && (
           <div className="bg-surface-100 border border-surface-border rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck className="w-4 h-4 text-accent" />
+              <ShieldCheck aria-hidden="true" className="w-4 h-4 text-accent" />
               <h2 className="text-sm font-semibold text-txt-primary">Métricas da Plataforma (acumulado)</h2>
             </div>
             {(() => {

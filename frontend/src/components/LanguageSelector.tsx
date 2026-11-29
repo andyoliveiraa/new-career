@@ -10,30 +10,16 @@ interface LanguageSelectorProps {
   className?: string;
 }
 
-export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
-  value,
-  onChange,
-  ariaLabel = 'Language',
-  compact = false,
-  className = '',
-}) => {
-  return (
-    <div className={`inline-flex items-center gap-1.5 ${className}`}>
-      <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-      <select
-        aria-label={ariaLabel}
-        value={value}
-        onChange={(e) => onChange(e.target.value as LanguageCode)}
-        className={`bg-slate-900/90 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500 transition-colors cursor-pointer ${
-          compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1.5 text-xs'
-        }`}
-      >
-        {LANGUAGES.map((lang) => (
-          <option key={lang.code} value={lang.code} className="bg-slate-900 text-slate-100">
-            {lang.nativeName}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-};
+export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange, ariaLabel = 'Language', compact = false, className = '' }) => (
+  <div className={`inline-flex items-center gap-2 ${className}`}>
+    <Globe className="h-4 w-4 shrink-0 text-txt-muted" aria-hidden="true" />
+    <select
+      aria-label={ariaLabel}
+      value={value}
+      onChange={(e) => onChange(e.target.value as LanguageCode)}
+      className={`rounded-md border border-surface-border bg-surface-100 text-txt-secondary transition-colors hover:border-accent focus:border-accent focus:outline-none ${compact ? 'px-2 py-1 text-xs' : 'min-h-9 px-3 py-1.5 text-xs'}`}
+    >
+      {LANGUAGES.map((lang) => <option key={lang.code} value={lang.code}>{lang.nativeName}</option>)}
+    </select>
+  </div>
+);

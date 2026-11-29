@@ -48,7 +48,7 @@ export const CVBuilderView: React.FC = () => {
 
   const presetColors = [
     { name: t('cvBuilder.colorSlateDark'), fullName: t('cvBuilder.colorSlateDark'), hex: '#1e293b' },
-    { name: t('cvBuilder.colorBlue'), fullName: t('cvBuilder.colorBlue'), hex: '#2563eb' },
+    { name: t('cvBuilder.colorBlue'), fullName: t('cvBuilder.colorBlue'), hex: '#9a4c95' },
     { name: t('cvBuilder.colorSlate'), fullName: t('cvBuilder.colorSlate'), hex: '#475569' },
     { name: t('cvBuilder.colorEmerald'), fullName: t('cvBuilder.colorEmerald'), hex: '#059669' },
     { name: t('cvBuilder.colorTeal'), fullName: t('cvBuilder.colorTeal'), hex: '#0f766e' },
@@ -272,7 +272,7 @@ export const CVBuilderView: React.FC = () => {
       const created = await api.createCVTemplate({
         name: cleanName,
         layout: 'classic_ats',
-        accent_color: '#2563eb',
+        accent_color: '#9a4c95',
         font_family: 'Inter',
         font_size_scale: 'normal',
         has_photo: false,
@@ -699,7 +699,7 @@ export const CVBuilderView: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
-                        value={selectedTemplate?.accent_color || '#2563eb'}
+                        value={selectedTemplate?.accent_color || '#9a4c95'}
                         onChange={(e) => updateTemplateField('accent_color', e.target.value)}
                         className="w-6 h-6 rounded cursor-pointer border border-surface-border bg-transparent"
                         title={t('cvBuilder.freeColorPicker')}
@@ -709,7 +709,7 @@ export const CVBuilderView: React.FC = () => {
                         value={selectedTemplate?.accent_color || ''}
                         onChange={(e) => updateTemplateField('accent_color', e.target.value)}
                         className="w-20 h-7 text-[11px] font-mono bg-surface-200 border border-surface-border rounded-md px-2 text-txt-primary text-center"
-                        placeholder="#2563eb"
+                        placeholder="#9a4c95"
                       />
                     </div>
                   </div>

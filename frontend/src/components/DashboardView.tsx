@@ -2,6 +2,7 @@ import React from 'react';
 import type { AnalyticsSummary, ApplicationStats, Job } from '../types';
 import { Activity, Briefcase, Send, Users, CheckCircle2, XCircle, Search, ArrowRight, ShieldCheck, Clock, Sparkles, FileText, MessageSquare } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import type { TranslationKey } from '../i18n';
 
 interface DashboardViewProps {
   stats: ApplicationStats;
@@ -11,247 +12,73 @@ interface DashboardViewProps {
   onOpenJobAI: (job: Job) => void;
 }
 
-export const DashboardView: React.FC<DashboardViewProps> = ({
-  stats,
-  recentJobs,
-  analyticsSummary,
-  onNavigateTab,
-  onOpenJobAI,
-}) => {
+export const DashboardView: React.FC<DashboardViewProps> = ({ stats, recentJobs, analyticsSummary, onNavigateTab, onOpenJobAI }) => {
   const { t } = useLanguage();
-
   const cards = [
-    { label: t('dashboard.kpiTotal'), value: stats.total_jobs, icon: Briefcase, color: 'text-blue-400' },
-    { label: t('dashboard.kpiAvailable'), value: stats.disponivel, icon: Clock, color: 'text-amber-400' },
-    { label: t('dashboard.kpiApplied'), value: stats.candidatado, icon: Send, color: 'text-indigo-400' },
-    { label: t('dashboard.kpiInterview'), value: stats.entrevista, icon: Users, color: 'text-purple-400' },
-    { label: t('dashboard.kpiPositive'), value: stats.positiva, icon: CheckCircle2, color: 'text-emerald-400' },
-    { label: t('dashboard.kpiDiscarded'), value: stats.descartada, icon: XCircle, color: 'text-slate-500' },
+    { label: t('dashboard.kpiTotal'), value: stats.total_jobs, icon: Briefcase },
+    { label: t('dashboard.kpiAvailable'), value: stats.disponivel, icon: Clock },
+    { label: t('dashboard.kpiApplied'), value: stats.candidatado, icon: Send },
+    { label: t('dashboard.kpiInterview'), value: stats.entrevista, icon: Users },
+    { label: t('dashboard.kpiPositive'), value: stats.positiva, icon: CheckCircle2 },
+    { label: t('dashboard.kpiDiscarded'), value: stats.descartada, icon: XCircle },
   ];
-
   const applicationRate = stats.total_jobs > 0 ? ((stats.candidatado / stats.total_jobs) * 100).toFixed(1) : '0';
   const successRate = stats.candidatado > 0 ? ((stats.positiva / stats.candidatado) * 100).toFixed(1) : '0';
+  const sourceCards: Array<[TranslationKey, TranslationKey]> = [
+    ['dashboard.sourceNetEmpregos', 'dashboard.sourceNetEmpregosDesc'],
+    ['dashboard.sourceGoogle', 'dashboard.sourceGoogleDesc'],
+    ['dashboard.sourceJobSpy', 'dashboard.sourceJobSpyDesc'],
+    ['dashboard.sourceAts', 'dashboard.sourceAtsDesc'],
+  ];
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="bg-surface-100 border border-surface-border rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display font-bold text-2xl text-txt-primary">
-            {t('dashboard.title')}
-          </h1>
-          <p className="text-sm text-txt-secondary mt-1">
-            {t('dashboard.subtitle')}
-          </p>
+      <section className="nc-surface relative overflow-hidden p-6 sm:p-8">
+        <div className="relative z-10 max-w-2xl">
+          <p className="mb-3 font-mono text-xs text-accent">Your search, in view</p>
+          <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-txt-primary sm:text-4xl">{t('dashboard.title')}</h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-txt-secondary">{t('dashboard.subtitle')}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button onClick={() => onNavigateTab('scrapers')} className="flex min-h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"><Search className="h-4 w-4" aria-hidden="true" />{t('dashboard.newScan')}</button>
+            <button onClick={() => onNavigateTab('jobs')} className="flex min-h-10 items-center gap-2 rounded-md border border-surface-border bg-surface-200 px-4 text-sm font-medium text-txt-primary transition-colors hover:bg-surface-300">{t('dashboard.viewJobs')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+          </div>
         </div>
-        <div className="flex gap-3">
-          <button
-            onClick={() => onNavigateTab('scrapers')}
-            className="flex items-center px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm"
-          >
-            <Search className="w-4 h-4 mr-2" />
-            {t('dashboard.newScan')}
-          </button>
-          <button
-            onClick={() => onNavigateTab('jobs')}
-            className="flex items-center px-4 py-2 bg-surface-200 hover:bg-surface-300 text-txt-primary border border-surface-border rounded-lg text-sm font-medium transition-colors"
-          >
-            {t('dashboard.viewJobs')}
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </button>
-        </div>
-      </div>
+        <div className="pointer-events-none absolute -bottom-20 -right-10 h-64 w-64 rounded-full border border-mauve/40" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-4 right-24 h-36 w-36 rounded-full border border-rose/30" aria-hidden="true" />
+      </section>
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {cards.map((c, i) => {
-          const Icon = c.icon;
-          return (
-            <div key={i} className="bg-surface-100 border border-surface-border rounded-xl p-4 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-txt-muted mb-2">
-                <span className="text-xs font-medium">{c.label}</span>
-                <Icon className={`w-4 h-4 ${c.color}`} />
-              </div>
-              <div className="font-display text-2xl font-bold text-txt-primary">
-                {c.value}
-              </div>
-            </div>
-          );
+      <section aria-label="Application overview" className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return <article key={card.label} className="border-b border-surface-border py-3 pr-3 sm:py-4"><div className="flex items-start justify-between gap-2"><span className="text-xs leading-5 text-txt-secondary">{card.label}</span><Icon className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" /></div><div className="mt-3 font-mono text-3xl font-medium tabular-nums text-txt-primary">{card.value}</div></article>;
         })}
-      </div>
+      </section>
 
-      {/* Funnel Metrics & Conversion */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-surface-100 border border-surface-border rounded-xl p-5">
-          <h3 className="font-display font-semibold text-base text-txt-primary mb-4 flex items-center">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 mr-2" />
-            {t('dashboard.funnelTitle')}
-          </h3>
-          <div className="space-y-4">
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-txt-secondary">{t('dashboard.applicationRate')}</span>
-                <span className="font-semibold text-txt-primary">{applicationRate}%</span>
-              </div>
-              <div className="w-full bg-surface-200 h-2 rounded-full overflow-hidden">
-                <div className="bg-accent h-full rounded-full" style={{ width: `${Math.min(100, Number(applicationRate))}%` }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-txt-secondary">{t('dashboard.conversionRate')}</span>
-                <span className="font-semibold text-emerald-400">{successRate}%</span>
-              </div>
-              <div className="w-full bg-surface-200 h-2 rounded-full overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${Math.min(100, Number(successRate))}%` }} />
-              </div>
-            </div>
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <article className="nc-surface p-5 sm:p-6">
+          <div className="mb-6 flex items-start justify-between gap-4"><div><p className="mb-1 font-mono text-xs text-accent">Pipeline health</p><h2 className="font-display text-lg font-semibold text-txt-primary">{t('dashboard.funnelTitle')}</h2></div><ShieldCheck className="h-5 w-5 text-blush" aria-hidden="true" /></div>
+          <div className="space-y-6">
+            <div><div className="mb-2 flex justify-between gap-4 text-sm"><span className="text-txt-secondary">{t('dashboard.applicationRate')}</span><span className="font-mono tabular-nums text-txt-primary">{applicationRate}%</span></div><div className="h-2 rounded-sm bg-surface-300"><div className="h-full rounded-sm bg-accent" style={{ width: `${Math.min(100, Number(applicationRate))}%` }} /></div></div>
+            <div><div className="mb-2 flex justify-between gap-4 text-sm"><span className="text-txt-secondary">{t('dashboard.conversionRate')}</span><span className="font-mono tabular-nums text-blush">{successRate}%</span></div><div className="h-2 rounded-sm bg-surface-300"><div className="h-full rounded-sm bg-blush" style={{ width: `${Math.min(100, Number(successRate))}%` }} /></div></div>
           </div>
-        </div>
+        </article>
+        <article className="nc-surface p-5 sm:p-6"><div className="mb-5"><p className="mb-1 font-mono text-xs text-accent">Where roles come from</p><h2 className="font-display text-lg font-semibold text-txt-primary">{t('dashboard.sourcesTitle')}</h2></div><div className="grid grid-cols-2 gap-2">{sourceCards.map(([title, desc]) => <div key={title} className="rounded-md border border-surface-border bg-surface-200 p-3"><p className="text-sm font-medium text-txt-primary">{t(title)}</p><p className="mt-1 text-xs leading-5 text-txt-muted">{t(desc)}</p></div>)}</div></article>
+      </section>
 
-        <div className="bg-surface-100 border border-surface-border rounded-xl p-5">
-          <h3 className="font-display font-semibold text-base text-txt-primary mb-4">
-            {t('dashboard.sourcesTitle')}
-          </h3>
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="p-3 rounded-lg bg-surface-200 border border-surface-border">
-              <div className="font-medium text-txt-primary">{t('dashboard.sourceNetEmpregos')}</div>
-              <div className="text-xs text-txt-muted mt-0.5">{t('dashboard.sourceNetEmpregosDesc')}</div>
-            </div>
-            <div className="p-3 rounded-lg bg-surface-200 border border-surface-border">
-              <div className="font-medium text-txt-primary">{t('dashboard.sourceGoogle')}</div>
-              <div className="text-xs text-txt-muted mt-0.5">{t('dashboard.sourceGoogleDesc')}</div>
-            </div>
-            <div className="p-3 rounded-lg bg-surface-200 border border-surface-border">
-              <div className="font-medium text-txt-primary">{t('dashboard.sourceJobSpy')}</div>
-              <div className="text-xs text-txt-muted mt-0.5">{t('dashboard.sourceJobSpyDesc')}</div>
-            </div>
-            <div className="p-3 rounded-lg bg-surface-200 border border-surface-border">
-              <div className="font-medium text-txt-primary">{t('dashboard.sourceAts')}</div>
-              <div className="text-xs text-txt-muted mt-0.5">{t('dashboard.sourceAtsDesc')}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* First-Party Activity Summary */}
       {(() => {
         const um = analyticsSummary?.user_metrics || {};
-        const scansCount = um.scans_completed ?? um.scans_started ?? 0;
-        const fitCount = um.ai_fit_analyses ?? 0;
-        const cvCount = um.ai_cv_tailors ?? 0;
-        const prepCount = (um.ai_cover_letters ?? 0) + (um.ai_interview_preps ?? 0);
         const items = [
-          { label: t('dashboard.activityScans'), value: scansCount, icon: Search },
-          { label: t('dashboard.activityFit'), value: fitCount, icon: Sparkles },
-          { label: t('dashboard.activityCv'), value: cvCount, icon: FileText },
-          { label: t('dashboard.activityPrep'), value: prepCount, icon: MessageSquare },
+          { label: t('dashboard.activityScans'), value: um.scans_completed ?? um.scans_started ?? 0, icon: Search },
+          { label: t('dashboard.activityFit'), value: um.ai_fit_analyses ?? 0, icon: Sparkles },
+          { label: t('dashboard.activityCv'), value: um.ai_cv_tailors ?? 0, icon: FileText },
+          { label: t('dashboard.activityPrep'), value: (um.ai_cover_letters ?? 0) + (um.ai_interview_preps ?? 0), icon: MessageSquare },
         ];
-        return (
-          <div className="bg-surface-100 border border-surface-border rounded-xl p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-accent-blue" />
-                <h2 className="text-sm font-semibold text-txt-primary">{t('dashboard.activityTitle')}</h2>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-xs text-txt-secondary bg-surface-200 border border-surface-border px-2.5 py-1 rounded-md">
-                <ShieldCheck className="w-3.5 h-3.5 text-accent-blue" />
-                {t('dashboard.activityBadge')}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="bg-surface-200/50 border border-surface-border rounded-lg p-3.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs text-txt-secondary truncate">{item.label}</p>
-                      <p className="text-xl font-bold text-txt-primary tabular-nums mt-1">{item.value}</p>
-                    </div>
-                    <div className="w-8 h-8 rounded-lg bg-surface-300/60 border border-surface-border flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4 text-accent-blue" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
+        return <section className="nc-surface p-5 sm:p-6"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><Activity className="h-5 w-5 text-accent" aria-hidden="true" /><h2 className="font-display text-lg font-semibold text-txt-primary">{t('dashboard.activityTitle')}</h2></div><span className="text-xs text-txt-muted">{t('dashboard.activityBadge')}</span></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{items.map((item) => { const Icon = item.icon; return <div key={item.label} className="flex items-center justify-between gap-3 rounded-md border border-surface-border bg-surface-200 p-4"><div><p className="text-xs text-txt-secondary">{item.label}</p><p className="mt-2 font-mono text-2xl tabular-nums text-txt-primary">{item.value}</p></div><Icon className="h-4 w-4 text-accent" aria-hidden="true" /></div>; })}</div></section>;
       })()}
 
-      {/* Recent Discovered Jobs */}
-      <div className="bg-surface-100 border border-surface-border rounded-xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display font-semibold text-base text-txt-primary">
-            {t('dashboard.recentJobsTitle')}
-          </h3>
-          <button
-            onClick={() => onNavigateTab('jobs')}
-            className="text-xs font-medium text-accent-light hover:underline flex items-center"
-          >
-            {t('dashboard.viewAll')}
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </button>
-        </div>
-
-        {recentJobs.length === 0 ? (
-          <div className="text-center py-8 text-txt-muted text-sm">
-            {t('dashboard.emptyRecent')}
-          </div>
-        ) : (
-          <div className="divide-y divide-surface-border">
-            {recentJobs.slice(0, 5).map((j) => (
-              <div key={j.id} className="py-3 flex items-center justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-txt-primary text-sm truncate">{j.title}</span>
-                    {j.is_remote && (
-                      <span className="px-1.5 py-0.5 text-[10px] uppercase font-semibold bg-blue-500/10 text-blue-400 rounded border border-blue-500/20">
-                        {t('common.remote')}
-                      </span>
-                    )}
-                    <span className={`px-1.5 py-0.5 text-[10px] uppercase font-semibold rounded border ${
-                      j.liveness_status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                      j.liveness_status === 'expired' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
-                      'bg-slate-500/10 text-slate-400 border-slate-500/20'
-                    }`}>
-                      {j.liveness_status === 'active' ? t('common.active') : j.liveness_status === 'expired' ? t('common.expired') : t('common.toVerify')}
-                    </span>
-                  </div>
-                  <div className="text-xs text-txt-secondary mt-0.5 flex items-center gap-3">
-                    <span>{j.company}</span>
-                    <span>•</span>
-                    <span>{j.location || '-'}</span>
-                    <span>•</span>
-                    <span className="uppercase text-[10px] text-txt-muted">{j.source}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    onClick={() => onOpenJobAI(j)}
-                    className="px-3 py-1.5 text-xs font-medium bg-surface-200 hover:bg-surface-300 text-txt-primary border border-surface-border rounded-md transition-colors"
-                  >
-                    {t('dashboard.aiStudio')}
-                  </button>
-                  <a
-                    href={j.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-3 py-1.5 text-xs font-medium bg-accent/10 hover:bg-accent/20 text-accent-light rounded-md transition-colors"
-                  >
-                    {t('dashboard.openJob')}
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <section className="nc-surface p-5 sm:p-6"><div className="mb-4 flex items-center justify-between gap-4"><div><p className="mb-1 font-mono text-xs text-accent">Latest additions</p><h2 className="font-display text-lg font-semibold text-txt-primary">{t('dashboard.recentJobsTitle')}</h2></div><button onClick={() => onNavigateTab('jobs')} className="flex items-center gap-1 text-sm font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover">{t('dashboard.viewAll')}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></button></div>
+        {recentJobs.length === 0 ? <div className="border-t border-surface-border py-8 text-center text-sm text-txt-muted">{t('dashboard.emptyRecent')}</div> : <div className="divide-y divide-surface-border">{recentJobs.slice(0, 5).map((job) => <div key={job.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="truncate text-sm font-medium text-txt-primary">{job.title}</span>{job.is_remote && <span className="text-xs text-blush">{t('common.remote')}</span>}<span className={`text-xs ${job.liveness_status === 'active' ? 'text-success' : job.liveness_status === 'expired' ? 'text-error' : 'text-txt-muted'}`}>• {job.liveness_status === 'active' ? t('common.active') : job.liveness_status === 'expired' ? t('common.expired') : t('common.toVerify')}</span></div><div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-txt-secondary"><span>{job.company}</span><span aria-hidden="true">·</span><span>{job.location || '-'}</span><span aria-hidden="true">·</span><span className="font-mono text-txt-muted">{job.source}</span></div></div><div className="flex shrink-0 gap-2"><button onClick={() => onOpenJobAI(job)} className="min-h-9 rounded-md border border-surface-border bg-surface-200 px-3 text-xs font-medium text-txt-primary transition-colors hover:bg-surface-300">{t('dashboard.aiStudio')}</button><a href={job.url} target="_blank" rel="noreferrer" className="flex min-h-9 items-center rounded-md bg-accent px-3 text-xs font-semibold text-white transition-colors hover:bg-accent-hover">{t('dashboard.openJob')}</a></div></div>)}</div>}
+      </section>
     </div>
   );
 };

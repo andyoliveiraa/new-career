@@ -44,12 +44,12 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#090d16] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-surface-200 border border-surface-border mb-4">
-            <ShieldCheck className="w-6 h-6 text-accent" />
+            <ShieldCheck className="w-6 h-6 text-accent" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-semibold text-txt-primary">Painel de Administração</h1>
           <p className="text-sm text-txt-secondary mt-1">New Career — Acesso restrito</p>
@@ -58,8 +58,9 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
         {/* Form */}
         <form onSubmit={handleSubmit} className="bg-surface-100 border border-surface-border rounded-xl p-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-txt-secondary mb-1.5">Email</label>
+            <label htmlFor="admin-email" className="block text-xs font-medium text-txt-secondary mb-1.5">Email</label>
             <input
+              id="admin-email"
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -69,9 +70,10 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-txt-secondary mb-1.5">Palavra-passe</label>
+            <label htmlFor="admin-password" className="block text-xs font-medium text-txt-secondary mb-1.5">Palavra-passe</label>
             <div className="relative">
               <input
+                id="admin-password"
                 type={showPwd ? 'text' : 'password'}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
@@ -82,6 +84,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
               <button
                 type="button"
                 onClick={() => setShowPwd(v => !v)}
+                aria-label={showPwd ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
                 className="absolute inset-y-0 right-3 flex items-center text-txt-muted hover:text-txt-secondary transition-colors"
               >
                 {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -91,7 +94,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
 
           {error && (
             <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2.5 text-xs text-red-400">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -105,7 +108,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
               <span className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full" />
             ) : (
               <>
-                <LogIn className="w-4 h-4" />
+                <LogIn className="w-4 h-4" aria-hidden="true" />
                 Entrar
               </>
             )}
@@ -116,6 +119,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
           Sessão válida por 8 horas
         </p>
       </div>
-    </div>
+    </main>
   );
 };
