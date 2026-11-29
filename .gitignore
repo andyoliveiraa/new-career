@@ -49,6 +49,7 @@ backend/storage/
 storage/
 .pytest_cache/
 *.log
+.claude/handoff/chat-archive.md
 
 # OS
 .DS_Store
