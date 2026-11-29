@@ -1,0 +1,17 @@
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+frontend/package-lock.json
+assets/
+storage/
+promo-video/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+*.log
+.env
+.env.local
+.env.*.local
+firebase-credentials.json
