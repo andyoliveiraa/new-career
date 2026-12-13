@@ -126,7 +126,11 @@ new-career/
 ├── .agents/skills/                   # Integrated UI/UX, Design Tokens, and Unslop skills
 ├── AGENTS.md                         # Active project design, deploy, and GitHub sync rules
 ├── Caddyfile                         # Reverse proxy & automatic HTTPS config for career.andydias.pt
-├── deploy.sh                         # Automated test, build, service restart & health check script
+├── deploy.sh                         # Docker deploy: build, containerized tests, Caddy validation, up -d & health checks
+├── docker-compose.yml                # Production stack (backend + web/Caddy, profile prod)
+├── docker-compose.dev.yml            # Development override (hot reload backend + Vite dev server)
+├── data/                             # SQLite database (host volume, git-ignored)
+├── secrets/                          # firebase-credentials.json (host volume, read-only, git-ignored)
 ├── backend/
 │   ├── app/
 │   │   ├── main.py                   # FastAPI entrypoint with CORS and routers
@@ -141,8 +145,10 @@ new-career/
 │   │   ├── api/                      # REST routes (/auth, /jobs, /applications, /scrapers, /ai, /profile, /cv-templates, /settings)
 │   │   └── scripts/                  # Migration, reset, and Cloud Firestore sync scripts
 │   ├── tests/                        # Automated pytest suite (27 tests with multi-tenant isolation)
+│   ├── Dockerfile                    # Python 3.12 slim + Playwright Chromium image
 │   └── requirements.txt              # Python dependencies
 ├── frontend/
+│   ├── Dockerfile                    # Vite build stage + Caddy runtime image
 │   ├── src/
 │   │   ├── i18n/                     # Multilingual dictionaries (en, pt, de, es, zh, ar, ko)
 │   │   ├── components/               # LoginView, RegisterView, OnboardingWizard, Navbar, DashboardView, JobsView, CVBuilderView, SettingsView, AIStudioModal
@@ -171,14 +177,24 @@ cp .env.example .env
 ```
 > In production (`APP_ENV=production`), be sure to set a strong `JWT_SECRET` (>= 32 characters) and restrict `CORS_ORIGINS`.
 
-### 1. Local Quick Start (Windows)
-Double-click `start.bat` or run in PowerShell:
+### 1. Local Quick Start with Docker (recommended)
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/). Double-click `start.bat` or run in PowerShell:
 ```powershell
 .\start.ps1
 ```
-The script starts the backend at `http://localhost:8000` and opens the frontend at `http://localhost:5173`.
+The script prepares `data/`, `storage/` and `secrets/` (copying an existing `new_career.db` / `firebase-credentials.json`), then runs:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+Backend with hot reload at `http://localhost:8000`, Vite frontend at `http://localhost:5173`.
 
-### 2. Manual Setup
+Run the backend tests inside the image:
+```bash
+docker compose build backend
+docker run --rm new-career-backend:latest python -m pytest backend/tests/ -v
+```
+
+### 2. Manual Setup (without Docker)
 
 #### Backend
 ```bash
@@ -201,7 +217,7 @@ Open `http://localhost:5173` in your browser.
 
 ---
 
-## 🌐 VPS Hosting (Linux / Ubuntu + Caddy)
+## 🌐 VPS Hosting (Linux / Ubuntu + Docker)
 
 Because the platform uses direct browser uploads and relative storage (`storage/users/{user_id}/`), it is ready to run on any VPS:
 
@@ -211,21 +227,19 @@ Because the platform uses direct browser uploads and relative storage (`storage/
    cd new-career
    ```
 
-2. **Configure the Backend**:
+2. **Install Docker and configure the environment**:
    ```bash
-   cd backend
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   playwright install chromium --with-deps
+   curl -fsSL https://get.docker.com | sh
+   sudo usermod -aG docker "$USER"   # log out and back in afterwards
+   cp .env.example .env              # fill in JWT_SECRET, VITE_FIREBASE_*, etc.
+   mkdir -p secrets && cp /path/to/firebase-credentials.json secrets/
    ```
 
-3. **Build & Deploy with Caddy**:
+3. **Build & Deploy**:
    ```bash
-   cd ..
    ./deploy.sh
    ```
-   `deploy.sh` runs the backend test suite, builds `frontend/dist`, validates/reloads `Caddyfile`, restarts `new-career-backend`, and verifies health checks.
+   `deploy.sh` prepares `data/`, `storage/` and `secrets/`, builds both images, runs the backend tests in a throwaway container, validates the `Caddyfile`, disables the legacy systemd units (`new-career-backend`, `caddy`) if still active, starts the stack with `docker compose --profile prod up -d`, and verifies the health checks. Ports 80 and 443 must be open so Caddy can obtain TLS certificates.
 
 ---
 

@@ -1,59 +1,99 @@
 #!/usr/bin/env bash
+# Deploy de produção New Career via Docker Compose (backend + web/Caddy)
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> [1/5] Executando testes do backend..."
-PYTHONPATH="$ROOT_DIR" "$ROOT_DIR/backend/.venv/bin/pytest" "$ROOT_DIR/backend/tests/" -v
+APP_UID=1000
+SITE="$(grep -E '^SITE_ADDRESS=' .env 2>/dev/null | tail -n 1 | cut -d= -f2- || true)"
+SITE="${SITE:-career.andydias.pt}"
 
-echo "==> [2/5] Compilando frontend (Vite build)..."
-cd "$ROOT_DIR/frontend"
-if [ ! -d node_modules ]; then
-  npm ci
-fi
-npm run build
-cd "$ROOT_DIR"
-
-echo "==> [3/5] Verificando Caddyfile..."
-if [ -f "$ROOT_DIR/Caddyfile" ] && ! cmp -s "$ROOT_DIR/Caddyfile" /etc/caddy/Caddyfile; then
-  sudo -n cp "$ROOT_DIR/Caddyfile" /etc/caddy/Caddyfile
-  sudo -n chmod 644 /etc/caddy/Caddyfile
-  caddy validate --config /etc/caddy/Caddyfile
-  sudo -n systemctl reload caddy
-  echo "Caddyfile atualizado e Caddy recarregado."
+if docker info >/dev/null 2>&1; then
+  DOCKER=(docker)
+elif sudo -n docker info >/dev/null 2>&1; then
+  DOCKER=(sudo -n docker)
 else
-  echo "Caddyfile sem alterações."
+  echo "ERRO: Docker indisponível (instale o Docker ou adicione o utilizador ao grupo docker)." >&2
+  exit 1
+fi
+COMPOSE=("${DOCKER[@]}" compose --profile prod)
+
+echo "==> [1/7] Preparando dados persistentes (data/, storage/, secrets/)..."
+mkdir -p data storage secrets
+if [ -f new_career.db ] && [ ! -f data/new_career.db ]; then
+  cp -p new_career.db data/new_career.db
+  echo "Base de dados copiada para data/new_career.db (o original foi mantido)."
+fi
+if [ -f firebase-credentials.json ] && [ ! -f secrets/firebase-credentials.json ]; then
+  cp -p firebase-credentials.json secrets/firebase-credentials.json
+  chmod 600 secrets/firebase-credentials.json
+  echo "Credenciais Firebase copiadas para secrets/."
+fi
+for dir in data storage secrets; do
+  if [ -n "$(find "$dir" ! -uid "$APP_UID" -print -quit)" ]; then
+    sudo -n chown -R "$APP_UID:$APP_UID" "$dir"
+  fi
+done
+
+echo "==> [2/7] Construindo imagens..."
+"${COMPOSE[@]}" build
+
+echo "==> [3/7] Executando testes do backend (contentor isolado, sem volumes)..."
+"${DOCKER[@]}" run --rm new-career-backend:latest python -m pytest backend/tests/ -v
+
+echo "==> [4/7] Validando Caddyfile..."
+"${DOCKER[@]}" run --rm -e SITE_ADDRESS="$SITE" \
+  -v "$ROOT_DIR/Caddyfile:/etc/caddy/Caddyfile:ro" \
+  new-career-web:latest caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+echo "==> [5/7] Desativando serviços systemd antigos (se ainda ativos)..."
+if command -v systemctl >/dev/null 2>&1; then
+  for unit in new-career-backend caddy; do
+    if systemctl is-enabled --quiet "$unit" 2>/dev/null || systemctl is-active --quiet "$unit" 2>/dev/null; then
+      sudo -n systemctl disable --now "$unit"
+      echo "$unit desativado."
+    fi
+  done
 fi
 
-echo "==> [4/5] Reiniciando backend (new-career-backend)..."
-sudo -n systemctl restart new-career-backend
+echo "==> [6/7] Subindo contentores..."
+"${COMPOSE[@]}" up -d --remove-orphans
+# Recria a leitura do Caddyfile montado (um git pull substitui o ficheiro)
+"${COMPOSE[@]}" restart web
+"${DOCKER[@]}" image prune -f >/dev/null || true
 
-echo "==> [5/5] Verificando saúde da aplicação..."
-for i in $(seq 1 10); do
+echo "==> [7/7] Verificando saúde da aplicação..."
+for i in $(seq 1 30); do
   if curl -fsS http://127.0.0.1:8000/api/health >/dev/null 2>&1; then
     break
   fi
-  sleep 1
+  sleep 2
 done
-
 curl -fsS http://127.0.0.1:8000/api/health && echo ""
 
-RESOLVE_ARGS=()
-if ! getent ahostsv4 career.andydias.pt >/dev/null 2>&1; then
-  CF_IP="$(dig @1.1.1.1 +short career.andydias.pt A | head -n 1 || true)"
-  if [ -n "$CF_IP" ]; then
-    RESOLVE_ARGS=(--resolve "career.andydias.pt:443:${CF_IP}")
+if [[ "$SITE" != *.* ]]; then
+  ROOT_CODE="$(curl -sS -o /dev/null -w "%{http_code}" --max-time 10 http://127.0.0.1/ || echo "000")"
+  API_CODE="$(curl -sS -o /dev/null -w "%{http_code}" --max-time 10 http://127.0.0.1/api/health || echo "000")"
+  echo "http://127.0.0.1/ -> HTTP $ROOT_CODE"
+  echo "http://127.0.0.1/api/health -> HTTP $API_CODE"
+else
+  RESOLVE_ARGS=()
+  if ! getent ahostsv4 "$SITE" >/dev/null 2>&1; then
+    CF_IP="$(dig @1.1.1.1 +short "$SITE" A | head -n 1 || true)"
+    if [ -n "$CF_IP" ]; then
+      RESOLVE_ARGS=(--resolve "$SITE:443:${CF_IP}")
+    fi
   fi
+  ROOT_CODE="$(curl -4 -sS "${RESOLVE_ARGS[@]}" -o /dev/null -w "%{http_code}" --max-time 10 "https://$SITE/" || echo "000")"
+  API_CODE="$(curl -4 -sS "${RESOLVE_ARGS[@]}" -o /dev/null -w "%{http_code}" --max-time 10 "https://$SITE/api/health" || echo "000")"
+  echo "https://$SITE/ -> HTTP $ROOT_CODE"
+  echo "https://$SITE/api/health -> HTTP $API_CODE"
 fi
 
-ROOT_CODE="$(curl -4 -sS "${RESOLVE_ARGS[@]}" -o /dev/null -w "%{http_code}" --max-time 10 https://career.andydias.pt/ || echo "000")"
-API_CODE="$(curl -4 -sS "${RESOLVE_ARGS[@]}" -o /dev/null -w "%{http_code}" --max-time 10 https://career.andydias.pt/api/health || echo "000")"
-echo "https://career.andydias.pt/ -> HTTP $ROOT_CODE"
-echo "https://career.andydias.pt/api/health -> HTTP $API_CODE"
-
 if [ "$ROOT_CODE" != "200" ] || [ "$API_CODE" != "200" ]; then
-  echo "ERRO: verificação HTTPS falhou (ROOT=$ROOT_CODE, API=$API_CODE)" >&2
+  echo "ERRO: verificação HTTP falhou (ROOT=$ROOT_CODE, API=$API_CODE)" >&2
+  "${COMPOSE[@]}" logs --tail 30 backend web >&2 || true
   exit 1
 fi
 

@@ -21,18 +21,28 @@ All frontend and user interface development in this project must adhere to high-
    - UI audits and refactoring follow the workflow in [`.agents/skills/unslop/SKILL.md`](.agents/skills/unslop/SKILL.md).
    - Component tokens follow [`.agents/skills/ui-design-tokens/SKILL.md`](.agents/skills/ui-design-tokens/SKILL.md).
 
+## Runtime (Docker)
+
+The app runs with Docker Compose (`docker-compose.yml`):
+
+- `backend` — FastAPI + Playwright/Chromium (`backend/Dockerfile`), published only on `127.0.0.1:8000`.
+- `web` (profile `prod`) — Caddy serving the Vite build from `/srv` and proxying `/api/*` to `backend:8000` (`frontend/Dockerfile`, `Caddyfile`).
+- Persistent host data: `data/` (SQLite), `storage/`, `secrets/firebase-credentials.json`. Never bake these into images.
+- Local development: `.\start.ps1` (or `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build`) — backend with hot reload on `:8000`, Vite on `:5173`.
+
 ## Mandatory GitHub Sync & Auto-Deploy Workflow
 
-Whenever **any** change or update is made to this project (code, configuration, assets, `Caddyfile`, or documentation), you **MUST** complete all of the following steps before finishing:
+Whenever **any** change or update is made to this project (code, configuration, assets, `Caddyfile`, Docker files, or documentation), you **MUST** complete all of the following steps before finishing:
 
 1. **Test & Verify:**
-   - Run the backend test suite (`PYTHONPATH=. backend/.venv/bin/pytest backend/tests/ -v`) and ensure all tests pass.
+   - Run the backend test suite inside the backend image (`docker compose build backend && docker run --rm new-career-backend:latest python -m pytest backend/tests/ -v`) and ensure all tests pass.
 2. **Rebuild & Relaunch the Website (`https://career.andydias.pt`):**
    - Run `./deploy.sh` from the repository root (`/home/ubuntu/new-career`), which:
-     - Installs/updates frontend dependencies if needed and runs `npm run build` (`frontend/dist/`).
-     - Syncs `Caddyfile` to `/etc/caddy/Caddyfile` (validating syntax) and reloads `caddy` when changed.
-     - Restarts `new-career-backend` (`systemd`) and verifies both `http://127.0.0.1:8000/api/health` and `https://career.andydias.pt/` respond with HTTP 200.
+     - Prepares `data/`, `storage/`, `secrets/` (copying `new_career.db` and `firebase-credentials.json` on first run).
+     - Builds both images (`docker compose --profile prod build`) and runs the backend tests in a throwaway container.
+     - Validates the `Caddyfile`, disables the legacy systemd units (`new-career-backend`, `caddy`) if still active, and starts the stack (`docker compose --profile prod up -d`).
+     - Verifies both `http://127.0.0.1:8000/api/health` and `https://career.andydias.pt/` respond with HTTP 200.
 3. **Push All Updates to GitHub (`origin main`):**
-   - Never stage or commit secrets or local runtime data (`.env`, `firebase-credentials.json`, `storage/`, `*.db`).
+   - Never stage or commit secrets or local runtime data (`.env`, `firebase-credentials.json`, `secrets/`, `data/`, `storage/`, `*.db`).
    - Stage all project changes (`git add`), create a clear commit (`git commit -m "..."`), and push to GitHub (`git push origin main`).
    - If `git push` cannot authenticate (missing token/SSH key or git identity), stop and report the exact blocker to the user instead of skipping the push silently.

@@ -47,6 +47,8 @@ next-env.d.ts
 backend/output/
 backend/storage/
 storage/
+/data/
+/secrets/
 .pytest_cache/
 *.log
 .claude/handoff/chat-archive.md

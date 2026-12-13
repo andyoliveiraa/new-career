@@ -1,0 +1,34 @@
+# Segredos e dados locais — nunca entram nas imagens
+.env
+.env.*
+!.env.example
+firebase-credentials.json
+*serviceAccountKey*.json
+*.db
+*.sqlite
+*.sqlite3
+storage/
+data/
+backend/storage/
+backend/output/
+
+# Ambientes e caches
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+**/node_modules/
+frontend/dist/
+*.log
+
+# Repositório, ferramentas e extras
+.git/
+.github/
+.claude/
+.agents/
+.claudeignore
+promo-video/
+assets/
+*.md
+!README.md

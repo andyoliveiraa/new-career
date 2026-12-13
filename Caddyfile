@@ -1,4 +1,5 @@
-career.andydias.pt {
+# SITE_ADDRESS vem do docker compose (default: career.andydias.pt; use :80 para testes locais sem HTTPS)
+{$SITE_ADDRESS:career.andydias.pt} {
 	encode zstd gzip
 
 	header {
@@ -7,16 +8,14 @@ career.andydias.pt {
 		Referrer-Policy "strict-origin-when-cross-origin"
 	}
 
-	# Backend FastAPI (uvicorn em 127.0.0.1:8000)
+	# Backend FastAPI (serviço "backend" do docker compose)
 	handle /api/* {
-		reverse_proxy 127.0.0.1:8000
+		reverse_proxy backend:8000
 	}
 
-	# Frontend estático (React/Vite build em frontend/dist)
-	# Caso use Vite dev server em vez do build, substitua este bloco por:
-	# reverse_proxy 127.0.0.1:5173
+	# Frontend estático (build Vite copiado para /srv na imagem web)
 	handle {
-		root * /home/ubuntu/new-career/frontend/dist
+		root * /srv
 		try_files {path} /index.html
 		file_server
 	}
