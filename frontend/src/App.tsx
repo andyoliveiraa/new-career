@@ -1,22 +1,31 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import type { Job, ApplicationStats, ManualJobPayload } from './types';
 import { api } from './api';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { LoginView } from './components/LoginView';
-import { RegisterView } from './components/RegisterView';
-import { OnboardingWizard } from './components/OnboardingWizard';
 import { Navbar } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
-import { JobsView } from './components/JobsView';
-import { ScraperView } from './components/ScraperView';
-import { ProfileView } from './components/ProfileView';
-import { CVBuilderView } from './components/CVBuilderView';
-import { SettingsView } from './components/SettingsView';
-import { AIStudioModal } from './components/AIStudioModal';
-import { LegalView } from './components/LegalView';
 import { trackEvent, trackPageView } from './firebase';
+
+// Vistas carregadas a pedido: cada uma vira um ficheiro JS separado.
+const RegisterView = lazy(() => import('./components/RegisterView').then((m) => ({ default: m.RegisterView })));
+const OnboardingWizard = lazy(() => import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })));
+const JobsView = lazy(() => import('./components/JobsView').then((m) => ({ default: m.JobsView })));
+const ScraperView = lazy(() => import('./components/ScraperView').then((m) => ({ default: m.ScraperView })));
+const ProfileView = lazy(() => import('./components/ProfileView').then((m) => ({ default: m.ProfileView })));
+const CVBuilderView = lazy(() => import('./components/CVBuilderView').then((m) => ({ default: m.CVBuilderView })));
+const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
+const AIStudioModal = lazy(() => import('./components/AIStudioModal').then((m) => ({ default: m.AIStudioModal })));
+const LegalView = lazy(() => import('./components/LegalView').then((m) => ({ default: m.LegalView })));
+
+const ViewFallback: React.FC<{ label: string; fullScreen?: boolean }> = ({ label, fullScreen = false }) => (
+  <div role="status" className={`flex items-center justify-center gap-3 text-sm text-muted ${fullScreen ? 'min-h-dvh bg-paper' : 'min-h-96'}`}>
+    <span className="nc-spinner" aria-hidden="true" />
+    <span>{label}</span>
+  </div>
+);
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
@@ -201,6 +210,8 @@ const AppContent: React.FC = () => {
     }
   };
 
+  const fullFallback = <ViewFallback fullScreen label={t('app.loadingApp')} />;
+
   if (authLoading) {
     return (
       <div role="status" className="flex min-h-dvh items-center justify-center bg-paper">
@@ -215,20 +226,24 @@ const AppContent: React.FC = () => {
   if (!isAuthenticated) {
     if (authView === 'rgpd' || authView === 'privacy') {
       return (
-        <LegalView
-          page={authView}
-          onChangePage={(page) => setAuthView(page)}
-          onBack={() => setAuthView('login')}
-        />
+        <Suspense fallback={fullFallback}>
+          <LegalView
+            page={authView}
+            onChangePage={(page) => setAuthView(page)}
+            onBack={() => setAuthView('login')}
+          />
+        </Suspense>
       );
     }
     if (authView === 'register') {
       return (
-        <RegisterView
-          onSwitchToLogin={() => setAuthView('login')}
-          onOpenRgpd={() => setAuthView('rgpd')}
-          onOpenPrivacy={() => setAuthView('privacy')}
-        />
+        <Suspense fallback={fullFallback}>
+          <RegisterView
+            onSwitchToLogin={() => setAuthView('login')}
+            onOpenRgpd={() => setAuthView('rgpd')}
+            onOpenPrivacy={() => setAuthView('privacy')}
+          />
+        </Suspense>
       );
     }
     return (
@@ -242,18 +257,24 @@ const AppContent: React.FC = () => {
 
   if (legalOverlay) {
     return (
-      <LegalView
-        page={legalOverlay}
-        onChangePage={(page) => setLegalOverlay(page)}
-        onBack={() => setLegalOverlay(null)}
-        backLabel={t('legal.backToApp')}
-        showLanguageSelector={false}
-      />
+      <Suspense fallback={fullFallback}>
+        <LegalView
+          page={legalOverlay}
+          onChangePage={(page) => setLegalOverlay(page)}
+          onBack={() => setLegalOverlay(null)}
+          backLabel={t('legal.backToApp')}
+          showLanguageSelector={false}
+        />
+      </Suspense>
     );
   }
 
   if (user && !user.has_completed_onboarding) {
-    return <OnboardingWizard />;
+    return (
+      <Suspense fallback={fullFallback}>
+        <OnboardingWizard />
+      </Suspense>
+    );
   }
 
   return (
@@ -271,6 +292,7 @@ const AppContent: React.FC = () => {
           activeTab === 'cv-builder' ? 'max-w-wide' : 'max-w-container'
         }`}
       >
+        <Suspense fallback={<ViewFallback label={t('app.loadingApp')} />}>
         {activeTab === 'dashboard' && (
           <DashboardView
             stats={stats}
@@ -321,14 +343,17 @@ const AppContent: React.FC = () => {
         {activeTab === 'scrapers' && <ScraperView onScanCompleted={loadData} />}
         {activeTab === 'profile' && <ProfileView onSaved={loadData} />}
         {activeTab === 'settings' && <SettingsView />}
+        </Suspense>
       </main>
 
       {selectedJobForAI && (
-        <AIStudioModal
-          job={selectedJobForAI}
-          onClose={() => setSelectedJobForAI(null)}
-          onRefreshJob={loadData}
-        />
+        <Suspense fallback={null}>
+          <AIStudioModal
+            job={selectedJobForAI}
+            onClose={() => setSelectedJobForAI(null)}
+            onRefreshJob={loadData}
+          />
+        </Suspense>
       )}
 
       <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-rule bg-surface px-6 py-4 text-sm text-muted">
