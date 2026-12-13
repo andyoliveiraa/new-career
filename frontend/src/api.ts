@@ -7,14 +7,16 @@ import type {
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api';
 
+// A sessão vive num cookie HttpOnly (inacessível a JavaScript); este header custom
+// é exigido pelo backend como proteção CSRF em pedidos autenticados por cookie.
 function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem('new_career_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return { 'X-Requested-With': 'new-career' };
 }
 
 async function apiFetch(path: string, init: RequestInit = {}, defaultError = 'Erro na comunicação com o servidor'): Promise<Response> {
   const url = path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
   const res = await fetch(url, {
+    credentials: 'same-origin',
     ...init,
     headers: {
       ...authHeaders(),
@@ -22,7 +24,7 @@ async function apiFetch(path: string, init: RequestInit = {}, defaultError = 'Er
     },
   });
 
-  if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
+  if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/register') && !path.startsWith('/auth/me') && !path.startsWith('/auth/logout')) {
     window.dispatchEvent(new CustomEvent('new-career:unauthorized'));
   }
 
@@ -75,6 +77,10 @@ export const api = {
   async getMe(): Promise<User> {
     const res = await apiFetch('/auth/me', {}, 'Session expired');
     return res.json();
+  },
+
+  async logout(): Promise<void> {
+    await apiFetch('/auth/logout', { method: 'POST' }, 'Failed to logout');
   },
 
   async updatePreferredLanguage(preferred_language: string): Promise<User> {

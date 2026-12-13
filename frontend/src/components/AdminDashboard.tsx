@@ -33,16 +33,16 @@ interface PlatformMetrics {
 }
 
 interface AdminDashboardProps {
-  token: string;
   onLogout: () => void;
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api';
 const PAGE_SIZE = 20;
 
-function adminHeaders(token: string) {
-  return { Authorization: `Bearer ${token}` };
-}
+const ADMIN_FETCH_INIT: RequestInit = {
+  credentials: 'same-origin',
+  headers: { 'X-Requested-With': 'new-career' },
+};
 
 function fmtDate(iso: string | null): string {
   if (!iso) return '—';
@@ -70,7 +70,7 @@ const LANG_LABELS: Record<string, string> = {
   en: 'EN', pt: 'PT', es: 'ES', de: 'DE', zh: 'ZH', ar: 'AR', ko: 'KO',
 };
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [metrics, setMetrics] = useState<PlatformMetrics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,8 +83,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
     setError(null);
     try {
       const [usersRes, metricsRes] = await Promise.all([
-        fetch(`${API_BASE}/admin/users`, { headers: adminHeaders(token) }),
-        fetch(`${API_BASE}/admin/metrics`, { headers: adminHeaders(token) }),
+        fetch(`${API_BASE}/admin/users`, ADMIN_FETCH_INIT),
+        fetch(`${API_BASE}/admin/metrics`, ADMIN_FETCH_INIT),
       ]);
       if (usersRes.status === 401 || usersRes.status === 403) {
         onLogout();
@@ -99,7 +99,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token, onLogout 
     } finally {
       setLoading(false);
     }
-  }, [token, onLogout]);
+  }, [onLogout]);
 
   // Auto-refresh every 30s to keep online count live
   useEffect(() => {

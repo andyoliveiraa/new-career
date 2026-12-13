@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status, UploadFile, File
 from backend.app.rate_limit import client_ip, login_failures, register_limiter
 import os
 from typing import Dict, Any, Optional
@@ -8,13 +8,21 @@ from backend.app.schemas.auth import (
     UserPreferencesUpdate, ParseCVResponse,
     CareerOpsOnboardingRequest, ManualOnboardingRequest, OnboardingResultResponse
 )
-from backend.app.auth_utils import hash_password, verify_password, create_access_token, get_current_user
+from backend.app.auth_utils import (
+    clear_session_cookie,
+    create_access_token,
+    get_current_user,
+    hash_password,
+    set_session_cookie,
+    verify_password,
+)
 from backend.app.firebase import firebase_manager
 from backend.app.services.career_ops_importer import CareerOpsImporter
 from backend.app.services.cv_parser import CVParserService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+SESSION_MAX_AGE = settings.ACCESS_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
 MAX_ZIP_UPLOAD_BYTES = 50 * 1024 * 1024
 MAX_TEXT_UPLOAD_BYTES = 2 * 1024 * 1024
 MAX_CV_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -50,7 +58,7 @@ def _to_user_response(user: Dict[str, Any]) -> UserResponse:
 
 
 @router.post("/register", response_model=TokenResponse)
-async def register(req: UserRegister, request: Request):
+async def register(req: UserRegister, request: Request, response: Response):
     register_limiter.hit_or_raise(client_ip(request))
     existing = await firebase_manager.get_user_by_email(req.email)
     if existing:
@@ -69,6 +77,7 @@ async def register(req: UserRegister, request: Request):
 
     token = create_access_token({"sub": user["id"], "email": user["email"]})
     await firebase_manager.record_metric("registers", user["id"])
+    set_session_cookie(response, token, SESSION_MAX_AGE)
     return TokenResponse(
         access_token=token,
         token_type="bearer",
@@ -77,7 +86,7 @@ async def register(req: UserRegister, request: Request):
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(req: UserLogin, request: Request):
+async def login(req: UserLogin, request: Request, response: Response):
     rl_key = f"{client_ip(request)}|{(req.email or '').strip().lower()}"
     login_failures.check(rl_key)
     user = await firebase_manager.get_user_by_email(req.email)
@@ -93,11 +102,19 @@ async def login(req: UserLogin, request: Request):
     from datetime import datetime, timezone
     now_iso = datetime.now(timezone.utc).isoformat()
     await firebase_manager.update_user(user["id"], {"last_login_at": now_iso, "last_seen_at": now_iso})
+    set_session_cookie(response, token, SESSION_MAX_AGE)
     return TokenResponse(
         access_token=token,
         token_type="bearer",
         user=_to_user_response(user)
     )
+
+
+@router.post("/logout")
+async def logout(response: Response):
+    """Clear the HttpOnly session cookie."""
+    clear_session_cookie(response)
+    return {"ok": True}
 
 
 @router.get("/me", response_model=UserResponse)

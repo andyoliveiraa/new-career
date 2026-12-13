@@ -4,11 +4,44 @@ import os
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Dict, Any
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from backend.app.config import settings
 
 security = HTTPBearer(auto_error=False)
+
+SESSION_COOKIE = "nc_session"
+ADMIN_SESSION_COOKIE = "nc_admin_session"
+CSRF_HEADER = "x-requested-with"
+CSRF_HEADER_VALUE = "new-career"
+
+
+def _cookie_secure() -> bool:
+    return settings.APP_ENV.lower() == "production"
+
+
+def set_session_cookie(response: Response, token: str, max_age: int, name: str = SESSION_COOKIE, path: str = "/api") -> None:
+    """Store the JWT in an HttpOnly cookie (not readable by JavaScript)."""
+    response.set_cookie(
+        key=name,
+        value=token,
+        max_age=max_age,
+        httponly=True,
+        secure=_cookie_secure(),
+        samesite="strict",
+        path=path,
+    )
+
+
+def clear_session_cookie(response: Response, name: str = SESSION_COOKIE, path: str = "/api") -> None:
+    response.delete_cookie(key=name, path=path, httponly=True, secure=_cookie_secure(), samesite="strict")
+
+
+def extract_token(request: Request, credentials: Optional[HTTPAuthorizationCredentials], cookie_name: str = SESSION_COOKIE) -> Optional[str]:
+    """Bearer header takes precedence (API clients/tests); falls back to the session cookie."""
+    if credentials and credentials.credentials:
+        return credentials.credentials
+    return request.cookies.get(cookie_name) or None
 
 def hash_password(password: str) -> str:
     salt = os.urandom(16)
@@ -43,7 +76,7 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
     except Exception:
         return None
 
-async def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Dict[str, Any]:
+async def get_current_user(request: Request, credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Dict[str, Any]:
     from backend.app.firebase import firebase_manager
 
     credentials_exception = HTTPException(
@@ -51,10 +84,9 @@ async def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] =
         detail="Sessão inválida ou expirada. Por favor, inicie sessão novamente.",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    if not credentials or not credentials.credentials:
+    token = extract_token(request, credentials)
+    if not token:
         raise credentials_exception
-
-    token = credentials.credentials
     payload = decode_access_token(token)
     if not payload:
         raise credentials_exception

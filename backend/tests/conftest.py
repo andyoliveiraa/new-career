@@ -7,6 +7,7 @@ import tempfile
 # Force isolated local test storage and disable live Cloud Firestore during pytest runs
 _TEST_TMP_DIR = tempfile.mkdtemp(prefix="new_career_pytest_")
 os.environ["USE_FIREBASE"] = "false"
+os.environ["REDIS_URL"] = ""  # testes usam o rate limiter em memória
 os.environ["STORAGE_DIR"] = os.path.join(_TEST_TMP_DIR, "storage")
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{os.path.join(_TEST_TMP_DIR, 'test_new_career.db')}"
 

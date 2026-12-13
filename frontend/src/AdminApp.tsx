@@ -2,28 +2,41 @@ import React, { useEffect, useState } from 'react';
 import { AdminLogin } from './components/AdminLogin';
 import { AdminDashboard } from './components/AdminDashboard';
 
-const STORAGE_KEY = 'nc_admin_token';
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api';
 
+type SessionState = 'checking' | 'in' | 'out';
+
+// A sessão de admin vive num cookie HttpOnly (path /api/admin); nada é guardado em storage.
 export const AdminApp: React.FC = () => {
-  const [token, setToken] = useState<string | null>(null);
+  const [session, setSession] = useState<SessionState>('checking');
 
   useEffect(() => {
-    const stored = sessionStorage.getItem(STORAGE_KEY);
-    if (stored) setToken(stored);
+    try {
+      sessionStorage.removeItem('nc_admin_token');
+    } catch {
+      // storage may be unavailable
+    }
+    let cancelled = false;
+    fetch(`${API_BASE}/admin/session`, { credentials: 'same-origin' })
+      .then((res) => { if (!cancelled) setSession(res.ok ? 'in' : 'out'); })
+      .catch(() => { if (!cancelled) setSession('out'); });
+    return () => { cancelled = true; };
   }, []);
 
-  const handleLogin = (t: string) => {
-    sessionStorage.setItem(STORAGE_KEY, t);
-    setToken(t);
-  };
+  const handleLogin = () => setSession('in');
 
   const handleLogout = () => {
-    sessionStorage.removeItem(STORAGE_KEY);
-    setToken(null);
+    void fetch(`${API_BASE}/admin/logout`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'new-career' },
+    }).catch(() => {});
+    setSession('out');
   };
 
-  if (!token) return <AdminLogin onLogin={handleLogin} />;
-  return <AdminDashboard token={token} onLogout={handleLogout} />;
+  if (session === 'checking') return null;
+  if (session === 'out') return <AdminLogin onLogin={handleLogin} />;
+  return <AdminDashboard onLogout={handleLogout} />;
 };
 
 export default AdminApp;

@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     ADMIN_EMAIL: str = ""
     ADMIN_PASSWORD_HASH: str = ""
 
+    # Rate limiting partilhado entre réplicas (opcional; vazio = memória do processo)
+    REDIS_URL: Optional[str] = None
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property

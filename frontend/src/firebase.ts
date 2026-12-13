@@ -85,12 +85,12 @@ export function trackPageView(screenName: string, pageTitle?: string): void {
   const normalized = `page_view_${screenName.replace(/-/g, '_')}`;
   if (FIRST_PARTY_PAGE_EVENTS.has(normalized)) {
     try {
-      const token = localStorage.getItem('new_career_token');
       void fetch(`${FIRST_PARTY_API_BASE}/analytics/event`, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          'X-Requested-With': 'new-career',
         },
         body: JSON.stringify({ event: normalized }),
         keepalive: true,

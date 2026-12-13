@@ -10,7 +10,7 @@ services:
       - /app/backend/.venv
 
   frontend:
-    image: node:22-bookworm-slim
+    image: node:24-bookworm-slim
     working_dir: /app
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
     environment:

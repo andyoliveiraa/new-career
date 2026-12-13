@@ -1,9 +1,9 @@
 from typing import Any, Dict, Literal, Optional
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Request
 from pydantic import BaseModel
 
-from backend.app.auth_utils import decode_access_token, get_current_user
+from backend.app.auth_utils import SESSION_COOKIE, decode_access_token, get_current_user
 from backend.app.firebase import firebase_manager
 
 router = APIRouter(prefix="/analytics", tags=["First-Party Analytics"])
@@ -42,12 +42,16 @@ class ClientAnalyticsEvent(BaseModel):
 @router.post("/event")
 async def record_first_party_event(
     payload: ClientAnalyticsEvent,
+    request: Request,
     authorization: Optional[str] = Header(default=None),
 ) -> Dict[str, Any]:
     """Record privacy-safe first-party navigation metrics without third-party trackers."""
     user_id: Optional[str] = None
     if authorization and authorization.lower().startswith("bearer "):
         token = authorization.split(" ", 1)[1].strip()
+    else:
+        token = request.cookies.get(SESSION_COOKIE, "")
+    if token:
         decoded = decode_access_token(token)
         if decoded and decoded.get("sub"):
             user_id = str(decoded["sub"])

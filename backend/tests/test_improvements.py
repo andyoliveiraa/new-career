@@ -255,6 +255,7 @@ async def test_download_pdf_requires_auth_and_blocks_cross_tenant():
 
         try:
             # Unauthenticated -> 401
+            client.cookies.clear()  # sem cookie de sessão nem Bearer
             unauth = await client.get("/api/ai/download-pdf/private_cv.pdf")
             assert unauth.status_code == 401
 

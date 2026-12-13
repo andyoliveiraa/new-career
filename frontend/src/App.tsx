@@ -83,11 +83,10 @@ const AppContent: React.FC = () => {
     if (!isAuthenticated) return;
     const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api';
     const send = () => {
-      const token = localStorage.getItem('new_career_token');
-      if (!token) return;
       void fetch(`${API_BASE}/analytics/heartbeat`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'new-career' },
         keepalive: true,
       }).catch(() => {});
     };

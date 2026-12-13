@@ -5,9 +5,11 @@ import { useLanguage } from './LanguageContext';
 import { DEFAULT_LANGUAGE, isSupportedLanguage, type LanguageCode } from '../i18n';
 import { setAnalyticsUser, trackEvent } from '../firebase';
 
+// Chave antiga: o token passou para um cookie HttpOnly; limpamos restos de versões anteriores.
+const LEGACY_TOKEN_KEY = 'new_career_token';
+
 interface AuthContextType {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
@@ -23,7 +25,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setLanguage } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem('new_career_token'));
   const [loading, setLoading] = useState(true);
 
   const applyUserLanguage = useCallback(
@@ -37,35 +38,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [setLanguage]
   );
 
-  const logout = useCallback(() => {
-    trackEvent('logout');
+  const clearSession = useCallback(() => {
     setAnalyticsUser(null);
-    localStorage.removeItem('new_career_token');
-    setToken(null);
     setUser(null);
     setLanguage(DEFAULT_LANGUAGE);
   }, [setLanguage]);
 
+  const logout = useCallback(() => {
+    trackEvent('logout');
+    void api.logout().catch(() => {});
+    clearSession();
+  }, [clearSession]);
+
   const initAuth = useCallback(async () => {
-    const savedToken = localStorage.getItem('new_career_token');
-    if (!savedToken) {
-      setLanguage(DEFAULT_LANGUAGE);
-      setLoading(false);
-      return;
+    try {
+      localStorage.removeItem(LEGACY_TOKEN_KEY);
+    } catch {
+      // storage may be unavailable
     }
     try {
       const me = await api.getMe();
       setUser(me);
-      setToken(savedToken);
       applyUserLanguage(me);
       setAnalyticsUser(me.id, { preferred_language: me.preferred_language || DEFAULT_LANGUAGE });
-    } catch (err) {
-      console.warn('Session expired:', err);
-      logout();
+    } catch {
+      clearSession();
     } finally {
       setLoading(false);
     }
-  }, [applyUserLanguage, logout, setLanguage]);
+  }, [applyUserLanguage, clearSession]);
 
   useEffect(() => {
     initAuth();
@@ -79,8 +80,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (email: string, password: string) => {
     const res = await api.login(email, password);
-    localStorage.setItem('new_career_token', res.access_token);
-    setToken(res.access_token);
     setUser(res.user);
     applyUserLanguage(res.user);
     setAnalyticsUser(res.user.id, { preferred_language: res.user.preferred_language || DEFAULT_LANGUAGE });
@@ -94,8 +93,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     preferredLanguage: LanguageCode
   ): Promise<User> => {
     const res = await api.register(fullName, email, password, preferredLanguage);
-    localStorage.setItem('new_career_token', res.access_token);
-    setToken(res.access_token);
     setUser(res.user);
     applyUserLanguage(res.user);
     setAnalyticsUser(res.user.id, { preferred_language: preferredLanguage });
@@ -133,7 +130,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         user,
-        token,
         isAuthenticated: !!user,
         loading,
         login,

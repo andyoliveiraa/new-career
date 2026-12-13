@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 import logging
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.config import settings
+from backend.app.auth_utils import ADMIN_SESSION_COOKIE, CSRF_HEADER, CSRF_HEADER_VALUE, SESSION_COOKIE
 from backend.app.firebase import firebase_manager
 from backend.app.api.auth import router as auth_router
 from backend.app.api.jobs import router as jobs_router
@@ -46,8 +48,30 @@ app.add_middleware(
     allow_origins=origins,
     allow_credentials=not allow_wildcard,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
 )
+
+_SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+_CSRF_EXEMPT_PATHS = {"/api/auth/login", "/api/auth/register", "/api/auth/logout", "/api/admin/login", "/api/admin/logout"}
+
+
+@app.middleware("http")
+async def csrf_guard(request: Request, call_next):
+    """Cookie-authenticated state-changing requests must carry the custom header.
+
+    Cross-site pages cannot set custom headers without a CORS preflight, which
+    is only allowed for the configured origins (defence in depth on top of SameSite=Strict).
+    """
+    if (
+        request.method not in _SAFE_METHODS
+        and request.url.path.startswith("/api/")
+        and request.url.path not in _CSRF_EXEMPT_PATHS
+        and not request.headers.get("authorization")
+        and (SESSION_COOKIE in request.cookies or ADMIN_SESSION_COOKIE in request.cookies)
+        and request.headers.get(CSRF_HEADER, "").lower() != CSRF_HEADER_VALUE
+    ):
+        return JSONResponse(status_code=403, content={"detail": "Pedido bloqueado pela proteção CSRF."})
+    return await call_next(request)
 
 # Include API Routers
 app.include_router(auth_router, prefix="/api")

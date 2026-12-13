@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, Eye, EyeOff, AlertCircle, LogIn } from 'lucide-react';
 
 interface AdminLoginProps {
-  onLogin: (token: string) => void;
+  onLogin: () => void;
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api';
@@ -25,7 +25,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
     try {
       const res = await fetch(`${API_BASE}/admin/login`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'new-career' },
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) {
@@ -33,9 +34,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
         setError(data?.detail || 'Credenciais inválidas.');
         return;
       }
-      const { access_token } = await res.json();
-      sessionStorage.setItem('nc_admin_token', access_token);
-      onLogin(access_token);
+      onLogin();
     } catch {
       setError('Erro de ligação ao servidor. Tente novamente.');
     } finally {
