@@ -6,6 +6,10 @@ from backend.app.main import app
 from backend.app.config import settings
 from backend.app.auth_utils import hash_password
 
+import os
+
+TEST_ADMIN_PASSWORD = os.environ["TEST_ADMIN_PASSWORD"]  # definido em conftest.py
+
 
 @pytest.fixture(autouse=True)
 def clean_store_admin():
@@ -22,7 +26,7 @@ async def test_admin_login_valid_credentials():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         res = await client.post("/api/admin/login", json={
             "email": settings.ADMIN_EMAIL,
-            "password": "***REMOVED***"
+            "password": TEST_ADMIN_PASSWORD
         })
         assert res.status_code == 200
         body = res.json()
@@ -53,7 +57,7 @@ async def test_admin_login_wrong_email():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         res = await client.post("/api/admin/login", json={
             "email": "hacker@example.com",
-            "password": "***REMOVED***"
+            "password": TEST_ADMIN_PASSWORD
         })
         assert res.status_code == 401
 
@@ -97,7 +101,7 @@ async def test_admin_users_returns_list_without_password_hash():
         # Login as admin
         login_res = await client.post("/api/admin/login", json={
             "email": settings.ADMIN_EMAIL,
-            "password": "***REMOVED***"
+            "password": TEST_ADMIN_PASSWORD
         })
         admin_token = login_res.json()["access_token"]
 
@@ -124,7 +128,7 @@ async def test_admin_metrics_returns_platform_stats():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         login_res = await client.post("/api/admin/login", json={
             "email": settings.ADMIN_EMAIL,
-            "password": "***REMOVED***"
+            "password": TEST_ADMIN_PASSWORD
         })
         admin_token = login_res.json()["access_token"]
 
@@ -156,7 +160,7 @@ async def test_last_login_at_recorded_on_login():
         # Fetch as admin and verify last_login_at is set
         admin_login = await client.post("/api/admin/login", json={
             "email": settings.ADMIN_EMAIL,
-            "password": "***REMOVED***"
+            "password": TEST_ADMIN_PASSWORD
         })
         admin_token = admin_login.json()["access_token"]
 
@@ -186,7 +190,7 @@ async def test_heartbeat_updates_online_users_count():
 
         admin_login = await client.post("/api/admin/login", json={
             "email": settings.ADMIN_EMAIL,
-            "password": "***REMOVED***"
+            "password": TEST_ADMIN_PASSWORD
         })
         admin_token = admin_login.json()["access_token"]
 

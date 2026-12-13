@@ -1,4 +1,5 @@
 import atexit
+import hashlib
 import os
 import shutil
 import tempfile
@@ -8,6 +9,15 @@ _TEST_TMP_DIR = tempfile.mkdtemp(prefix="new_career_pytest_")
 os.environ["USE_FIREBASE"] = "false"
 os.environ["STORAGE_DIR"] = os.path.join(_TEST_TMP_DIR, "storage")
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{os.path.join(_TEST_TMP_DIR, 'test_new_career.db')}"
+
+# Credenciais de admin exclusivas dos testes (nunca usar as reais).
+# Variáveis de ambiente têm prioridade sobre o .env no pydantic-settings.
+TEST_ADMIN_PASSWORD = "pytest-admin-not-a-real-password"
+_salt = os.urandom(16)
+_key = hashlib.pbkdf2_hmac("sha256", TEST_ADMIN_PASSWORD.encode("utf-8"), _salt, 100000)
+os.environ["ADMIN_EMAIL"] = "admin@pytest.local"
+os.environ["ADMIN_PASSWORD_HASH"] = f"{_salt.hex()}${_key.hex()}"
+os.environ["TEST_ADMIN_PASSWORD"] = TEST_ADMIN_PASSWORD
 
 
 def _cleanup_test_dir() -> None:
