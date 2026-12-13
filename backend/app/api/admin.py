@@ -1,7 +1,10 @@
+import hmac
 from datetime import timedelta
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Header, HTTPException, Request, status
+
+from backend.app.rate_limit import admin_login_failures, client_ip
 from pydantic import BaseModel
 
 from backend.app.auth_utils import decode_access_token, verify_password, create_access_token
@@ -46,16 +49,19 @@ def _require_admin(authorization: Optional[str]) -> Dict[str, Any]:
 # ── Endpoints ──────────────────────────────────────────────────────────────────
 
 @router.post("/login", response_model=AdminLoginResponse)
-async def admin_login(req: AdminLoginRequest) -> AdminLoginResponse:
+async def admin_login(req: AdminLoginRequest, request: Request) -> AdminLoginResponse:
     """Authenticate admin with credentials stored in .env (hashed password)."""
+    rl_key = client_ip(request)
+    admin_login_failures.check(rl_key)
     if not settings.ADMIN_EMAIL or not settings.ADMIN_PASSWORD_HASH:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Painel de administração não configurado.",
         )
-    if req.email.strip().lower() != settings.ADMIN_EMAIL.strip().lower():
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Credenciais inválidas.")
-    if not verify_password(req.password, settings.ADMIN_PASSWORD_HASH):
+    email_ok = hmac.compare_digest(req.email.strip().lower(), settings.ADMIN_EMAIL.strip().lower())
+    password_ok = verify_password(req.password, settings.ADMIN_PASSWORD_HASH)
+    if not (email_ok and password_ok):
+        admin_login_failures.hit(rl_key)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Credenciais inválidas.")
 
     token = create_access_token(

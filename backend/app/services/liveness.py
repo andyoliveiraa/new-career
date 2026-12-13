@@ -5,6 +5,8 @@ from typing import Dict, Any, Optional
 from datetime import datetime, timezone
 import logging
 
+from backend.app.url_safety import UnsafeURLError, safe_get
+
 logger = logging.getLogger(__name__)
 
 EXPIRED_MARKERS = [
@@ -134,8 +136,8 @@ class LivenessService:
             headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
             }
-            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
-                res = await client.get(url, headers=headers)
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await safe_get(client, url, headers=headers)
                 
                 # Check status code
                 if res.status_code in (404, 410):
@@ -156,8 +158,10 @@ class LivenessService:
                 if res.status_code == 200:
                     return {"status": "active", "reason": "Página acessível sem marcadores de encerramento", "checked_at": now}
 
+        except UnsafeURLError:
+            return {"status": "uncertain", "reason": "URL bloqueado pela política de segurança (endereço não público).", "checked_at": now}
         except Exception as e:
-            logger.warning(f"HTTP liveness check error for {url}: {e}")
-            return {"status": "uncertain", "reason": f"Falha de conexão: {str(e)}", "checked_at": now}
+            logger.warning("HTTP liveness check error: %s", type(e).__name__)
+            return {"status": "uncertain", "reason": "Falha de conexão ao verificar a vaga.", "checked_at": now}
 
         return {"status": "uncertain", "reason": "Inconclusivo", "checked_at": now}

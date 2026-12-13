@@ -624,7 +624,7 @@ class CVParserService:
             try:
                 text, line_meta = cls._extract_pdf_text(content)
             except Exception as exc:
-                raise HTTPException(status_code=400, detail=f"Erro ao ler PDF: {exc}")
+                raise HTTPException(status_code=400, detail="Erro ao ler o PDF enviado.") from None
             if not text:
                 raise HTTPException(
                     status_code=400,
@@ -656,7 +656,7 @@ class CVParserService:
                         lines.append(" | ".join(cells))
             text = "\n".join(lines).strip()
         except Exception as exc:
-            raise HTTPException(status_code=400, detail=f"Erro ao ler documento DOCX: {exc}")
+            raise HTTPException(status_code=400, detail="Erro ao ler o documento DOCX enviado.") from None
 
         if not text:
             raise HTTPException(status_code=400, detail="O documento DOCX está vazio.")

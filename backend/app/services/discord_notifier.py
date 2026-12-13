@@ -111,10 +111,10 @@ class DiscordNotificationService:
             }
         except Exception as e:
             latency = round((time.time() - start_time) * 1000, 1)
-            logger.error(f"Erro ao disparar webhook do Discord: {e}")
+            logger.error("Erro ao disparar webhook do Discord: %s", type(e).__name__)
             return {
                 "success": False,
-                "message": f"Falha ao enviar mensagem de teste: {str(e)}",
+                "message": "Falha ao enviar mensagem de teste para o Discord.",
                 "latency_ms": latency
             }
 
@@ -164,7 +164,7 @@ class DiscordNotificationService:
                 resp = await client.post(webhook_url.strip(), json=payload)
                 return resp.status_code in (200, 204)
         except Exception as e:
-            logger.warning(f"Falha ao enviar alerta de novas vagas no Discord: {e}")
+            logger.warning(f"Falha ao enviar alerta de novas vagas no Discord: {type(e).__name__}")
             return False
 
     @staticmethod
@@ -201,5 +201,5 @@ class DiscordNotificationService:
                 resp = await client.post(webhook_url.strip(), json=payload)
                 return resp.status_code in (200, 204)
         except Exception as e:
-            logger.warning(f"Falha ao enviar notificação de status para Discord: {e}")
+            logger.warning(f"Falha ao enviar notificação de status para Discord: {type(e).__name__}")
             return False

@@ -20,6 +20,17 @@ os.environ["ADMIN_PASSWORD_HASH"] = f"{_salt.hex()}${_key.hex()}"
 os.environ["TEST_ADMIN_PASSWORD"] = TEST_ADMIN_PASSWORD
 
 
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    from backend.app.rate_limit import reset_all
+    reset_all()
+    yield
+    reset_all()
+
+
 def _cleanup_test_dir() -> None:
     shutil.rmtree(_TEST_TMP_DIR, ignore_errors=True)
 

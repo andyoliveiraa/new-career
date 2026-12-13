@@ -52,7 +52,7 @@ class CareerOpsImporter:
             except HTTPException:
                 raise
             except Exception as e:
-                raise HTTPException(status_code=400, detail=f"Erro ao descompactar ficheiro ZIP: {e}")
+                raise HTTPException(status_code=400, detail="Erro ao descompactar ficheiro ZIP.") from None
 
             extracted_root = temp_dir
             for root, _, files in os.walk(temp_dir):

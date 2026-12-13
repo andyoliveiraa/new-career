@@ -107,6 +107,6 @@ async def update_application(
                         job_url=job.get("url")
                     )
         except Exception as e:
-            logger.warning(f"Aviso ao notificar mudança de status no Discord: {e}")
+            logger.warning(f"Aviso ao notificar mudança de status no Discord: {type(e).__name__}")
 
     return _to_application_response(res, job_id, now)

@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Request, status, UploadFile, File
+from backend.app.rate_limit import client_ip, login_failures, register_limiter
 import os
 from typing import Dict, Any, Optional
 from backend.app.config import settings
@@ -14,6 +15,28 @@ from backend.app.services.cv_parser import CVParserService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+MAX_ZIP_UPLOAD_BYTES = 50 * 1024 * 1024
+MAX_TEXT_UPLOAD_BYTES = 2 * 1024 * 1024
+MAX_CV_UPLOAD_BYTES = 15 * 1024 * 1024
+
+
+async def _read_limited(upload: UploadFile, max_bytes: int) -> bytes:
+    """Read an upload in chunks, rejecting it as soon as it exceeds max_bytes."""
+    chunks = []
+    total = 0
+    while True:
+        chunk = await upload.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Ficheiro excede o limite de {max_bytes // (1024 * 1024)} MB.",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
 
 def _to_user_response(user: Dict[str, Any]) -> UserResponse:
     return UserResponse(
@@ -27,7 +50,8 @@ def _to_user_response(user: Dict[str, Any]) -> UserResponse:
 
 
 @router.post("/register", response_model=TokenResponse)
-async def register(req: UserRegister):
+async def register(req: UserRegister, request: Request):
+    register_limiter.hit_or_raise(client_ip(request))
     existing = await firebase_manager.get_user_by_email(req.email)
     if existing:
         raise HTTPException(
@@ -53,9 +77,12 @@ async def register(req: UserRegister):
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(req: UserLogin):
+async def login(req: UserLogin, request: Request):
+    rl_key = f"{client_ip(request)}|{(req.email or '').strip().lower()}"
+    login_failures.check(rl_key)
     user = await firebase_manager.get_user_by_email(req.email)
     if not user or not verify_password(req.password, user.get("password_hash", "")):
+        login_failures.hit(rl_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Email ou palavra-passe incorretos."
@@ -117,7 +144,7 @@ async def onboarding_upload_zip(
     if not filename.endswith(".zip"):
         raise HTTPException(status_code=400, detail="Por favor envie um ficheiro com formato .zip válido.")
 
-    content = await zip_file.read()
+    content = await _read_limited(zip_file, MAX_ZIP_UPLOAD_BYTES)
     result = await CareerOpsImporter.import_from_zip(content, current_user["id"])
     await firebase_manager.record_metric("onboarding_completed", current_user["id"])
     return OnboardingResultResponse(**result)
@@ -132,22 +159,22 @@ async def onboarding_upload_privacy(
     current_user: Dict[str, Any] = Depends(get_current_user)
 ):
     """Modo de Privacidade: Upload individual dos ficheiros Markdown/YAML e apenas a pasta output em ZIP."""
-    cv_bytes = await cv_file.read()
+    cv_bytes = await _read_limited(cv_file, MAX_TEXT_UPLOAD_BYTES)
     cv_content = cv_bytes.decode("utf-8", errors="replace")
 
     profile_content = None
     if profile_file:
-        prof_bytes = await profile_file.read()
+        prof_bytes = await _read_limited(profile_file, MAX_TEXT_UPLOAD_BYTES)
         profile_content = prof_bytes.decode("utf-8", errors="replace")
 
     applications_content = None
     if applications_file:
-        apps_bytes = await applications_file.read()
+        apps_bytes = await _read_limited(applications_file, MAX_TEXT_UPLOAD_BYTES)
         applications_content = apps_bytes.decode("utf-8", errors="replace")
 
     output_zip_bytes = None
     if output_zip:
-        output_zip_bytes = await output_zip.read()
+        output_zip_bytes = await _read_limited(output_zip, MAX_ZIP_UPLOAD_BYTES)
 
     result = await CareerOpsImporter.import_from_files(
         user_id=current_user["id"],
@@ -166,7 +193,7 @@ async def onboarding_parse_cv(
     current_user: Dict[str, Any] = Depends(get_current_user)
 ):
     """Converte o CV anexado (PDF, DOCX, MD, TXT, HTML) para Markdown e extrai todos os dados para confirmação."""
-    content = await cv_file.read()
+    content = await _read_limited(cv_file, MAX_CV_UPLOAD_BYTES)
     user_keys = await firebase_manager.get_user_settings(current_user["id"])
     parsed = await CVParserService.parse_cv_upload(
         filename=cv_file.filename or "cv.pdf",

@@ -152,8 +152,8 @@ async def run_scan_task(
                 )
 
             except Exception as e:
-                logger.error(f"Erro ao executar scraper {src_name}: {e}")
-                await _append_scan_log(user_id, scan_id, logs, f"[{src_name}] Erro: {str(e)[:120]}")
+                logger.error("Erro ao executar scraper %s: %s", src_name, type(e).__name__)
+                await _append_scan_log(user_id, scan_id, logs, f"[{src_name}] Erro ao consultar a fonte ({type(e).__name__}).")
 
         duration = round(time.time() - start_time, 2)
         await _append_scan_log(
@@ -183,16 +183,16 @@ async def run_scan_task(
                         location=location
                     )
             except Exception as notify_err:
-                logger.warning(f"Aviso ao enviar notificação Discord: {notify_err}")
+                logger.warning(f"Aviso ao enviar notificação Discord: {type(notify_err).__name__}")
 
     except Exception as fatal_err:
         duration = round(time.time() - start_time, 2)
         logger.error(f"Falha fatal na tarefa de varredura {scan_id}: {fatal_err}")
         await firebase_manager.update_scan_history(user_id, scan_id, {
             "status": "failed",
-            "error_message": str(fatal_err),
+            "error_message": "Erro interno durante a varredura.",
             "duration_seconds": duration,
-            "logs": logs + [f"Erro fatal: {fatal_err}"]
+            "logs": logs + [f"Erro fatal ({type(fatal_err).__name__})."]
         })
 
 

@@ -3,6 +3,7 @@ import re
 import urllib.parse
 from typing import Dict, Any, List, Optional
 from jinja2 import Environment, select_autoescape
+from backend.app.url_safety import UnsafeURLError, validate_outbound_url
 import logging
 
 logger = logging.getLogger(__name__)
@@ -11,6 +12,24 @@ _HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 _SAFE_FONT_RE = re.compile(r"^[A-Za-z0-9 \-]+$")
 _DATA_IMAGE_RE = re.compile(r"^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$", re.IGNORECASE)
 _JINJA_ENV = Environment(autoescape=select_autoescape(["html", "xml"]))
+
+async def _render_url_allowed(url: str) -> bool:
+    """Only inline data and public HTTPS resources may be fetched while rendering (SSRF guard)."""
+    if url.startswith(("data:", "about:", "blob:")):
+        return True
+    try:
+        await validate_outbound_url(url, allowed_schemes=("https",))
+        return True
+    except UnsafeURLError:
+        return False
+
+
+async def _guard_route(route) -> None:
+    if await _render_url_allowed(route.request.url):
+        await route.continue_()
+    else:
+        await route.abort()
+
 
 MODERN_CV_TEMPLATE = """<!DOCTYPE html>
 <html lang="pt">
@@ -672,8 +691,9 @@ class PDFGeneratorService:
             from playwright.async_api import async_playwright
             async with async_playwright() as p:
                 browser = await p.chromium.launch(headless=True)
-                page = await browser.new_page()
-                await page.set_content(html_content, wait_until="networkidle")
+                page = await browser.new_page(java_script_enabled=False)
+                await page.route("**/*", _guard_route)
+                await page.set_content(html_content, wait_until="networkidle", timeout=30000)
                 await page.pdf(
                     path=output_path,
                     format="A4",
@@ -683,5 +703,5 @@ class PDFGeneratorService:
                 await browser.close()
                 return output_path
         except Exception as e:
-            logger.warning(f"Playwright PDF generation failed, returning HTML path: {e}")
+            logger.warning("Playwright PDF generation failed, returning HTML path: %s", type(e).__name__)
             return html_path

@@ -13,6 +13,9 @@ from bs4 import BeautifulSoup
 
 from backend.app.scrapers.base import BaseScraper
 from backend.app.services.geo_filter import get_nearby_cities
+from backend.app.url_safety import host_matches, safe_get
+
+NET_EMPREGOS_DOMAINS = ("net-empregos.com",)
 
 logger = logging.getLogger(__name__)
 
@@ -512,8 +515,10 @@ class NetEmpregosScraper(BaseScraper):
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
         }
         try:
-            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
-                res = await client.get(job_url, headers=headers)
+            if not host_matches(urllib.parse.urlsplit(job_url or "").hostname or "", NET_EMPREGOS_DOMAINS):
+                return None
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await safe_get(client, job_url, allowed_domains=NET_EMPREGOS_DOMAINS, headers=headers)
                 res.encoding = "iso-8859-1"
                 if res.status_code == 200:
                     soup = BeautifulSoup(res.text, "html.parser")
@@ -521,5 +526,5 @@ class NetEmpregosScraper(BaseScraper):
                     if desc:
                         return desc.get_text(separator="\n", strip=True)
         except Exception as e:
-            logger.warning(f"Error fetching Net-Empregos details for {job_url}: {e}")
+            logger.warning("Error fetching Net-Empregos details: %s", type(e).__name__)
         return None

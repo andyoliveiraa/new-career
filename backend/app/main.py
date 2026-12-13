@@ -18,6 +18,7 @@ from backend.app.api.admin import router as admin_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("new_career")
+_IS_PROD = settings.APP_ENV.lower() == "production"
 
 
 @asynccontextmanager
@@ -32,7 +33,10 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Plataforma de alta precisão para monitoramento de vagas, liveness check em tempo real, CVs ATS e tracking de candidaturas.",
     version="1.1.0",
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url=None if _IS_PROD else "/docs",
+    redoc_url=None if _IS_PROD else "/redoc",
+    openapi_url=None if _IS_PROD else "/openapi.json",
 )
 
 origins = settings.cors_origins_list
@@ -41,8 +45,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=not allow_wildcard,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 # Include API Routers
@@ -72,4 +76,4 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("backend.app.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("backend.app.main:app", host="127.0.0.1", port=8000, reload=not _IS_PROD)

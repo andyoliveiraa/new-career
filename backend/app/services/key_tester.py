@@ -54,21 +54,21 @@ class KeyTesterService:
             }
         except Exception as e:
             latency = round((time.time() - start_time) * 1000, 1)
-            logger.warning(f"Erro ao testar chave para {provider}: {e}")
+            logger.warning("Erro ao testar chave para %s: %s", provider, type(e).__name__)
             return {
                 "provider": provider,
                 "valid": False,
                 "status": "error",
-                "message": f"Erro inesperado ao testar chave: {str(e)}",
+                "message": "Erro inesperado ao testar a chave. Tente novamente mais tarde.",
                 "latency_ms": latency,
-                "details": str(e)
+                "details": None
             }
 
     @staticmethod
     async def _test_gemini(api_key: str, start_time: float) -> Dict[str, Any]:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+        url = "https://generativelanguage.googleapis.com/v1beta/models"
         async with httpx.AsyncClient(timeout=7.0) as client:
-            resp = await client.get(url)
+            resp = await client.get(url, headers={"x-goog-api-key": api_key})
             latency = round((time.time() - start_time) * 1000, 1)
 
             if resp.status_code == 200:
@@ -189,9 +189,9 @@ class KeyTesterService:
 
     @staticmethod
     async def _test_serpapi(api_key: str, start_time: float) -> Dict[str, Any]:
-        url = f"https://serpapi.com/account?api_key={api_key}"
+        url = "https://serpapi.com/account"
         async with httpx.AsyncClient(timeout=7.0) as client:
-            resp = await client.get(url)
+            resp = await client.get(url, params={"api_key": api_key})
             latency = round((time.time() - start_time) * 1000, 1)
 
             if resp.status_code == 200:
