@@ -8,14 +8,12 @@ import { SkillsTagEditor } from './SkillsTagEditor';
 import { ExperiencesEditor } from './ExperiencesEditor';
 import { EducationsEditor } from './EducationsEditor';
 import { LanguagesEditor } from './LanguagesEditor';
-import { Save, Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { Save, Plus, CheckCircle2 } from 'lucide-react';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 
 interface ProfileViewProps {
   onSaved?: () => void;
 }
-
-const iconBtn =
-  'h-hit w-hit inline-flex shrink-0 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-error-soft hover:text-error focus-visible:text-error active:translate-y-px disabled:cursor-not-allowed disabled:text-muted';
 
 export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
   const { showToast } = useToast();
@@ -377,14 +375,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
                     {proj.tech && <p className="break-words text-sm text-ink-2">{proj.tech}</p>}
                     {proj.description && <p className="break-words text-sm text-muted">{proj.description}</p>}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => removeProject(idx)}
-                    className={iconBtn}
-                    aria-label={t('common.delete')}
-                  >
-                    <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                  </button>
+                  <ConfirmDeleteButton label={`${t('common.delete')} ${proj.title}`} onConfirm={() => removeProject(idx)} />
                 </li>
               ))}
             </ul>
@@ -433,14 +424,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
                       <p className="break-words text-sm font-medium text-ink">{c.name}</p>
                       {c.issuer && <p className="break-words text-sm text-muted">{c.issuer}</p>}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => removeCertification(idx)}
-                      className={iconBtn}
-                      aria-label={t('common.delete')}
-                    >
-                      <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                    </button>
+                    <ConfirmDeleteButton label={`${t('common.delete')} ${c.name}`} onConfirm={() => removeCertification(idx)} />
                   </li>
                 ))}
               </ul>
@@ -479,14 +463,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
               {(profile.verified_facts || []).map((fact, idx) => (
                 <li key={idx} className="flex min-w-0 items-center justify-between gap-2 py-2 text-sm text-ink-2">
                   <span className="min-w-0 break-words">{fact}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeFact(idx)}
-                    className={iconBtn}
-                    aria-label={t('common.delete')}
-                  >
-                    <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                  </button>
+                  <ConfirmDeleteButton label={t('common.delete')} onConfirm={() => removeFact(idx)} />
                 </li>
               ))}
             </ul>

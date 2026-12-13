@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Pencil, Check, Clock } from 'lucide-react';
+import { Plus, Pencil, Check, Clock } from 'lucide-react';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 import type { ProfileEducation } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -377,19 +378,11 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                     type="button"
                     onClick={() => startEdit(idx)}
                     className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors"
-                    aria-label={t('common.save')}
+                    aria-label={t('common.edit')}
                   >
                     <Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => removeEducation(idx)}
-                    className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-error-soft hover:text-error transition-colors"
-                    title={t('profile.removeEducation')}
-                    aria-label={t('profile.removeEducation')}
-                  >
-                    <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                  </button>
+                  <ConfirmDeleteButton label={t('profile.removeEducation')} onConfirm={() => removeEducation(idx)} />
                 </div>
               </li>
             );

@@ -26,6 +26,8 @@ export const ko: TranslationDict = {
   },
   common: {
     save: '저장',
+    confirmDelete: "이 항목을 삭제할까요?",
+    edit: "편집",
     saving: '저장 중...',
     saved: '저장됨!',
     cancel: '취소',
@@ -390,7 +392,7 @@ export const ko: TranslationDict = {
     newModalTitle: '새 이력서 템플릿',
     createTemplateBtn: '템플릿 만들기',
     colorSlateDark: '그래파이트',
-    colorBlue: '블루',
+    colorMauve: "모브",
     colorSlate: '슬레이트',
     colorEmerald: '에메랄드',
     colorTeal: '틸',

@@ -26,6 +26,8 @@ export const ar: TranslationDict = {
   },
   common: {
     save: 'حفظ',
+    confirmDelete: "حذف هذا العنصر؟",
+    edit: "تعديل",
     saving: 'جارٍ الحفظ...',
     saved: 'تم الحفظ!',
     cancel: 'إلغاء',
@@ -390,7 +392,7 @@ export const ar: TranslationDict = {
     newModalTitle: 'قالب سيرة جديد',
     createTemplateBtn: 'إنشاء القالب',
     colorSlateDark: 'غرافيت',
-    colorBlue: 'أزرق',
+    colorMauve: "بنفسجي فاتح",
     colorSlate: 'رمادي صخري',
     colorEmerald: 'زمردي',
     colorTeal: 'تركوازي',

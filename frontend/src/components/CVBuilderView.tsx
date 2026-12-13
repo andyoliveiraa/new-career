@@ -48,7 +48,7 @@ export const CVBuilderView: React.FC = () => {
 
   const presetColors = [
     { name: t('cvBuilder.colorSlateDark'), fullName: t('cvBuilder.colorSlateDark'), hex: '#1e293b' },
-    { name: t('cvBuilder.colorBlue'), fullName: t('cvBuilder.colorBlue'), hex: '#9a4c95' },
+    { name: t('cvBuilder.colorMauve'), fullName: t('cvBuilder.colorMauve'), hex: '#9a4c95' },
     { name: t('cvBuilder.colorSlate'), fullName: t('cvBuilder.colorSlate'), hex: '#475569' },
     { name: t('cvBuilder.colorEmerald'), fullName: t('cvBuilder.colorEmerald'), hex: '#059669' },
     { name: t('cvBuilder.colorTeal'), fullName: t('cvBuilder.colorTeal'), hex: '#0f766e' },

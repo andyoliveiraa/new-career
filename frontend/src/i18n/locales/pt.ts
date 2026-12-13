@@ -26,6 +26,8 @@ export const pt: TranslationDict = {
   },
   common: {
     save: 'Guardar',
+    confirmDelete: "Apagar este item?",
+    edit: "Editar",
     saving: 'A guardar...',
     saved: 'Guardado!',
     cancel: 'Cancelar',
@@ -390,7 +392,7 @@ export const pt: TranslationDict = {
     newModalTitle: 'Novo Modelo de CV',
     createTemplateBtn: 'Criar Modelo',
     colorSlateDark: 'Grafite',
-    colorBlue: 'Azul',
+    colorMauve: "Malva",
     colorSlate: 'Ardósia',
     colorEmerald: 'Esmeralda',
     colorTeal: 'Teal',

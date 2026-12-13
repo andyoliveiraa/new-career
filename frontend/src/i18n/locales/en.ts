@@ -24,6 +24,8 @@ export const en = {
   },
   common: {
     save: 'Save',
+    confirmDelete: "Delete this item?",
+    edit: "Edit",
     saving: 'Saving...',
     saved: 'Saved!',
     cancel: 'Cancel',
@@ -388,7 +390,7 @@ export const en = {
     newModalTitle: 'New CV Template',
     createTemplateBtn: 'Create Template',
     colorSlateDark: 'Graphite',
-    colorBlue: 'Blue',
+    colorMauve: "Mauve",
     colorSlate: 'Slate',
     colorEmerald: 'Emerald',
     colorTeal: 'Teal',

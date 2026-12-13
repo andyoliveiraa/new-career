@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Pencil, Check } from 'lucide-react';
+import { Plus, Pencil, Check } from 'lucide-react';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 import type { ProfileExperience } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -73,7 +74,7 @@ export const ExperiencesEditor: React.FC<ExperiencesEditorProps> = ({ experience
           <div className="flex justify-end gap-2"><button type="button" onClick={() => { setEditingIndex(null); setEditDraft(null); }} className="nc-link min-h-hit px-2">{t('common.cancel')}</button><button type="button" onClick={saveEdit} className="nc-btn min-h-hit"><Check className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />{t('common.save')}</button></div>
         </li> : <li key={idx} className="py-3 flex items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 flex-1 space-y-1"><p className="font-medium text-ink break-words">{exp.role}</p><p className="text-sm text-ink-2 break-words">{exp.company}</p><p className="flex flex-wrap gap-x-4 text-sm text-muted break-words"><span className="num">{exp.period}</span>{exp.location ? <span>{exp.location}</span> : null}</p>{exp.bullets && exp.bullets.length > 0 && <ul className="text-sm text-ink-2 list-disc ps-5 space-y-1 pt-1">{exp.bullets.map((b, bIdx) => <li key={bIdx}>{b}</li>)}</ul>}</div>
-          <div className="flex items-center gap-1 shrink-0"><button type="button" onClick={() => startEdit(idx)} className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors" aria-label={t('common.save')}><Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" /></button><button type="button" onClick={() => removeExperience(idx)} className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-error-soft hover:text-error transition-colors" title={t('profile.removeExperience')} aria-label={t('profile.removeExperience')}><Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" /></button></div>
+          <div className="flex items-center gap-1 shrink-0"><button type="button" onClick={() => startEdit(idx)} className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors" aria-label={t('common.edit')}><Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" /></button><ConfirmDeleteButton label={t('profile.removeExperience')} onConfirm={() => removeExperience(idx)} /></div>
         </li>)}
       </ul>}
     </section>

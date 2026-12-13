@@ -26,6 +26,8 @@ export const zh: TranslationDict = {
   },
   common: {
     save: '保存',
+    confirmDelete: "删除此项？",
+    edit: "编辑",
     saving: '正在保存...',
     saved: '已保存！',
     cancel: '取消',
@@ -390,7 +392,7 @@ export const zh: TranslationDict = {
     newModalTitle: '新建简历模板',
     createTemplateBtn: '创建模板',
     colorSlateDark: '石墨黑',
-    colorBlue: '商务蓝',
+    colorMauve: "淡紫色",
     colorSlate: '石板灰',
     colorEmerald: '翡翠绿',
     colorTeal: '青绿色',
