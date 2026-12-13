@@ -18,7 +18,8 @@ def clean_store():
 
 
 def _client():
-    return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+    # HTTPS para que cookies Secure (APP_ENV=production, ex.: deploy.sh com .env) sejam enviados
+    return AsyncClient(transport=ASGITransport(app=app), base_url="https://test")
 
 
 async def _register(client, email="cookie@example.com"):
