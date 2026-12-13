@@ -191,7 +191,7 @@ Backend with hot reload at `http://localhost:8000`, Vite frontend at `http://loc
 Run the backend tests inside the image:
 ```bash
 docker compose build backend
-docker run --rm new-career-backend:latest python -m pytest backend/tests/ -v
+docker run --rm --env-file .env new-career-backend:latest python -m pytest backend/tests/ -v
 ```
 
 ### 2. Manual Setup (without Docker)

@@ -35,7 +35,7 @@ The app runs with Docker Compose (`docker-compose.yml`):
 Whenever **any** change or update is made to this project (code, configuration, assets, `Caddyfile`, Docker files, or documentation), you **MUST** complete all of the following steps before finishing:
 
 1. **Test & Verify:**
-   - Run the backend test suite inside the backend image (`docker compose build backend && docker run --rm new-career-backend:latest python -m pytest backend/tests/ -v`) and ensure all tests pass.
+   - Run the backend test suite inside the backend image (`docker compose build backend && docker run --rm --env-file .env new-career-backend:latest python -m pytest backend/tests/ -v`) and ensure all tests pass.
 2. **Rebuild & Relaunch the Website (`https://career.andydias.pt`):**
    - Run `./deploy.sh` from the repository root (`/home/ubuntu/new-career`), which:
      - Prepares `data/`, `storage/`, `secrets/` (copying `new_career.db` and `firebase-credentials.json` on first run).

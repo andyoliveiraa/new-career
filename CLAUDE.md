@@ -27,6 +27,6 @@ Live URL: `https://career.andydias.pt` (Docker Compose: `backend` + `web`/Caddy 
 
 ## Mandatory Delivery Workflow
 Before finishing any project change:
-1. `docker compose build backend && docker run --rm new-career-backend:latest python -m pytest backend/tests/ -v` (all tests must pass).
+1. `docker compose build backend && docker run --rm --env-file .env new-career-backend:latest python -m pytest backend/tests/ -v` (all tests must pass).
 2. `./deploy.sh` (builds images, runs tests in a container, validates `Caddyfile`, `docker compose --profile prod up -d`, verifies HTTP 200).
 3. Stage clean files, commit, and `git push origin main` (or use `/deploy`).

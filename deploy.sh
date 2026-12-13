@@ -40,7 +40,13 @@ echo "==> [2/7] Construindo imagens..."
 "${COMPOSE[@]}" build
 
 echo "==> [3/7] Executando testes do backend (contentor isolado, sem volumes)..."
-"${DOCKER[@]}" run --rm new-career-backend:latest python -m pytest backend/tests/ -v
+# O .env não entra na imagem; os testes de admin precisam de ADMIN_EMAIL/ADMIN_PASSWORD_HASH.
+# O conftest.py força BD/storage temporários e USE_FIREBASE=false, por isso é seguro.
+ENV_ARGS=()
+if [ -f .env ]; then
+  ENV_ARGS=(--env-file .env)
+fi
+"${DOCKER[@]}" run --rm "${ENV_ARGS[@]}" new-career-backend:latest python -m pytest backend/tests/ -v
 
 echo "==> [4/7] Validando Caddyfile..."
 "${DOCKER[@]}" run --rm -e SITE_ADDRESS="$SITE" \
