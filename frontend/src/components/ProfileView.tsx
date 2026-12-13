@@ -8,14 +8,14 @@ import { SkillsTagEditor } from './SkillsTagEditor';
 import { ExperiencesEditor } from './ExperiencesEditor';
 import { EducationsEditor } from './EducationsEditor';
 import { LanguagesEditor } from './LanguagesEditor';
-import {
-  User, Save, Plus, Trash2, CheckCircle2,
-  FolderGit2, Award, ShieldCheck
-} from 'lucide-react';
+import { Save, Plus, Trash2, CheckCircle2 } from 'lucide-react';
 
 interface ProfileViewProps {
   onSaved?: () => void;
 }
+
+const iconBtn =
+  'h-hit w-hit inline-flex shrink-0 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-error-soft hover:text-error focus-visible:text-error active:translate-y-px disabled:cursor-not-allowed disabled:text-muted';
 
 export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
   const { showToast } = useToast();
@@ -144,315 +144,354 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
   };
 
   if (loading || !profile) {
-    return <div className="p-12 text-center text-txt-muted text-sm">{t('profile.loading')}</div>;
+    return (
+      <div role="status" className="flex items-center justify-center gap-3 p-12 text-sm text-muted">
+        <span className="nc-spinner" aria-hidden="true" />
+        <span>{t('profile.loading')}</span>
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display font-bold text-xl text-txt-primary flex items-center gap-2">
-            <User className="w-5 h-5 text-accent-light" />
-            {t('profile.title')}
-          </h2>
-          <p className="text-xs text-txt-secondary mt-0.5">
-            {t('profile.subtitle')}
-          </p>
+    <div className="mx-auto max-w-container space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-ink">{t('profile.title')}</h1>
+          <p className="mt-2 max-w-measure text-ink-2">{t('profile.subtitle')}</p>
         </div>
 
         <button
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm shrink-0"
+          aria-busy={saving || undefined}
+          className="nc-btn nc-btn--primary min-h-hit shrink-0 focus-visible:outline-focus active:translate-y-px disabled:cursor-not-allowed"
         >
-          {savedSuccess ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Save className="w-4 h-4" />}
+          {saving ? (
+            <span className="nc-spinner" aria-hidden="true" />
+          ) : savedSuccess ? (
+            <CheckCircle2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <Save className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          )}
           {saving ? t('common.saving') : savedSuccess ? t('common.saved') : t('profile.saveChanges')}
         </button>
-      </div>
+      </header>
 
       <form onSubmit={handleSave} className="space-y-6">
-        {/* Basic Info */}
-        <div className="bg-surface-100 border border-surface-border rounded-xl p-5 space-y-4">
-          <h3 className="font-semibold text-xs text-txt-primary uppercase tracking-wider">
-            {t('profile.personalInfoTitle')}
-          </h3>
+        {/* Dados pessoais */}
+        <section aria-labelledby="profile-personal-title" className="nc-surface space-y-4 p-4 sm:p-6">
+          <h2 id="profile-personal-title" className="text-lg text-ink">{t('profile.personalInfoTitle')}</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.fullName')}</label>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="min-w-0">
+              <label htmlFor="profile-full-name" className="nc-label">{t('profile.fullName')}</label>
               <input
+                id="profile-full-name"
                 type="text"
                 value={profile.full_name}
                 onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control w-full"
                 required
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.headline')}</label>
+            <div className="min-w-0">
+              <label htmlFor="profile-headline" className="nc-label">{t('profile.headline')}</label>
               <input
+                id="profile-headline"
                 type="text"
                 value={profile.headline || ''}
                 onChange={(e) => setProfile({ ...profile, headline: e.target.value })}
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control w-full"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.email')}</label>
+            <div className="min-w-0">
+              <label htmlFor="profile-email" className="nc-label">{t('profile.email')}</label>
               <input
+                id="profile-email"
                 type="email"
                 value={profile.email || ''}
                 onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control w-full"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.phone')}</label>
+            <div className="min-w-0">
+              <label htmlFor="profile-phone" className="nc-label">{t('profile.phone')}</label>
               <input
+                id="profile-phone"
                 type="text"
                 value={profile.phone || ''}
                 onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control num w-full"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.location')}</label>
+            <div className="min-w-0">
+              <label htmlFor="profile-location" className="nc-label">{t('profile.location')}</label>
               <input
+                id="profile-location"
                 type="text"
                 value={profile.location || ''}
                 onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control w-full"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.linkedin')}</label>
+            <div className="min-w-0">
+              <label htmlFor="profile-linkedin" className="nc-label">{t('profile.linkedin')}</label>
               <input
+                id="profile-linkedin"
                 type="url"
                 value={profile.linkedin_url || ''}
                 onChange={(e) => setProfile({ ...profile, linkedin_url: e.target.value })}
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control w-full"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.github')}</label>
+            <div className="min-w-0">
+              <label htmlFor="profile-github" className="nc-label">{t('profile.github')}</label>
               <input
+                id="profile-github"
                 type="url"
                 value={profile.github_url || ''}
                 onChange={(e) => setProfile({ ...profile, github_url: e.target.value })}
                 placeholder="https://github.com/..."
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control w-full"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1">{t('profile.portfolio')}</label>
+            <div className="min-w-0">
+              <label htmlFor="profile-portfolio" className="nc-label">{t('profile.portfolio')}</label>
               <input
+                id="profile-portfolio"
                 type="url"
                 value={profile.portfolio_url || ''}
                 onChange={(e) => setProfile({ ...profile, portfolio_url: e.target.value })}
                 placeholder="https://..."
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
+                className="nc-control w-full"
               />
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Professional Summary */}
-        <div className="bg-surface-100 border border-surface-border rounded-xl p-5 space-y-2">
-          <label className="block text-xs font-semibold text-txt-primary uppercase tracking-wider">
-            {t('profile.summaryTitle')}
-          </label>
+        {/* Resumo profissional */}
+        <section className="nc-surface space-y-3 p-4 sm:p-6">
+          <h2 className="text-lg text-ink">
+            <label htmlFor="profile-summary">{t('profile.summaryTitle')}</label>
+          </h2>
           <textarea
+            id="profile-summary"
             rows={4}
             value={profile.summary || ''}
             onChange={(e) => setProfile({ ...profile, summary: e.target.value })}
-            className="w-full bg-surface-200 border border-surface-border rounded-lg p-3 text-sm text-txt-primary focus:outline-none focus:border-accent leading-relaxed"
+            className="nc-control w-full py-2"
           />
-        </div>
+        </section>
 
-        {/* Skills Tag Cloud */}
         <SkillsTagEditor
           skills={profile.skills}
           onChange={(nextSkills) => setProfile({ ...profile, skills: nextSkills })}
         />
 
-        {/* Experiences Editor */}
         <ExperiencesEditor
           experiences={profile.experiences}
           onChange={(nextExperiences) => setProfile({ ...profile, experiences: nextExperiences })}
         />
 
-        {/* Educations Summary */}
         <EducationsEditor
           educations={profile.educations || []}
           onChange={(nextEducations) => setProfile({ ...profile, educations: nextEducations })}
         />
 
-        {/* Projects */}
-        <div className="bg-surface-100 border border-surface-border rounded-xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-xs text-txt-primary uppercase tracking-wider flex items-center gap-2">
-              <FolderGit2 className="w-4 h-4 text-accent-light" />
+        {/* Projetos */}
+        <section aria-labelledby="profile-projects-title" className="nc-surface space-y-4 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="profile-projects-title" className="text-lg text-ink">
               {t('profile.projectsTitle', { count: (profile.projects || []).length })}
-            </h3>
+            </h2>
             <button
               type="button"
+              aria-expanded={showAddProj}
               onClick={() => setShowAddProj(!showAddProj)}
-              className="text-xs text-accent-light hover:underline flex items-center gap-1 font-medium"
+              className="nc-btn min-h-hit"
             >
-              <Plus className="w-3.5 h-3.5" /> {t('profile.addProject')}
+              <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              {t('profile.addProject')}
             </button>
           </div>
 
           {showAddProj && (
-            <div className="p-3.5 rounded-xl bg-surface-200 border border-surface-border space-y-2.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  placeholder={t('profile.projTitlePlaceholder')}
-                  value={projTitle}
-                  onChange={(e) => setProjTitle(e.target.value)}
-                  className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                />
-                <input
-                  type="text"
-                  placeholder={t('profile.projTechPlaceholder')}
-                  value={projTech}
-                  onChange={(e) => setProjTech(e.target.value)}
-                  className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
+            <div className="space-y-3 border-t border-rule pt-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label htmlFor="proj-new-title" className="nc-label">{t('profile.projTitlePlaceholder')}</label>
+                  <input
+                    id="proj-new-title"
+                    type="text"
+                    value={projTitle}
+                    onChange={(e) => setProjTitle(e.target.value)}
+                    className="nc-control w-full"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label htmlFor="proj-new-tech" className="nc-label">{t('profile.projTechPlaceholder')}</label>
+                  <input
+                    id="proj-new-tech"
+                    type="text"
+                    value={projTech}
+                    onChange={(e) => setProjTech(e.target.value)}
+                    className="nc-control w-full"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="proj-new-desc" className="nc-label">{t('profile.projDescPlaceholder')}</label>
+                <textarea
+                  id="proj-new-desc"
+                  rows={2}
+                  value={projDesc}
+                  onChange={(e) => setProjDesc(e.target.value)}
+                  className="nc-control w-full py-2"
                 />
               </div>
-              <textarea
-                rows={2}
-                placeholder={t('profile.projDescPlaceholder')}
-                value={projDesc}
-                onChange={(e) => setProjDesc(e.target.value)}
-                className="w-full bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-              />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setShowAddProj(false)} className="px-2.5 py-1 text-xs text-txt-secondary hover:text-txt-primary">
+                <button type="button" onClick={() => setShowAddProj(false)} className="nc-link min-h-hit px-2">
                   {t('common.cancel')}
                 </button>
-                <button type="button" onClick={addProject} className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold">
+                <button type="button" onClick={addProject} className="nc-btn min-h-hit">
                   {t('profile.saveProject')}
                 </button>
               </div>
             </div>
           )}
 
-          <div className="space-y-2">
-            {(profile.projects || []).map((proj, idx) => (
-              <div key={idx} className="p-3 rounded-lg bg-surface-200/50 border border-surface-border flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-sm font-medium text-txt-primary">
-                    {proj.title} {proj.tech && <span className="text-xs text-accent-light">({proj.tech})</span>}
+          {(profile.projects || []).length > 0 && (
+            <ul className="divide-y divide-rule border-t border-rule">
+              {(profile.projects || []).map((proj, idx) => (
+                <li key={idx} className="flex min-w-0 items-start justify-between gap-2 py-3">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="break-words font-medium text-ink">{proj.title}</p>
+                    {proj.tech && <p className="break-words text-sm text-ink-2">{proj.tech}</p>}
+                    {proj.description && <p className="break-words text-sm text-muted">{proj.description}</p>}
                   </div>
-                  {proj.description && <p className="text-xs text-txt-secondary mt-0.5">{proj.description}</p>}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeProject(idx)}
-                  className="p-1.5 text-txt-muted hover:text-rose-400 hover:bg-rose-500/10 rounded transition-colors"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+                  <button
+                    type="button"
+                    onClick={() => removeProject(idx)}
+                    className={iconBtn}
+                    aria-label={t('common.delete')}
+                  >
+                    <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {/* Certifications & Languages */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-surface-100 border border-surface-border rounded-xl p-5 space-y-3">
-            <h3 className="font-semibold text-xs text-txt-primary uppercase tracking-wider flex items-center gap-2">
-              <Award className="w-4 h-4 text-accent-light" />
-              {t('profile.certificationsTitle')}
-            </h3>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder={t('profile.certNamePlaceholder')}
-                value={certName}
-                onChange={(e) => setCertName(e.target.value)}
-                className="flex-1 bg-surface-200 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-              />
-              <input
-                type="text"
-                placeholder={t('profile.certIssuerPlaceholder')}
-                value={certIssuer}
-                onChange={(e) => setCertIssuer(e.target.value)}
-                className="w-28 bg-surface-200 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-              />
+        {/* Certificações e idiomas */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <section aria-labelledby="profile-certs-title" className="nc-surface min-w-0 space-y-4 p-4">
+            <h2 id="profile-certs-title" className="text-lg text-ink">{t('profile.certificationsTitle')}</h2>
+            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <div className="min-w-0">
+                <label htmlFor="cert-new-name" className="nc-label">{t('profile.certNamePlaceholder')}</label>
+                <input
+                  id="cert-new-name"
+                  type="text"
+                  value={certName}
+                  onChange={(e) => setCertName(e.target.value)}
+                  className="nc-control w-full"
+                />
+              </div>
+              <div className="min-w-0">
+                <label htmlFor="cert-new-issuer" className="nc-label">{t('profile.certIssuerPlaceholder')}</label>
+                <input
+                  id="cert-new-issuer"
+                  type="text"
+                  value={certIssuer}
+                  onChange={(e) => setCertIssuer(e.target.value)}
+                  className="nc-control w-full"
+                />
+              </div>
               <button
                 type="button"
                 onClick={addCertification}
-                className="px-2.5 py-1.5 bg-surface-200 hover:bg-surface-300 text-txt-primary border border-surface-border rounded-lg text-xs"
+                className="nc-btn min-h-hit"
+                aria-label={t('common.add')}
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
-            <div className="space-y-1.5">
-              {(profile.certifications || []).map((c, idx) => (
-                <div key={idx} className="flex items-center justify-between text-xs p-2 rounded bg-surface-200/50 border border-surface-border">
-                  <span>
-                    <strong className="text-txt-primary">{c.name}</strong>
-                    {c.issuer && <span className="text-txt-muted"> — {c.issuer}</span>}
-                  </span>
-                  <button type="button" onClick={() => removeCertification(idx)} className="text-txt-muted hover:text-rose-400">
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+            {(profile.certifications || []).length > 0 && (
+              <ul className="divide-y divide-rule border-t border-rule">
+                {(profile.certifications || []).map((c, idx) => (
+                  <li key={idx} className="flex min-w-0 items-center justify-between gap-2 py-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-medium text-ink">{c.name}</p>
+                      {c.issuer && <p className="break-words text-sm text-muted">{c.issuer}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeCertification(idx)}
+                      className={iconBtn}
+                      aria-label={t('common.delete')}
+                    >
+                      <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <LanguagesEditor
-              languages={profile.languages || []}
-              onChange={(next) => setProfile({ ...profile!, languages: next })}
-            />
+            languages={profile.languages || []}
+            onChange={(next) => setProfile({ ...profile!, languages: next })}
+          />
         </div>
 
-        {/* Verified Facts */}
-        <div className="bg-surface-100 border border-surface-border rounded-xl p-5 space-y-3">
-          <h3 className="font-semibold text-xs text-txt-primary uppercase tracking-wider flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            {t('profile.verifiedFactsTitle')}
-          </h3>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              placeholder={t('profile.factPlaceholder')}
-              value={newFact}
-              onChange={(e) => setNewFact(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addFact(); } }}
-              className="flex-1 bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-            />
-            <button
-              type="button"
-              onClick={addFact}
-              className="px-3 py-1.5 bg-surface-200 hover:bg-surface-300 text-txt-primary border border-surface-border rounded-lg text-xs font-medium flex items-center gap-1"
-            >
-              <Plus className="w-3.5 h-3.5" /> {t('common.add')}
+        {/* Factos verificados */}
+        <section aria-labelledby="profile-facts-title" className="nc-surface space-y-4 p-4 sm:p-6">
+          <h2 id="profile-facts-title" className="text-lg text-ink">{t('profile.verifiedFactsTitle')}</h2>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="fact-new" className="visually-hidden">{t('profile.verifiedFactsTitle')}</label>
+              <input
+                id="fact-new"
+                type="text"
+                placeholder={t('profile.factPlaceholder')}
+                value={newFact}
+                onChange={(e) => setNewFact(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addFact(); } }}
+                className="nc-control w-full"
+              />
+            </div>
+            <button type="button" onClick={addFact} className="nc-btn min-h-hit">
+              <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              {t('common.add')}
             </button>
           </div>
-          <ul className="space-y-1.5">
-            {(profile.verified_facts || []).map((fact, idx) => (
-              <li key={idx} className="flex items-center justify-between gap-2 text-xs p-2 rounded bg-surface-200/50 border border-surface-border text-txt-secondary">
-                <span>{fact}</span>
-                <button type="button" onClick={() => removeFact(idx)} className="text-txt-muted hover:text-rose-400 shrink-0">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+          {(profile.verified_facts || []).length > 0 && (
+            <ul className="divide-y divide-rule border-t border-rule">
+              {(profile.verified_facts || []).map((fact, idx) => (
+                <li key={idx} className="flex min-w-0 items-center justify-between gap-2 py-2 text-sm text-ink-2">
+                  <span className="min-w-0 break-words">{fact}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeFact(idx)}
+                    className={iconBtn}
+                    aria-label={t('common.delete')}
+                  >
+                    <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </form>
     </div>
   );

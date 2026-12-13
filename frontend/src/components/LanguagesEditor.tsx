@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe, Plus, Trash2, Pencil, Check } from 'lucide-react';
+import { Plus, Trash2, Pencil, Check } from 'lucide-react';
 import type { ProfileLanguage } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -10,6 +10,7 @@ interface LanguagesEditorProps {
 }
 
 const LEVEL_PRESETS = ['C2', 'C1', 'B2', 'B1', 'A2', 'A1'] as const;
+const fieldId = (base: string, idx: number) => `${base}-${idx}`;
 
 export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
   languages,
@@ -63,71 +64,69 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
     setEditDraft(null);
   };
 
+
   return (
-    <div
-      className={
-        compact
-          ? 'p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-3 min-w-0 w-full overflow-hidden'
-          : 'bg-surface-100 border border-surface-border rounded-xl p-5 space-y-4 min-w-0 w-full overflow-hidden'
-      }
+    <section
+      aria-labelledby="languages-editor-title"
+      className={`nc-surface space-y-4 min-w-0 w-full ${compact ? 'p-3' : 'p-4'}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <h3
-          className={`font-semibold text-xs uppercase tracking-wider flex items-center gap-2 ${
-            compact ? 'text-slate-300' : 'text-txt-primary'
-          }`}
-        >
-          <Globe className="w-4 h-4 text-accent-light shrink-0" />
-          <span>
-            {t('profile.languagesTitle')} ({languages.length})
-          </span>
-        </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="languages-editor-title" className="text-lg text-ink">
+          {t('profile.languagesTitle')} <span className="num text-muted font-normal">({languages.length})</span>
+        </h2>
         <button
           type="button"
+          aria-expanded={showAddLang}
           onClick={() => setShowAddLang(!showAddLang)}
-          className="text-xs text-accent-light hover:underline flex items-center gap-1 font-medium shrink-0"
+          className="nc-btn min-h-hit"
         >
-          <Plus className="w-3.5 h-3.5" /> {t('profile.addLanguage')}
+          <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          {t('profile.addLanguage')}
         </button>
       </div>
 
       {showAddLang && (
-        <div
-          className={
-            compact
-              ? 'p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5'
-              : 'p-3.5 rounded-xl bg-surface-200 border border-surface-border space-y-2.5'
-          }
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input
-              type="text"
-              placeholder={t('profile.langNamePlaceholder')}
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
-              className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-            />
-            <input
-              type="text"
-              placeholder={t('profile.langLevelPlaceholder')}
-              value={newLevel}
-              onChange={(e) => setNewLevel(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
-              className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-            />
+        <div className="border-t border-rule pt-4 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <label htmlFor="lang-new-name" className="nc-label">
+                {t('profile.langNamePlaceholder')}
+              </label>
+              <input
+                id="lang-new-name"
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
+                className="nc-control w-full"
+              />
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="lang-new-level" className="nc-label">
+                {t('profile.langLevelPlaceholder')}
+              </label>
+              <input
+                id="lang-new-level"
+                type="text"
+                value={newLevel}
+                onChange={(e) => setNewLevel(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
+                className="nc-control w-full"
+              />
+            </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label={t('profile.langLevelPlaceholder')} className="flex flex-wrap gap-1">
               {LEVEL_PRESETS.map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
+                  aria-pressed={newLevel === lvl}
                   onClick={() => setNewLevel(lvl)}
-                  className={`px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${
+                  className={`min-h-hit w-hit rounded-control border text-sm font-medium transition-colors ${
                     newLevel === lvl
-                      ? 'bg-accent-solid/15 border-accent text-accent-light'
-                      : 'bg-surface-100 border-surface-border text-txt-muted hover:text-txt-primary'
+                      ? 'bg-accent-soft border-accent text-ink'
+                      : 'bg-surface border-rule text-ink-2 hover:bg-paper-2'
                   }`}
                 >
                   {lvl}
@@ -135,18 +134,10 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
               ))}
             </div>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAddLang(false)}
-                className="px-2.5 py-1 text-xs text-txt-secondary hover:text-txt-primary"
-              >
+              <button type="button" onClick={() => setShowAddLang(false)} className="nc-link min-h-hit px-2">
                 {t('common.cancel')}
               </button>
-              <button
-                type="button"
-                onClick={addLanguage}
-                className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold"
-              >
+              <button type="button" onClick={addLanguage} className="nc-btn min-h-hit">
                 {t('profile.addLanguage')}
               </button>
             </div>
@@ -154,47 +145,47 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
         </div>
       )}
 
-      <div className="space-y-2">
-        {languages.length === 0 ? (
-          <div className="text-xs text-txt-muted py-2">{t('profile.noLanguages')}</div>
-        ) : (
-          languages.map((lang, idx) =>
+      {languages.length === 0 ? (
+        <p className="text-sm text-muted">{t('profile.noLanguages')}</p>
+      ) : (
+        <ul className="divide-y divide-rule border-t border-rule">
+          {languages.map((lang, idx) =>
             editingIndex === idx && editDraft ? (
-              <div
-                key={idx}
-                className={
-                  compact
-                    ? 'p-3 rounded-lg bg-slate-900 border border-blue-500/40 space-y-2.5'
-                    : 'p-3 rounded-lg bg-surface-200 border border-accent/40 space-y-2.5'
-                }
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder={t('profile.langNamePlaceholder')}
-                    value={editDraft.name}
-                    onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })}
-                    className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
-                  <input
-                    type="text"
-                    placeholder={t('profile.langLevelPlaceholder')}
-                    value={editDraft.level || ''}
-                    onChange={(e) => setEditDraft({ ...editDraft, level: e.target.value })}
-                    className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
+              <li key={idx} className="py-3 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label htmlFor={fieldId('lang-edit-name', idx)} className="block min-w-0">
+                    <span className="nc-label">{t('profile.langNamePlaceholder')}</span>
+                    <input
+                      id={fieldId('lang-edit-name', idx)}
+                      type="text"
+                      value={editDraft.name}
+                      onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })}
+                      className="nc-control w-full"
+                    />
+                  </label>
+                  <label htmlFor={fieldId('lang-edit-level', idx)} className="block min-w-0">
+                    <span className="nc-label">{t('profile.langLevelPlaceholder')}</span>
+                    <input
+                      id={fieldId('lang-edit-level', idx)}
+                      type="text"
+                      value={editDraft.level || ''}
+                      onChange={(e) => setEditDraft({ ...editDraft, level: e.target.value })}
+                      className="nc-control w-full"
+                    />
+                  </label>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap gap-1.5">
+                  <div role="group" aria-label={t('profile.langLevelPlaceholder')} className="flex flex-wrap gap-1">
                     {LEVEL_PRESETS.map((lvl) => (
                       <button
                         key={lvl}
                         type="button"
+                        aria-pressed={editDraft.level === lvl}
                         onClick={() => setEditDraft({ ...editDraft, level: lvl })}
-                        className={`px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${
+                        className={`min-h-hit w-hit rounded-control border text-sm font-medium transition-colors ${
                           editDraft.level === lvl
-                            ? 'bg-accent-solid/15 border-accent text-accent-light'
-                            : 'bg-surface-100 border-surface-border text-txt-muted hover:text-txt-primary'
+                            ? 'bg-accent-soft border-accent text-ink'
+                            : 'bg-surface border-rule text-ink-2 hover:bg-paper-2'
                         }`}
                       >
                         {lvl}
@@ -208,34 +199,23 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
                         setEditingIndex(null);
                         setEditDraft(null);
                       }}
-                      className="px-2.5 py-1 text-xs text-txt-secondary hover:text-txt-primary"
+                      className="nc-link min-h-hit px-2"
                     >
                       {t('common.cancel')}
                     </button>
-                    <button
-                      type="button"
-                      onClick={saveEdit}
-                      className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1"
-                    >
-                      <Check className="w-3.5 h-3.5" />
+                    <button type="button" onClick={saveEdit} className="nc-btn min-h-hit">
+                      <Check className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                       {t('common.save')}
                     </button>
                   </div>
                 </div>
-              </div>
+              </li>
             ) : (
-              <div
-                key={idx}
-                className={
-                  compact
-                    ? 'p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2 min-w-0 overflow-hidden'
-                    : 'p-2.5 rounded-lg bg-surface-200/50 border border-surface-border flex items-center justify-between gap-2 min-w-0 overflow-hidden'
-                }
-              >
-                <div className="min-w-0 flex-1 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-medium text-txt-primary break-words">{lang.name}</span>
+              <li key={idx} className="py-2 flex items-center justify-between gap-2 min-w-0">
+                <div className="min-w-0 flex-1 flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-medium text-ink break-words">{lang.name}</span>
                   {lang.level && (
-                    <span className="px-2 py-0.5 rounded bg-surface-100 border border-surface-border text-[11px] text-accent-light font-medium">
+                    <span className="px-2 py-px rounded-pill border border-rule bg-paper-2 text-sm text-ink-2">
                       {lang.level}
                     </span>
                   )}
@@ -244,25 +224,26 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
                   <button
                     type="button"
                     onClick={() => startEdit(idx)}
-                    className="p-1.5 text-txt-muted hover:text-blue-400 hover:bg-blue-500/10 rounded transition-colors"
+                    className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors"
                     aria-label={t('common.save')}
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => removeLanguage(idx)}
-                    className="p-1.5 text-txt-muted hover:text-rose-400 hover:bg-rose-500/10 rounded transition-colors"
+                    className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-error-soft hover:text-error transition-colors"
                     title={t('profile.removeLanguage')}
+                    aria-label={t('profile.removeLanguage')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                   </button>
                 </div>
-              </div>
+              </li>
             )
-          )
-        )}
-      </div>
-    </div>
+          )}
+        </ul>
+      )}
+    </section>
   );
 };

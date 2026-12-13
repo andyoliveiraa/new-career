@@ -33,32 +33,21 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div
-        aria-live="polite"
-        className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"
-      >
+      <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-toast flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl border shadow-lg text-xs backdrop-blur-md transition-all ${
-              t.type === 'success'
-                ? 'bg-surface-100/95 border-emerald-500/40 text-emerald-300'
-                : t.type === 'error'
-                ? 'bg-surface-100/95 border-rose-500/40 text-rose-300'
-                : 'bg-surface-100/95 border-surface-border text-txt-primary'
+            role={t.type === 'error' ? 'alert' : 'status'}
+            className={`pointer-events-auto flex items-start gap-3 rounded-control border bg-surface p-3 text-sm text-ink shadow-overlay ${
+              t.type === 'error' ? 'border-error' : t.type === 'success' ? 'border-accent' : 'border-rule-strong'
             }`}
           >
-            {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
-            {t.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
-            {t.type === 'info' && <Info className="w-4 h-4 text-accent-light shrink-0 mt-0.5" />}
-            <span className="flex-1 leading-relaxed">{t.message}</span>
-            <button
-              type="button"
-              onClick={() => dismiss(t.id)}
-              className="text-txt-muted hover:text-txt-primary p-0.5 rounded"
-              aria-label="Close"
-            >
-              <X className="w-3.5 h-3.5" />
+            {t.type === 'success' && <CheckCircle2 className="mt-px h-icon-sm w-icon-sm shrink-0 text-accent-deep" strokeWidth={2} aria-hidden="true" />}
+            {t.type === 'error' && <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0 text-error" strokeWidth={2} aria-hidden="true" />}
+            {t.type === 'info' && <Info className="mt-px h-icon-sm w-icon-sm shrink-0 text-muted" strokeWidth={2} aria-hidden="true" />}
+            <span className="flex-1">{t.message}</span>
+            <button type="button" onClick={() => dismiss(t.id)} className="-m-2 flex h-hit w-hit shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:text-ink" aria-label="Close">
+              <X className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         ))}

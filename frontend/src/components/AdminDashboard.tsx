@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Users, ShieldCheck, LogOut, Search, RefreshCw,
-  CheckCircle2, Clock, Globe, AlertCircle, ChevronLeft, ChevronRight, Wifi,
+  LogOut, Search, RefreshCw, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 
 interface AdminUser {
@@ -70,6 +69,8 @@ const LANG_LABELS: Record<string, string> = {
   en: 'EN', pt: 'PT', es: 'ES', de: 'DE', zh: 'ZH', ar: 'AR', ko: 'KO',
 };
 
+const TABLE_HEADERS = ['Nome', 'Email', 'Registo', 'Último acesso', 'Idioma', 'Onboarding'];
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [metrics, setMetrics] = useState<PlatformMetrics | null>(null);
@@ -117,107 +118,92 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  // Número de registo (motivo 7): só os valores que a API devolve, sem ícone nem tendência.
   const kpis = [
     {
-      label: 'Total de Utilizadores',
+      label: 'Total de utilizadores',
       value: metrics?.total_users ?? users.length,
-      icon: Users,
-      color: 'text-accent',
     },
     {
-      label: 'Online Agora',
+      label: 'Online agora',
       value: metrics?.online_users ?? 0,
-      icon: Wifi,
-      color: 'text-emerald-400',
-      badge: true,
     },
     {
-      label: 'Onboarding Concluído',
+      label: 'Onboarding concluído',
       value: users.filter(u => u.has_completed_onboarding).length,
-      icon: CheckCircle2,
-      color: 'text-sky-400',
     },
     {
-      label: 'Page Views Hoje',
+      label: 'Páginas vistas hoje',
       value: Object.entries(metrics?.today_metrics ?? {})
         .filter(([k]) => k.startsWith('page_view_'))
         .reduce((s, [, v]) => s + v, 0),
-      icon: Clock,
-      color: 'text-amber-400',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Top bar */}
-      <header className="border-b border-surface-border bg-surface-100/80 backdrop-blur-sm sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div aria-hidden="true"><ShieldCheck className="w-5 h-5 text-accent" /></div>
-            <span className="font-semibold text-txt-primary text-sm">Admin</span>
-            <span className="text-surface-border text-sm">·</span>
-            <span className="text-txt-secondary text-sm">New Career</span>
-          </div>
+    <div className="flex min-h-dvh flex-col bg-paper text-ink">
+      <header className="sticky top-0 z-sticky border-b border-rule bg-surface">
+        <div className="mx-auto flex min-h-16 w-full max-w-container flex-wrap items-center justify-between gap-4 px-4 py-2 sm:px-6">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="flex h-control w-control shrink-0 items-center justify-center rounded-control bg-ink font-display text-sm font-bold text-paper" aria-hidden="true">NC</span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-sm font-medium text-ink">Admin</span>
+              <span className="text-sm text-muted">New Career</span>
+            </span>
+          </span>
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={loadData}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 text-xs text-txt-secondary hover:text-txt-primary border border-surface-border rounded-lg px-2.5 py-1.5 transition-colors disabled:opacity-50"
+              aria-busy={loading || undefined}
+              className="nc-btn min-h-hit"
             >
-              <RefreshCw aria-hidden="true" className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Atualizar
+              {loading
+                ? <span className="nc-spinner" aria-hidden="true" />
+                : <RefreshCw className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+              <span>Atualizar</span>
             </button>
             <button
+              type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 text-xs text-txt-secondary hover:text-red-400 border border-surface-border rounded-lg px-2.5 py-1.5 transition-colors"
+              className="nc-btn min-h-hit"
             >
-              <LogOut aria-hidden="true" className="w-3.5 h-3.5" />
-              Terminar Sessão
+              <LogOut className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <span>Terminar sessão</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-        {/* Error banner */}
+      <main id="main-content" className="mx-auto w-full max-w-container flex-1 space-y-10 px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h1 className="text-2xl">Utilizadores registados</h1>
+          <span className="num text-lg text-muted">{filtered.length}</span>
+        </div>
+
         {error && (
-          <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-sm text-red-400">
-            <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
-            {error}
+          <div role="alert" className="nc-alert nc-alert--error">
+            <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {kpis.map(kpi => {
-            const Icon = kpi.icon;
-            return (
-              <div key={kpi.label} className="bg-surface-100 border border-surface-border rounded-xl p-4 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs text-txt-secondary">{kpi.label}</p>
-                  <p className="text-2xl font-bold text-txt-primary tabular-nums mt-1">{loading ? '—' : kpi.value}</p>
-                </div>
-                <div className="w-9 h-9 rounded-lg bg-surface-200 border border-surface-border flex items-center justify-center shrink-0">
-                  <Icon aria-hidden="true" className={`w-4 h-4 ${kpi.color}`} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Users table */}
-        <div className="bg-surface-100 border border-surface-border rounded-xl overflow-hidden">
-          {/* Table header */}
-          <div className="px-4 py-3 border-b border-surface-border flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Users aria-hidden="true" className="w-4 h-4 text-accent" />
-              <h1 className="text-sm font-semibold text-txt-primary">Utilizadores Registados</h1>
-              <span className="text-xs text-txt-muted bg-surface-200 border border-surface-border rounded-md px-2 py-0.5 tabular-nums">
-                {filtered.length}
-              </span>
+        <dl className="grid grid-cols-2 gap-x-6 border-y border-rule lg:grid-cols-4">
+          {kpis.map(kpi => (
+            <div key={kpi.label} className="min-w-0 py-4">
+              <dt className="text-sm text-ink-2">{kpi.label}</dt>
+              <dd className="num mt-1 text-2xl font-medium text-ink">{loading ? '-' : kpi.value}</dd>
             </div>
-            <div className="relative">
-              <Search aria-hidden="true" className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-txt-muted" />
+          ))}
+        </dl>
+
+        <section aria-label="Utilizadores registados" className="nc-surface overflow-hidden">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-b border-rule p-4">
+            <div className="relative w-full sm:max-w-sm">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted" aria-hidden="true">
+                <Search className="h-icon-sm w-icon-sm" strokeWidth={2} />
+              </span>
               <label htmlFor="admin-user-search" className="sr-only">Pesquisar utilizadores</label>
               <input
                 id="admin-user-search"
@@ -225,35 +211,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                 placeholder="Nome ou email..."
                 value={search}
                 onChange={e => { setSearch(e.target.value); setPage(1); }}
-                className="pl-8 pr-3 py-1.5 text-xs bg-surface-200 border border-surface-border rounded-lg text-txt-primary placeholder-txt-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors w-52"
+                className="nc-control w-full pl-10"
               />
             </div>
           </div>
 
-          {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm" aria-busy={loading || undefined}>
               <thead>
-                <tr className="border-b border-surface-border">
-                  {['Nome', 'Email', 'Registo', 'Último Acesso', 'Idioma', 'Onboarding'].map(h => (
-                    <th key={h} className="text-left text-xs font-medium text-txt-muted px-4 py-2.5 whitespace-nowrap">{h}</th>
+                <tr className="border-b border-rule bg-paper-2">
+                  {TABLE_HEADERS.map(h => (
+                    <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-ink-2">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-rule">
                 {loading ? (
                   Array.from({ length: 5 }).map((_, i) => (
-                    <tr key={i} className="border-b border-surface-border/50">
+                    <tr key={i}>
                       {Array.from({ length: 6 }).map((_, j) => (
-                        <td key={j} className="px-4 py-3">
-                          <div className="h-3.5 bg-surface-200 rounded animate-pulse w-24" />
+                        <td key={j} className="px-4 py-4">
+                          <div className="h-3 w-24 rounded-pill bg-paper-3" aria-hidden="true" />
                         </td>
                       ))}
                     </tr>
                   ))
                 ) : paginated.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center text-txt-muted text-xs py-10">
+                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted">
                       {search ? 'Nenhum utilizador encontrado para a pesquisa.' : 'Nenhum utilizador registado.'}
                     </td>
                   </tr>
@@ -262,40 +247,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                     const online = isUserOnline(user.last_seen_at);
                     const lastActivity = user.last_seen_at || user.last_login_at;
                     return (
-                    <tr key={user.id} className="border-b border-surface-border/50 hover:bg-surface-200/40 transition-colors">
-                      <td className="px-4 py-3 text-txt-primary font-medium whitespace-nowrap max-w-[180px] truncate" title={user.full_name}>
-                        {user.full_name || '—'}
+                    <tr key={user.id} className="transition-colors hover:bg-paper-2">
+                      <td className="max-w-sm truncate whitespace-nowrap px-4 py-3 font-medium text-ink" title={user.full_name}>
+                        {user.full_name || '-'}
                       </td>
-                      <td className="px-4 py-3 text-txt-secondary whitespace-nowrap max-w-[220px] truncate" title={user.email}>
+                      <td className="max-w-sm truncate whitespace-nowrap px-4 py-3 text-ink-2" title={user.email}>
                         {user.email}
                       </td>
-                      <td className="px-4 py-3 text-txt-muted text-xs whitespace-nowrap tabular-nums">
+                      <td className="num whitespace-nowrap px-4 py-3 text-xs text-muted">
                         {fmtDate(user.created_at)}
                       </td>
-                      <td className="px-4 py-3 text-txt-muted text-xs whitespace-nowrap tabular-nums" title={lastActivity ?? undefined}>
+                      <td className="num whitespace-nowrap px-4 py-3 text-xs text-muted" title={lastActivity ?? undefined}>
                         {online ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded px-1.5 py-0.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Online
-                          </span>
+                          <span className="font-medium text-accent-deep">Online</span>
                         ) : (
                           fmtRelative(lastActivity)
                         )}
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1 text-xs text-txt-secondary bg-surface-200 border border-surface-border rounded px-1.5 py-0.5">
-                          <Globe aria-hidden="true" className="w-3 h-3" />
-                          {LANG_LABELS[user.preferred_language] ?? user.preferred_language}
-                        </span>
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-ink-2">
+                        {LANG_LABELS[user.preferred_language] ?? user.preferred_language}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs">
                         {user.has_completed_onboarding ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded px-1.5 py-0.5">
-                            <CheckCircle2 aria-hidden="true" className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 font-medium text-accent-deep">
+                            <CheckCircle2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                             Sim
                           </span>
                         ) : (
-                          <span className="text-xs text-txt-muted">Não</span>
+                          <span className="text-muted">Não</span>
                         )}
                       </td>
                     </tr>
@@ -306,39 +285,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
             </table>
           </div>
 
-          {/* Pagination */}
           {totalPages > 1 && (
-            <div className="px-4 py-3 border-t border-surface-border flex items-center justify-between gap-4">
-              <span className="text-xs text-txt-muted tabular-nums">
-                Página {page} de {totalPages} · {filtered.length} utilizadores
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule px-4 py-3">
+              <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                <span className="num">Página {page} de {totalPages}</span>
+                <span className="num">{filtered.length} utilizadores</span>
               </span>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="p-1.5 rounded-lg border border-surface-border text-txt-secondary hover:text-txt-primary disabled:opacity-40 transition-colors"
+                  aria-label="Página anterior"
+                  className="nc-btn min-h-hit w-hit px-0"
                 >
-                  <ChevronLeft aria-hidden="true" className="w-3.5 h-3.5" />
+                  <ChevronLeft className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="p-1.5 rounded-lg border border-surface-border text-txt-secondary hover:text-txt-primary disabled:opacity-40 transition-colors"
+                  aria-label="Página seguinte"
+                  className="nc-btn min-h-hit w-hit px-0"
                 >
-                  <ChevronRight aria-hidden="true" className="w-3.5 h-3.5" />
+                  <ChevronRight className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Platform metrics strip */}
         {metrics && (
-          <div className="bg-surface-100 border border-surface-border rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck aria-hidden="true" className="w-4 h-4 text-accent" />
-              <h2 className="text-sm font-semibold text-txt-primary">Métricas da Plataforma (acumulado)</h2>
-            </div>
+          <section aria-labelledby="admin-metrics-title">
+            <h2 id="admin-metrics-title" className="mb-4 text-lg">Métricas acumuladas da plataforma</h2>
             {(() => {
               const LABELS: Record<string, string> = {
                 registers: 'Registos', logins: 'Logins',
@@ -367,37 +346,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
 
               if (entries.length === 0) {
                 return (
-                  <p className="text-xs text-txt-muted py-2">
+                  <p className="max-w-measure border-t border-rule pt-4 text-sm text-muted">
                     Os contadores acumulados aparecerão aqui à medida que os utilizadores usarem a plataforma.
                     O registo de métricas está ativo desde 25/11/2026.
                   </p>
                 );
               }
               return (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                <dl className="grid gap-x-8 border-b border-rule sm:grid-cols-2 lg:grid-cols-3">
                   {entries.map(([key, val]) => {
                     const todayVal = metrics.today_metrics?.[key] ?? 0;
                     return (
-                      <div key={key} className="bg-surface-200/50 border border-surface-border rounded-lg px-3 py-2.5">
-                        <p className="text-xs text-txt-muted truncate">{LABELS[key] ?? key.replace(/_/g, ' ')}</p>
-                        <div className="flex items-baseline justify-between gap-2 mt-0.5">
-                          <p className="text-lg font-bold text-txt-primary tabular-nums">{val}</p>
+                      <div key={key} className="flex min-w-0 items-baseline justify-between gap-4 border-t border-rule py-3">
+                        <dt className="min-w-0 truncate text-sm text-ink-2">{LABELS[key] ?? key.replace(/_/g, ' ')}</dt>
+                        <dd className="flex shrink-0 items-baseline gap-3">
                           {todayVal > 0 && (
-                            <span className="text-[11px] text-emerald-400 tabular-nums">+{todayVal} hoje</span>
+                            <span className="num text-sm text-accent-deep">+{todayVal} hoje</span>
                           )}
-                        </div>
+                          <span className="num text-lg font-medium text-ink">{val}</span>
+                        </dd>
                       </div>
                     );
                   })}
-                </div>
+                </dl>
               );
             })()}
-          </div>
+          </section>
         )}
       </main>
 
-      <footer className="border-t border-surface-border py-3 text-center text-xs text-txt-muted">
-        New Career Admin · Sessão válida por 8h · {metrics?.date ?? ''}
+      <footer className="border-t border-rule">
+        <div className="mx-auto flex w-full max-w-container flex-wrap items-center gap-x-6 gap-y-1 px-4 py-4 text-sm text-muted sm:px-6">
+          <span>New Career Admin</span>
+          <span>Sessão válida por 8h</span>
+          {metrics?.date && <span className="num">{metrics.date}</span>}
+        </div>
       </footer>
     </div>
   );

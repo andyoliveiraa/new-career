@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import {
-  FolderSync, Sparkles, CheckCircle2, AlertCircle, ArrowRight,
-  Check, Layers, UploadCloud, Shield, FileText, Archive, Globe
+  FolderSync, CheckCircle2, AlertCircle,
+  Check, Layers, UploadCloud, Shield, FileText, Archive
 } from 'lucide-react';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -186,21 +186,17 @@ export const OnboardingWizard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center px-4 py-12">
-      <div className={`w-full transition-all ${selectedMode === 'manual' && manualStep === 'confirm' ? 'max-w-4xl' : 'max-w-2xl'}`}>
+    <div className="min-h-dvh bg-paper flex flex-col justify-center items-center px-4 py-12">
+      <div className={`w-full ${selectedMode === 'manual' && manualStep === 'confirm' ? 'max-w-4xl' : 'max-w-2xl'}`}>
 
         {/* SCREEN 0: LANGUAGE PICK */}
         {!languageChosen && (
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+          <div className="nc-surface p-6 sm:p-8">
             <div className="text-center mb-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-4">
-                <Globe className="w-3.5 h-3.5" />
-                <span>{t('onboarding.badge')}</span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-100">
+              <h1 className="text-xl sm:text-2xl font-medium text-ink">
                 {t('onboarding.languageStepTitle')}
               </h1>
-              <p className="text-sm text-slate-400 mt-1.5 max-w-md mx-auto">
+              <p className="text-sm text-muted mt-2 max-w-md mx-auto">
                 {t('onboarding.languageStepSubtitle')}
               </p>
             </div>
@@ -219,23 +215,24 @@ export const OnboardingWizard: React.FC = () => {
                         /* ignore */
                       }
                     }}
-                    className={`flex flex-col items-center gap-1.5 p-4 rounded-xl border transition-all text-sm font-medium ${
+                    aria-pressed={isSelected}
+                    className={`flex flex-col items-center gap-1 p-4 rounded-surface border transition-colors text-sm font-medium text-ink ${
                       isSelected
-                        ? 'bg-blue-500/10 border-blue-500 ring-1 ring-blue-500/40 text-slate-100'
-                        : 'bg-slate-950/50 border-slate-800 text-slate-300 hover:border-slate-600 hover:bg-slate-800/50'
+                        ? 'bg-accent-soft border-accent'
+                        : 'bg-paper border-rule hover:border-rule-strong hover:bg-paper-3'
                     }`}
                   >
                     <span
-                      className={`text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded ${
+                      className={`text-sm font-medium px-2 rounded-control border ${
                         isSelected
-                          ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                          : 'bg-slate-800/80 text-slate-400 border border-slate-700/60'
+                          ? 'border-accent text-accent'
+                          : 'border-rule text-muted'
                       }`}
                     >
                       {lang.code}
                     </span>
                     <span className="leading-tight mt-1">{lang.nativeName}</span>
-                    <span className="text-[11px] text-slate-500 font-normal">{lang.englishName}</span>
+                    <span className="text-sm text-muted font-normal">{lang.englishName}</span>
                   </button>
                 );
               })}
@@ -244,10 +241,9 @@ export const OnboardingWizard: React.FC = () => {
             <button
               type="button"
               onClick={() => setLanguageChosen(true)}
-              className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+              className="nc-btn nc-btn--primary nc-btn--lg w-full"
             >
               <span>{t('onboarding.languageStepContinue')}</span>
-              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -256,27 +252,23 @@ export const OnboardingWizard: React.FC = () => {
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('onboarding.badge')}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100">
+          <h1 className="text-2xl sm:text-3xl font-medium text-ink">
             {t('onboarding.greeting', { name: user?.full_name || t('onboarding.greetingFallback') })}
           </h1>
-          <p className="text-sm text-slate-400 mt-1.5 max-w-lg mx-auto">
+          <p className="text-sm text-muted mt-2 max-w-lg mx-auto">
             {t('onboarding.subtitle')}
           </p>
         </div>
 
         {/* Wizard Main Card */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+        <div className="nc-surface p-6 sm:p-8">
           {/* SCREEN 1: CHOICE */}
           {!selectedMode && (
             <div>
-              <h2 className="text-base font-medium text-slate-200 mb-2 text-center">
+              <h2 className="text-base font-medium text-ink mb-2 text-center">
                 {t('onboarding.question')}
               </h2>
-              <p className="text-xs text-slate-400 mb-6 text-center">
+              <p className="text-sm text-muted mb-6 text-center">
                 {t('onboarding.questionSubtitle')}
               </p>
 
@@ -284,44 +276,42 @@ export const OnboardingWizard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedMode('career_ops')}
-                  className="p-5 rounded-xl border border-slate-800 bg-slate-950/50 hover:bg-slate-800/50 hover:border-blue-500/50 text-start transition-all group flex flex-col justify-between"
+                  className="p-5 rounded-surface border border-rule bg-paper hover:bg-paper-3 hover:border-accent text-start transition-colors flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                      <FolderSync className="w-5 h-5" />
+                    <div className="w-10 h-10 rounded-control bg-accent-soft text-accent flex items-center justify-center mb-3">
+                      <FolderSync className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
                     </div>
-                    <h3 className="text-sm font-semibold text-slate-200 mb-1 flex items-center gap-1.5">
+                    <h3 className="text-sm font-medium text-ink mb-1">
                       <span>{t('onboarding.optionCareerOpsTitle')}</span>
                     </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-sm text-muted leading-relaxed">
                       {t('onboarding.optionCareerOpsDesc')}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-1 text-xs font-medium text-blue-400">
+                  <div className="mt-4 pt-3 border-t border-rule flex items-center gap-1 text-sm font-medium text-accent">
                     <span>{t('onboarding.optionCareerOpsCta')}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedMode('manual')}
-                  className="p-5 rounded-xl border border-slate-800 bg-slate-950/50 hover:bg-slate-800/50 hover:border-slate-700 text-start transition-all group flex flex-col justify-between"
+                  className="p-5 rounded-surface border border-rule bg-paper hover:bg-paper-3 hover:border-rule-strong text-start transition-colors flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-10 h-10 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                      <Layers className="w-5 h-5" />
+                    <div className="w-10 h-10 rounded-control bg-paper-3 text-muted flex items-center justify-center mb-3">
+                      <Layers className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
                     </div>
-                    <h3 className="text-sm font-semibold text-slate-200 mb-1">
+                    <h3 className="text-sm font-medium text-ink mb-1">
                       {t('onboarding.optionManualTitle')}
                     </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-sm text-muted leading-relaxed">
                       {t('onboarding.optionManualDesc')}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-1 text-xs font-medium text-slate-400">
+                  <div className="mt-4 pt-3 border-t border-rule flex items-center gap-1 text-sm font-medium text-muted">
                     <span>{t('onboarding.optionManualCta')}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </button>
               </div>
@@ -335,41 +325,43 @@ export const OnboardingWizard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedMode(null)}
-                  className="text-xs text-slate-400 hover:text-slate-200 transition-colors"
+                  className="text-sm text-muted hover:text-ink transition-colors"
                 >
-                  ← {t('onboarding.chooseAnother')}
+                  {t('onboarding.chooseAnother')}
                 </button>
-                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+                <div role="group" className="flex items-center gap-1 p-1 rounded-control bg-paper border border-rule text-sm">
                   <button
                     type="button"
                     onClick={() => { setCareerOpsSubMode('privacy'); setImportError(null); }}
-                    className={`px-3 py-1 rounded-md transition-colors flex items-center gap-1.5 font-medium ${
+                    aria-pressed={careerOpsSubMode === 'privacy'}
+                    className={`h-8 px-3 rounded-control transition-colors flex items-center gap-2 font-medium ${
                       careerOpsSubMode === 'privacy'
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-accent-soft text-accent'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
-                    <Shield className="w-3 h-3" />
+                    <Shield className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                     <span>{t('onboarding.privacyModeTab')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => { setCareerOpsSubMode('zip'); setImportError(null); }}
-                    className={`px-3 py-1 rounded-md transition-colors flex items-center gap-1.5 font-medium ${
+                    aria-pressed={careerOpsSubMode === 'zip'}
+                    className={`h-8 px-3 rounded-control transition-colors flex items-center gap-2 font-medium ${
                       careerOpsSubMode === 'zip'
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-accent-soft text-accent'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
-                    <Archive className="w-3 h-3" />
+                    <Archive className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                     <span>{t('onboarding.fullZipTab')}</span>
                   </button>
                 </div>
               </div>
 
               {importError && (
-                <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <div role="alert" className="nc-alert nc-alert--error mb-4 flex items-start gap-2">
+                  <AlertCircle className="h-icon-sm w-icon-sm mt-0.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span>{importError}</span>
                 </div>
               )}
@@ -377,29 +369,29 @@ export const OnboardingWizard: React.FC = () => {
               {careerOpsSubMode === 'privacy' && (
                 <div>
                   <div className="mb-4">
-                    <h2 className="text-lg font-medium text-slate-100 flex items-center gap-2">
-                      <Shield className="w-4 h-4 text-emerald-400" />
+                    <h2 className="text-lg font-medium text-ink flex items-center gap-2">
+                      <Shield className="h-icon-sm w-icon-sm text-success" strokeWidth={2} aria-hidden="true" />
                       <span>{t('onboarding.privacyModeTitle')}</span>
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-sm text-muted mt-1">
                       {t('onboarding.privacyModeDesc')}
                     </p>
                   </div>
 
                   <div className="space-y-3 mb-6">
-                    <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-3">
+                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
-                          <FileText className="w-4 h-4" />
+                        <div className="w-8 h-8 rounded-control bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                         </div>
                         <div>
-                          <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                          <div className="text-sm font-medium text-ink flex items-center gap-2">
                             <span>{t('onboarding.cvFileTitle')}</span>
-                            <span className="text-[10px] text-amber-400 font-mono bg-amber-500/10 px-1.5 py-0.2 rounded border border-amber-500/20">
+                            <span className="text-sm text-muted bg-paper-3 px-2 rounded-control border border-rule">
                               {t('common.required')}
                             </span>
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                          <div className="text-sm text-muted mt-1">
                             {t('onboarding.cvFilePath')}
                           </div>
                         </div>
@@ -409,33 +401,35 @@ export const OnboardingWizard: React.FC = () => {
                           type="file"
                           accept=".md"
                           ref={cvInputRef}
+                          aria-label={t('onboarding.selectMd')}
+                          tabIndex={-1}
                           onChange={(e) => setCvFile(e.target.files?.[0] || null)}
                           className="hidden"
                         />
                         <button
                           type="button"
                           onClick={() => cvInputRef.current?.click()}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
                             cvFile
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                              : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                              ? 'bg-paper-2 border-rule-strong text-success'
+                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
                           }`}
                         >
-                          {cvFile ? `✓ ${cvFile.name}` : t('onboarding.selectMd')}
+                          {cvFile ? cvFile.name : t('onboarding.selectMd')}
                         </button>
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-3">
+                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
-                          <FileText className="w-4 h-4" />
+                        <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
+                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                         </div>
                         <div>
-                          <div className="text-xs font-semibold text-slate-200">
+                          <div className="text-sm font-medium text-ink">
                             {t('onboarding.profileFileTitle')}
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                          <div className="text-sm text-muted mt-1">
                             {t('onboarding.profileFilePath')}
                           </div>
                         </div>
@@ -445,33 +439,35 @@ export const OnboardingWizard: React.FC = () => {
                           type="file"
                           accept=".yml,.yaml"
                           ref={profileInputRef}
+                          aria-label={t('onboarding.profileFileTitle')}
+                          tabIndex={-1}
                           onChange={(e) => setProfileFile(e.target.files?.[0] || null)}
                           className="hidden"
                         />
                         <button
                           type="button"
                           onClick={() => profileInputRef.current?.click()}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
                             profileFile
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                              : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                              ? 'bg-paper-2 border-rule-strong text-success'
+                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
                           }`}
                         >
-                          {profileFile ? `✓ ${profileFile.name}` : t('onboarding.selectYml')}
+                          {profileFile ? profileFile.name : t('onboarding.selectYml')}
                         </button>
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-3">
+                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center shrink-0 mt-0.5">
-                          <FileText className="w-4 h-4" />
+                        <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
+                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                         </div>
                         <div>
-                          <div className="text-xs font-semibold text-slate-200">
+                          <div className="text-sm font-medium text-ink">
                             {t('onboarding.appsFileTitle')}
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                          <div className="text-sm text-muted mt-1">
                             {t('onboarding.appsFilePath')}
                           </div>
                         </div>
@@ -481,33 +477,35 @@ export const OnboardingWizard: React.FC = () => {
                           type="file"
                           accept=".md"
                           ref={appsInputRef}
+                          aria-label={t('onboarding.appsFileTitle')}
+                          tabIndex={-1}
                           onChange={(e) => setApplicationsFile(e.target.files?.[0] || null)}
                           className="hidden"
                         />
                         <button
                           type="button"
                           onClick={() => appsInputRef.current?.click()}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
                             applicationsFile
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                              : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                              ? 'bg-paper-2 border-rule-strong text-success'
+                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
                           }`}
                         >
-                          {applicationsFile ? `✓ ${applicationsFile.name}` : t('onboarding.selectMd')}
+                          {applicationsFile ? applicationsFile.name : t('onboarding.selectMd')}
                         </button>
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-3">
+                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
-                          <Archive className="w-4 h-4" />
+                        <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
+                          <Archive className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                         </div>
                         <div>
-                          <div className="text-xs font-semibold text-slate-200">
+                          <div className="text-sm font-medium text-ink">
                             {t('onboarding.outputZipTitle')}
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                          <div className="text-sm text-muted mt-1">
                             {t('onboarding.outputZipPath')}
                           </div>
                         </div>
@@ -517,19 +515,21 @@ export const OnboardingWizard: React.FC = () => {
                           type="file"
                           accept=".zip"
                           ref={outputZipInputRef}
+                          aria-label={t('onboarding.outputZipTitle')}
+                          tabIndex={-1}
                           onChange={(e) => setOutputZipFile(e.target.files?.[0] || null)}
                           className="hidden"
                         />
                         <button
                           type="button"
                           onClick={() => outputZipInputRef.current?.click()}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
                             outputZipFile
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                              : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                              ? 'bg-paper-2 border-rule-strong text-success'
+                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
                           }`}
                         >
-                          {outputZipFile ? `✓ ${outputZipFile.name}` : t('onboarding.selectZip')}
+                          {outputZipFile ? outputZipFile.name : t('onboarding.selectZip')}
                         </button>
                       </div>
                     </div>
@@ -539,18 +539,16 @@ export const OnboardingWizard: React.FC = () => {
                     type="button"
                     onClick={handleImportPrivacy}
                     disabled={importing || !cvFile}
-                    className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                    aria-busy={importing}
+                    className="nc-btn nc-btn--primary nc-btn--lg w-full"
                   >
                     {importing ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span className="nc-spinner" aria-hidden="true" />
                         <span>{t('onboarding.importingPrivacy')}</span>
                       </>
                     ) : (
-                      <>
-                        <span>{t('onboarding.importPrivacyBtn')}</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
+                      <span>{t('onboarding.importPrivacyBtn')}</span>
                     )}
                   </button>
                 </div>
@@ -559,67 +557,67 @@ export const OnboardingWizard: React.FC = () => {
               {careerOpsSubMode === 'zip' && (
                 <div>
                   <div className="mb-4">
-                    <h2 className="text-lg font-medium text-slate-100 flex items-center gap-2">
-                      <Archive className="w-4 h-4 text-blue-400" />
+                    <h2 className="text-lg font-medium text-ink flex items-center gap-2">
+                      <Archive className="h-icon-sm w-icon-sm text-accent" strokeWidth={2} aria-hidden="true" />
                       <span>{t('onboarding.fullZipTitle')}</span>
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-sm text-muted mt-1">
                       {t('onboarding.fullZipDesc')}
                     </p>
                   </div>
 
-                  <div
+                  <input
+                    type="file"
+                    accept=".zip"
+                    ref={fullZipInputRef}
+                    aria-label={t('onboarding.fullZipTitle')}
+                    tabIndex={-1}
+                    onChange={(e) => setFullZipFile(e.target.files?.[0] || null)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
                     onClick={() => fullZipInputRef.current?.click()}
-                    className="p-8 rounded-xl border-2 border-dashed border-slate-800 hover:border-blue-500/50 bg-slate-950/40 hover:bg-slate-950/70 text-center cursor-pointer transition-colors mb-5 group"
+                    className="block w-full p-8 mb-5 rounded-surface border-2 border-dashed border-rule-strong bg-paper-2 hover:bg-paper-3 hover:border-accent text-center transition-colors"
                   >
-                    <input
-                      type="file"
-                      accept=".zip"
-                      ref={fullZipInputRef}
-                      onChange={(e) => setFullZipFile(e.target.files?.[0] || null)}
-                      className="hidden"
-                    />
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                      <UploadCloud className="w-6 h-6" />
-                    </div>
+                    <UploadCloud className="h-icon-lg w-icon-lg mx-auto mb-3 text-accent" strokeWidth={1.5} aria-hidden="true" />
                     {fullZipFile ? (
-                      <div>
-                        <div className="text-sm font-medium text-emerald-400 flex items-center justify-center gap-1.5">
-                          <Check className="w-4 h-4" />
-                          <span>{fullZipFile.name}</span>
-                        </div>
-                        <div className="text-xs text-slate-400 mt-1">
-                          {(fullZipFile.size / (1024 * 1024)).toFixed(2)} MB • {t('onboarding.clickToChange')}
-                        </div>
-                      </div>
+                      <span className="block">
+                        <span className="flex items-center justify-center gap-2 text-sm font-medium text-success">
+                          <Check className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <span className="min-w-0 break-all">{fullZipFile.name}</span>
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center justify-center gap-x-3 text-sm text-muted">
+                          <span className="num">{(fullZipFile.size / (1024 * 1024)).toFixed(2)} MB</span>
+                          <span>{t('onboarding.clickToChange')}</span>
+                        </span>
+                      </span>
                     ) : (
-                      <div>
-                        <div className="text-sm font-medium text-slate-200">
+                      <span className="block">
+                        <span className="block text-sm font-medium text-ink">
                           {t('onboarding.fullZipDropPrompt')}
-                        </div>
-                        <div className="text-xs text-slate-500 mt-1">
+                        </span>
+                        <span className="block mt-1 text-sm text-muted">
                           {t('onboarding.fullZipDropHint')}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
                     )}
-                  </div>
+                  </button>
 
                   <button
                     type="button"
                     onClick={handleImportFullZip}
                     disabled={importing || !fullZipFile}
-                    className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                    aria-busy={importing}
+                    className="nc-btn nc-btn--primary nc-btn--lg w-full"
                   >
                     {importing ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span className="nc-spinner" aria-hidden="true" />
                         <span>{t('onboarding.importingZip')}</span>
                       </>
                     ) : (
-                      <>
-                        <span>{t('onboarding.importZipBtn')}</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
+                      <span>{t('onboarding.importZipBtn')}</span>
                     )}
                   </button>
                 </div>
@@ -629,43 +627,42 @@ export const OnboardingWizard: React.FC = () => {
 
           {/* SCREEN 3: SUCCESS FEEDBACK */}
           {importResult && (
-            <div className="text-center py-4">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="w-8 h-8" />
+            <div className="py-4" role="status">
+              <div className="flex items-center gap-3 mb-2">
+                <CheckCircle2 className="h-icon-md w-icon-md shrink-0 text-success" strokeWidth={1.5} aria-hidden="true" />
+                <h2 className="text-xl font-medium text-ink">
+                  {t('onboarding.successTitle')}
+                </h2>
               </div>
-              <h2 className="text-xl font-semibold text-slate-100 mb-1">
-                {t('onboarding.successTitle')}
-              </h2>
-              <p className="text-xs text-slate-400 mb-6">
+              <p className="text-sm text-muted mb-6">
                 {t('onboarding.successSubtitle')}
               </p>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-                <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                  <div className="text-lg font-bold text-slate-100">{importResult.jobs_count}</div>
-                  <div className="text-[11px] text-slate-400">{t('onboarding.jobsAndAppsCount')}</div>
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-rule py-4 mb-6">
+                <div className="min-w-0">
+                  <dt className="text-sm text-muted">{t('onboarding.jobsAndAppsCount')}</dt>
+                  <dd className="num text-2xl font-medium text-ink">{importResult.jobs_count}</dd>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                  <div className="text-lg font-bold text-slate-100">{importResult.experiences_count}</div>
-                  <div className="text-[11px] text-slate-400">{t('onboarding.experiencesCount')}</div>
+                <div className="min-w-0">
+                  <dt className="text-sm text-muted">{t('onboarding.experiencesCount')}</dt>
+                  <dd className="num text-2xl font-medium text-ink">{importResult.experiences_count}</dd>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                  <div className="text-lg font-bold text-slate-100">{importResult.skills_count}</div>
-                  <div className="text-[11px] text-slate-400">{t('onboarding.skillsCount')}</div>
+                <div className="min-w-0">
+                  <dt className="text-sm text-muted">{t('onboarding.skillsCount')}</dt>
+                  <dd className="num text-2xl font-medium text-ink">{importResult.skills_count}</dd>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 text-center">
-                  <div className="text-lg font-bold text-emerald-400">{t('onboarding.masterCvActive')}</div>
-                  <div className="text-[11px] text-slate-400">{t('onboarding.masterCvLabel')}</div>
+                <div className="min-w-0">
+                  <dt className="text-sm text-muted">{t('onboarding.masterCvLabel')}</dt>
+                  <dd className="text-base font-medium text-success">{t('onboarding.masterCvActive')}</dd>
                 </div>
-              </div>
+              </dl>
 
               <button
                 type="button"
                 onClick={setCompletedOnboarding}
-                className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="nc-btn nc-btn--primary nc-btn--lg w-full"
               >
-                <span>{t('onboarding.goToDashboard')}</span>
-                <ArrowRight className="w-4 h-4" />
+                {t('onboarding.goToDashboard')}
               </button>
             </div>
           )}
@@ -673,7 +670,7 @@ export const OnboardingWizard: React.FC = () => {
           {/* SCREEN 4: ATTACH CV -> CONVERT TO MD -> CONFIRM */}
           {selectedMode === 'manual' && (
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between gap-3 mb-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -681,86 +678,86 @@ export const OnboardingWizard: React.FC = () => {
                     setManualStep('upload');
                     setManualError(null);
                   }}
-                  className="text-xs text-slate-400 hover:text-slate-200 transition-colors"
+                  className="nc-link min-h-hit text-sm"
                 >
-                  ← {t('onboarding.chooseAnother')}
+                  {t('onboarding.chooseAnother')}
                 </button>
-                <span className="text-xs font-mono text-slate-400 bg-slate-800 px-2.5 py-0.5 rounded-full">
+                <span className="text-sm text-muted">
                   {t('onboarding.quickSetupBadge')}
                 </span>
               </div>
 
               {manualError && (
-                <div className="mb-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <div className="nc-alert nc-alert--error mb-4 flex items-start gap-2" role="alert">
+                  <AlertCircle className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span>{manualError}</span>
                 </div>
               )}
 
               {manualStep === 'upload' ? (
                 <div>
-                  <h2 className="text-lg font-medium text-slate-100 mb-1">
+                  <h2 className="text-lg font-medium text-ink mb-1">
                     {t('onboarding.attachCvTitle')}
                   </h2>
-                  <p className="text-xs text-slate-400 mb-5">
+                  <p className="text-sm text-muted mb-5">
                     {t('onboarding.attachCvSubtitle')}
                   </p>
 
-                  <div
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm"
+                    ref={attachedCvInputRef}
+                    aria-label={t('onboarding.attachCvTitle')}
+                    tabIndex={-1}
+                    onChange={(e) => {
+                      setAttachedCvFile(e.target.files?.[0] || null);
+                      setManualError(null);
+                    }}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
                     onClick={() => attachedCvInputRef.current?.click()}
-                    className="p-8 rounded-xl border-2 border-dashed border-slate-800 hover:border-blue-500/50 bg-slate-950/40 hover:bg-slate-950/70 text-center cursor-pointer transition-colors mb-5 group"
+                    className="block w-full p-8 mb-5 rounded-surface border-2 border-dashed border-rule-strong bg-paper-2 hover:bg-paper-3 hover:border-accent text-center transition-colors"
                   >
-                    <input
-                      type="file"
-                      accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm"
-                      ref={attachedCvInputRef}
-                      onChange={(e) => {
-                        setAttachedCvFile(e.target.files?.[0] || null);
-                        setManualError(null);
-                      }}
-                      className="hidden"
-                    />
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                      <UploadCloud className="w-6 h-6" />
-                    </div>
+                    <UploadCloud className="h-icon-lg w-icon-lg mx-auto mb-3 text-accent" strokeWidth={1.5} aria-hidden="true" />
                     {attachedCvFile ? (
-                      <div>
-                        <div className="text-sm font-medium text-emerald-400 flex items-center justify-center gap-1.5">
-                          <Check className="w-4 h-4" />
-                          <span>{attachedCvFile.name}</span>
-                        </div>
-                        <div className="text-xs text-slate-400 mt-1">
-                          {(attachedCvFile.size / 1024).toFixed(1)} KB • {t('onboarding.clickToChange')}
-                        </div>
-                      </div>
+                      <span className="block">
+                        <span className="flex items-center justify-center gap-2 text-sm font-medium text-success">
+                          <Check className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <span className="min-w-0 break-all">{attachedCvFile.name}</span>
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center justify-center gap-x-3 text-sm text-muted">
+                          <span className="num">{(attachedCvFile.size / 1024).toFixed(1)} KB</span>
+                          <span>{t('onboarding.clickToChange')}</span>
+                        </span>
+                      </span>
                     ) : (
-                      <div>
-                        <div className="text-sm font-medium text-slate-200">
+                      <span className="block">
+                        <span className="block text-sm font-medium text-ink">
                           {t('onboarding.attachCvDropPrompt')}
-                        </div>
-                        <div className="text-xs text-slate-500 mt-1">
+                        </span>
+                        <span className="block mt-1 text-sm text-muted">
                           {t('onboarding.attachCvDropHint')}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
                     )}
-                  </div>
+                  </button>
 
                   <button
                     type="button"
                     onClick={handleParseAttachedCv}
                     disabled={parsingCv || !attachedCvFile}
-                    className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                    aria-busy={parsingCv}
+                    className="nc-btn nc-btn--primary nc-btn--lg w-full"
                   >
                     {parsingCv ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span className="nc-spinner" aria-hidden="true" />
                         <span>{t('onboarding.convertingCv')}</span>
                       </>
                     ) : (
-                      <>
-                        <span>{t('onboarding.convertCvBtn')}</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
+                      <span>{t('onboarding.convertCvBtn')}</span>
                     )}
                   </button>
 
@@ -771,7 +768,7 @@ export const OnboardingWizard: React.FC = () => {
                         setManualError(null);
                         setManualStep('confirm');
                       }}
-                      className="text-xs text-slate-400 hover:text-blue-400 underline transition-colors"
+                      className="nc-link min-h-hit text-sm"
                     >
                       {t('onboarding.fillManuallyLink')}
                     </button>
@@ -779,27 +776,28 @@ export const OnboardingWizard: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleManualSubmit} className="space-y-4">
-                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-xs font-semibold text-emerald-300">
+                  <div className="flex items-start gap-3 border-l-2 border-success pl-3">
+                    <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0 text-success" strokeWidth={2} aria-hidden="true" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-ink">
                         {t('onboarding.reviewBannerTitle')}
                       </div>
-                      <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
+                      <p className="mt-1 text-sm text-muted">
                         {t('onboarding.reviewBannerDesc')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2">
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => setReviewTab('profile')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        aria-pressed={reviewTab === 'profile'}
+                        className={`min-h-hit px-3 rounded-control text-sm font-medium transition-colors ${
                           reviewTab === 'profile'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                            ? 'bg-accent-soft text-accent-deep'
+                            : 'text-muted hover:text-ink hover:bg-paper-2'
                         }`}
                       >
                         {t('onboarding.reviewTabProfile')}
@@ -807,10 +805,11 @@ export const OnboardingWizard: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setReviewTab('markdown')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        aria-pressed={reviewTab === 'markdown'}
+                        className={`min-h-hit px-3 rounded-control text-sm font-medium transition-colors ${
                           reviewTab === 'markdown'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                            ? 'bg-accent-soft text-accent-deep'
+                            : 'text-muted hover:text-ink hover:bg-paper-2'
                         }`}
                       >
                         {t('onboarding.reviewTabMarkdown')}
@@ -823,119 +822,130 @@ export const OnboardingWizard: React.FC = () => {
                         setManualStep('upload');
                         setManualError(null);
                       }}
-                      className="text-xs text-slate-400 hover:text-slate-200 underline"
+                      className="nc-link min-h-hit text-sm"
                     >
                       {t('onboarding.uploadAnotherCv')}
                     </button>
                   </div>
 
                   {reviewTab === 'profile' ? (
-                    <div className="space-y-4 max-h-[60vh] overflow-y-auto overflow-x-hidden pe-2 min-w-0">
+                    <div className="space-y-4 min-w-0">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-full-name" className="block text-sm font-medium text-muted mb-1">
                             {t('profile.fullName')}
                           </label>
                           <input
+                            id="onb-full-name"
                             type="text"
                             required
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-headline" className="block text-sm font-medium text-muted mb-1">
                             {t('onboarding.headlineLabel')}
                           </label>
                           <input
+                            id="onb-headline"
                             type="text"
                             required
                             value={headline}
                             onChange={(e) => setHeadline(e.target.value)}
                             placeholder={t('onboarding.headlinePlaceholder')}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-email" className="block text-sm font-medium text-muted mb-1">
                             {t('profile.email')}
                           </label>
                           <input
+                            id="onb-email"
+                            autoComplete="email"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-phone" className="block text-sm font-medium text-muted mb-1">
                             {t('onboarding.phoneLabel')}
                           </label>
                           <input
-                            type="text"
+                            id="onb-phone"
+                            type="tel"
+                            autoComplete="tel"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
                             placeholder={t('onboarding.phonePlaceholder')}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-location" className="block text-sm font-medium text-muted mb-1">
                             {t('onboarding.locationLabel')}
                           </label>
                           <input
+                            id="onb-location"
                             type="text"
                             value={location}
                             onChange={(e) => setLocation(e.target.value)}
                             placeholder={t('onboarding.locationPlaceholder')}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-linkedin" className="block text-sm font-medium text-muted mb-1">
                             {t('profile.linkedin')}
                           </label>
                           <input
+                            id="onb-linkedin"
                             type="text"
                             value={linkedinUrl}
                             onChange={(e) => setLinkedinUrl(e.target.value)}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-github" className="block text-sm font-medium text-muted mb-1">
                             {t('profile.github')}
                           </label>
                           <input
+                            id="onb-github"
                             type="text"
                             value={githubUrl}
                             onChange={(e) => setGithubUrl(e.target.value)}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-slate-400 mb-1">
+                          <label htmlFor="onb-portfolio" className="block text-sm font-medium text-muted mb-1">
                             {t('profile.portfolio')}
                           </label>
                           <input
+                            id="onb-portfolio"
                             type="text"
                             value={portfolioUrl}
                             onChange={(e) => setPortfolioUrl(e.target.value)}
-                            className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                            className="nc-control w-full"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-400 mb-1">
+                        <label htmlFor="onb-summary" className="block text-sm font-medium text-muted mb-1">
                           {t('profile.summaryTitle')}
                         </label>
                         <textarea
+                          id="onb-summary"
                           rows={2}
                           value={summary}
                           onChange={(e) => setSummary(e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+                          className="nc-control w-full"
                         />
                       </div>
 
@@ -970,7 +980,8 @@ export const OnboardingWizard: React.FC = () => {
                         value={initialCvText}
                         onChange={(e) => setInitialCvText(e.target.value)}
                         placeholder={t('onboarding.cvTextPlaceholder')}
-                        className="w-full px-3.5 py-2.5 bg-slate-950/70 border border-slate-800 rounded-lg text-slate-200 text-xs focus:outline-none focus:border-blue-500 transition-colors placeholder:text-slate-600 font-mono leading-relaxed"
+                        aria-label={t('onboarding.reviewTabMarkdown')}
+                        className="nc-control py-2 w-full"
                       />
                     </div>
                   )}
@@ -978,15 +989,16 @@ export const OnboardingWizard: React.FC = () => {
                   <button
                     type="submit"
                     disabled={manualLoading}
-                    className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-600/50 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"
+                    aria-busy={manualLoading}
+                    className="nc-btn nc-btn--primary nc-btn--lg w-full"
                   >
                     {manualLoading ? (
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : (
                       <>
+                        <span className="nc-spinner" aria-hidden="true" />
                         <span>{t('onboarding.confirmAndSave')}</span>
-                        <CheckCircle2 className="w-4 h-4" />
                       </>
+                    ) : (
+                      <span>{t('onboarding.confirmAndSave')}</span>
                     )}
                   </button>
                 </form>

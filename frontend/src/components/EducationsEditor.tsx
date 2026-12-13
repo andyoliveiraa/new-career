@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GraduationCap, Plus, Trash2, Pencil, Check, Clock } from 'lucide-react';
+import { Plus, Trash2, Pencil, Check, Clock } from 'lucide-react';
 import type { ProfileEducation } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -33,6 +33,13 @@ function isEducationInProgress(edu: ProfileEducation): boolean {
 function resolveStartYear(edu: ProfileEducation): string {
   return (edu.start_year || '').trim() || extractStartYear(edu.period);
 }
+
+const fieldId = (base: string, idx: number) => `${base}-${idx}`;
+
+const toggleClass = (active: boolean) =>
+  `inline-flex min-h-hit items-center gap-2 px-3 rounded-control border text-sm font-medium transition-colors ${
+    active ? 'bg-accent-soft border-accent text-ink' : 'bg-surface border-rule text-ink-2 hover:bg-paper-2'
+  }`;
 
 export const EducationsEditor: React.FC<EducationsEditorProps> = ({
   educations,
@@ -149,81 +156,82 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
     setEditDraft(null);
   };
 
+
   return (
-    <div
-      className={
-        compact
-          ? 'p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-3 min-w-0 w-full overflow-hidden'
-          : 'bg-surface-100 border border-surface-border rounded-xl p-5 space-y-4 min-w-0 w-full overflow-hidden'
-      }
+    <section
+      aria-labelledby="educations-editor-title"
+      className={`nc-surface space-y-4 min-w-0 w-full ${compact ? 'p-3' : 'p-4'}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <h3
-          className={`font-semibold text-xs uppercase tracking-wider flex items-center gap-2 ${
-            compact ? 'text-slate-300' : 'text-txt-primary'
-          }`}
-        >
-          <GraduationCap className="w-4 h-4 text-accent-light shrink-0" />
-          <span>{t('profile.educationsTitle', { count: educations.length })}</span>
-        </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="educations-editor-title" className="text-lg text-ink">
+          {t('profile.educationsTitle', { count: educations.length })}
+        </h2>
         <button
           type="button"
+          aria-expanded={showAddEdu}
           onClick={() => setShowAddEdu(!showAddEdu)}
-          className="text-xs text-accent-light hover:underline flex items-center gap-1 font-medium shrink-0"
+          className="nc-btn min-h-hit"
         >
-          <Plus className="w-3.5 h-3.5" /> {t('profile.addEducation')}
+          <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          {t('profile.addEducation')}
         </button>
       </div>
 
       {showAddEdu && (
-        <div
-          className={
-            compact
-              ? 'p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-3'
-              : 'p-3.5 rounded-xl bg-surface-200 border border-surface-border space-y-3'
-          }
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input
-              type="text"
-              placeholder={t('profile.eduDegreePlaceholder')}
-              value={newDegree}
-              onChange={(e) => setNewDegree(e.target.value)}
-              className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-            />
-            <input
-              type="text"
-              placeholder={t('profile.eduInstitutionPlaceholder')}
-              value={newInstitution}
-              onChange={(e) => setNewInstitution(e.target.value)}
-              className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-            />
+        <div className="border-t border-rule pt-4 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="min-w-0">
+              <label htmlFor="edu-new-degree" className="nc-label">{t('profile.eduDegreePlaceholder')}</label>
+              <input
+                id="edu-new-degree"
+                type="text"
+                value={newDegree}
+                onChange={(e) => setNewDegree(e.target.value)}
+                className="nc-control w-full"
+              />
+            </div>
+            <div className="min-w-0">
+              <label htmlFor="edu-new-institution" className="nc-label">{t('profile.eduInstitutionPlaceholder')}</label>
+              <input
+                id="edu-new-institution"
+                type="text"
+                value={newInstitution}
+                onChange={(e) => setNewInstitution(e.target.value)}
+                className="nc-control w-full"
+              />
+            </div>
             {newInProgress ? (
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={4}
-                placeholder={t('profile.eduStartYearPlaceholder')}
-                value={newStartYear}
-                onChange={(e) => setNewStartYear(e.target.value)}
-                className="bg-surface-100 border border-accent/60 rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-              />
+              <div className="min-w-0">
+                <label htmlFor="edu-new-start-year" className="nc-label">{t('profile.eduStartYearPlaceholder')}</label>
+                <input
+                  id="edu-new-start-year"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={newStartYear}
+                  onChange={(e) => setNewStartYear(e.target.value)}
+                  className="nc-control num w-full"
+                />
+              </div>
             ) : (
-              <input
-                type="text"
-                placeholder={t('profile.eduPeriodPlaceholder')}
-                value={newPeriod}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setNewPeriod(val);
-                  if (ONGOING_PERIOD_RE.test(val)) {
-                    const yr = extractStartYear(val);
-                    if (yr) setNewStartYear(yr);
-                    setNewInProgress(true);
-                  }
-                }}
-                className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-              />
+              <div className="min-w-0">
+                <label htmlFor="edu-new-period" className="nc-label">{t('profile.eduPeriodPlaceholder')}</label>
+                <input
+                  id="edu-new-period"
+                  type="text"
+                  value={newPeriod}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setNewPeriod(val);
+                    if (ONGOING_PERIOD_RE.test(val)) {
+                      const yr = extractStartYear(val);
+                      if (yr) setNewStartYear(yr);
+                      setNewInProgress(true);
+                    }
+                  }}
+                  className="nc-control w-full"
+                />
+              </div>
             )}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -231,28 +239,16 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
               type="button"
               aria-pressed={newInProgress}
               onClick={toggleNewInProgress}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
-                newInProgress
-                  ? 'bg-accent-solid/15 border-accent text-accent-light'
-                  : 'bg-surface-100 border-surface-border text-txt-secondary hover:text-txt-primary'
-              }`}
+              className={toggleClass(newInProgress)}
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
               <span>{t('profile.eduInProgress')}</span>
             </button>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAddEdu(false)}
-                className="px-2.5 py-1 text-xs text-txt-secondary hover:text-txt-primary"
-              >
+              <button type="button" onClick={() => setShowAddEdu(false)} className="nc-link min-h-hit px-2">
                 {t('common.cancel')}
               </button>
-              <button
-                type="button"
-                onClick={addEducation}
-                className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold"
-              >
+              <button type="button" onClick={addEducation} className="nc-btn min-h-hit">
                 {t('profile.saveEducation')}
               </button>
             </div>
@@ -260,64 +256,69 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
         </div>
       )}
 
-      <div className="space-y-2">
-        {educations.length === 0 ? (
-          <div className="text-xs text-txt-muted py-2">{t('profile.noEducations')}</div>
-        ) : (
-          educations.map((edu, idx) => {
+      {educations.length === 0 ? (
+        <p className="text-sm text-muted">{t('profile.noEducations')}</p>
+      ) : (
+        <ul className="divide-y divide-rule border-t border-rule">
+          {educations.map((edu, idx) => {
             const inProgress = isEducationInProgress(edu);
             const startYear = resolveStartYear(edu);
 
             return editingIndex === idx && editDraft ? (
-              <div
-                key={idx}
-                className={
-                  compact
-                    ? 'p-3 rounded-lg bg-slate-900 border border-blue-500/40 space-y-2.5'
-                    : 'p-3 rounded-lg bg-surface-200 border border-accent/40 space-y-2.5'
-                }
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    placeholder={t('profile.eduDegreePlaceholder')}
-                    value={editDraft.degree}
-                    onChange={(e) => setEditDraft({ ...editDraft, degree: e.target.value })}
-                    className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
-                  <input
-                    type="text"
-                    placeholder={t('profile.eduInstitutionPlaceholder')}
-                    value={editDraft.institution}
-                    onChange={(e) => setEditDraft({ ...editDraft, institution: e.target.value })}
-                    className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
+              <li key={idx} className="py-3 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label htmlFor={fieldId('edu-edit-degree', idx)} className="block min-w-0">
+                    <span className="nc-label">{t('profile.eduDegreePlaceholder')}</span>
+                    <input
+                      id={fieldId('edu-edit-degree', idx)}
+                      type="text"
+                      value={editDraft.degree}
+                      onChange={(e) => setEditDraft({ ...editDraft, degree: e.target.value })}
+                      className="nc-control w-full"
+                    />
+                  </label>
+                  <label htmlFor={fieldId('edu-edit-institution', idx)} className="block min-w-0">
+                    <span className="nc-label">{t('profile.eduInstitutionPlaceholder')}</span>
+                    <input
+                      id={fieldId('edu-edit-institution', idx)}
+                      type="text"
+                      value={editDraft.institution}
+                      onChange={(e) => setEditDraft({ ...editDraft, institution: e.target.value })}
+                      className="nc-control w-full"
+                    />
+                  </label>
                   {editInProgress ? (
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={4}
-                      placeholder={t('profile.eduStartYearPlaceholder')}
-                      value={editStartYear}
-                      onChange={(e) => setEditStartYear(e.target.value)}
-                      className="bg-surface-100 border border-accent/60 rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                    />
+                    <label htmlFor={fieldId('edu-edit-start-year', idx)} className="block min-w-0">
+                      <span className="nc-label">{t('profile.eduStartYearPlaceholder')}</span>
+                      <input
+                        id={fieldId('edu-edit-start-year', idx)}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={editStartYear}
+                        onChange={(e) => setEditStartYear(e.target.value)}
+                        className="nc-control num w-full"
+                      />
+                    </label>
                   ) : (
-                    <input
-                      type="text"
-                      placeholder={t('profile.eduPeriodPlaceholder')}
-                      value={editDraft.period}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setEditDraft({ ...editDraft, period: val });
-                        if (ONGOING_PERIOD_RE.test(val)) {
-                          const yr = extractStartYear(val);
-                          if (yr) setEditStartYear(yr);
-                          setEditInProgress(true);
-                        }
-                      }}
-                      className="bg-surface-100 border border-surface-border rounded-lg px-2.5 py-1.5 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                    />
+                    <label htmlFor={fieldId('edu-edit-period', idx)} className="block min-w-0">
+                      <span className="nc-label">{t('profile.eduPeriodPlaceholder')}</span>
+                      <input
+                        id={fieldId('edu-edit-period', idx)}
+                        type="text"
+                        value={editDraft.period}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setEditDraft({ ...editDraft, period: val });
+                          if (ONGOING_PERIOD_RE.test(val)) {
+                            const yr = extractStartYear(val);
+                            if (yr) setEditStartYear(yr);
+                            setEditInProgress(true);
+                          }
+                        }}
+                        className="nc-control w-full"
+                      />
+                    </label>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -325,13 +326,9 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                     type="button"
                     aria-pressed={editInProgress}
                     onClick={toggleEditInProgress}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
-                      editInProgress
-                        ? 'bg-accent-solid/15 border-accent text-accent-light'
-                        : 'bg-surface-100 border-surface-border text-txt-secondary hover:text-txt-primary'
-                    }`}
+                    className={toggleClass(editInProgress)}
                   >
-                    <Clock className="w-3.5 h-3.5" />
+                    <Clock className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                     <span>{t('profile.eduInProgress')}</span>
                   </button>
                   <div className="flex justify-end gap-2">
@@ -341,53 +338,36 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                         setEditingIndex(null);
                         setEditDraft(null);
                       }}
-                      className="px-2.5 py-1 text-xs text-txt-secondary hover:text-txt-primary"
+                      className="nc-link min-h-hit px-2"
                     >
                       {t('common.cancel')}
                     </button>
-                    <button
-                      type="button"
-                      onClick={saveEdit}
-                      className="px-3 py-1 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1"
-                    >
-                      <Check className="w-3.5 h-3.5" />
+                    <button type="button" onClick={saveEdit} className="nc-btn min-h-hit">
+                      <Check className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                       {t('common.save')}
                     </button>
                   </div>
                 </div>
-              </div>
+              </li>
             ) : (
-              <div
-                key={idx}
-                className={
-                  compact
-                    ? 'p-3 rounded-lg bg-slate-900/70 border border-slate-800 flex items-start justify-between gap-2 min-w-0 overflow-hidden'
-                    : 'p-3 rounded-lg bg-surface-200/50 border border-surface-border flex items-start justify-between gap-2 min-w-0 overflow-hidden'
-                }
-              >
+              <li key={idx} className="py-3 flex items-start justify-between gap-2 min-w-0">
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="text-sm font-medium text-txt-primary break-words">
-                    {edu.degree}
-                    {edu.institution ? (
-                      <>
-                        {' '}— <span className="text-accent-light">{edu.institution}</span>
-                      </>
-                    ) : null}
-                  </div>
+                  <p className="font-medium text-ink break-words">{edu.degree}</p>
+                  {edu.institution ? <p className="text-sm text-ink-2 break-words">{edu.institution}</p> : null}
                   {(inProgress || edu.period) && (
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-txt-muted break-words">
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-muted break-words">
                       {inProgress ? (
                         <>
-                          <span>
+                          <span className="num">
                             {startYear ? t('profile.eduSinceYear', { year: startYear }) : edu.period}
                           </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-                            <Clock className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2 py-px rounded-pill border border-accent bg-accent-soft text-sm font-medium text-ink">
+                            <Clock className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                             <span>{t('profile.eduInProgressBadge')}</span>
                           </span>
                         </>
                       ) : (
-                        <span>{edu.period}</span>
+                        <span className="num">{edu.period}</span>
                       )}
                     </div>
                   )}
@@ -396,25 +376,26 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                   <button
                     type="button"
                     onClick={() => startEdit(idx)}
-                    className="p-1.5 text-txt-muted hover:text-blue-400 hover:bg-blue-500/10 rounded transition-colors"
+                    className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors"
                     aria-label={t('common.save')}
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => removeEducation(idx)}
-                    className="p-1.5 text-txt-muted hover:text-rose-400 hover:bg-rose-500/10 rounded transition-colors"
+                    className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-error-soft hover:text-error transition-colors"
                     title={t('profile.removeEducation')}
+                    aria-label={t('profile.removeEducation')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                   </button>
                 </div>
-              </div>
+              </li>
             );
-          })
-        )}
-      </div>
-    </div>
+          })}
+        </ul>
+      )}
+    </section>
   );
 };

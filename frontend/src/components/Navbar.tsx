@@ -36,26 +36,22 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, statsTo
     setMobileMenuOpen(false);
   };
 
+  const itemClass = (isActive: boolean) =>
+    `flex min-h-control items-center gap-2 rounded-control px-3 text-sm font-medium transition-colors ${
+      isActive ? 'bg-paper-3 text-ink' : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
+    }`;
+
   return (
-    <header className="sticky top-0 z-50 border-b border-surface-border bg-surface-100">
-      <div className="mx-auto flex min-h-16 max-w-[1600px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-sticky border-b border-rule bg-surface">
+      <div className="mx-auto flex min-h-16 max-w-wide items-center gap-4 px-6">
         <button
           type="button"
-          className="flex shrink-0 items-center gap-3 text-left"
+          className="flex min-h-hit shrink-0 items-center gap-3 rounded-control text-left"
           onClick={() => handleSelectTab('dashboard')}
           aria-label={t('nav.dashboard')}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent-solid text-sm font-semibold text-white">
-            NC
-          </span>
-          <span className="hidden sm:block">
-            <span className="block font-display text-base font-semibold leading-tight tracking-tight text-txt-primary">
-              {t('auth.brandName')}
-            </span>
-            <span className="mt-0.5 block font-mono text-[10px] leading-tight text-txt-muted">
-              career workspace
-            </span>
-          </span>
+          <span className="flex h-control w-control items-center justify-center rounded-control bg-ink font-display text-sm font-bold text-paper" aria-hidden="true">NC</span>
+          <span className="hidden font-display text-lg font-bold text-ink sm:block">{t('auth.brandName')}</span>
         </button>
 
         <nav aria-label="Primary navigation" className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex">
@@ -63,22 +59,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, statsTo
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectTab(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`group flex min-h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'border-surface-border bg-surface-200 text-txt-primary'
-                    : 'border-transparent text-txt-secondary hover:border-surface-border hover:bg-surface-200/60 hover:text-txt-primary'
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-accent' : 'text-txt-muted group-hover:text-txt-secondary'}`} aria-hidden="true" />
+              <button key={item.id} type="button" onClick={() => handleSelectTab(item.id)} aria-current={isActive ? 'page' : undefined} className={itemClass(isActive)}>
+                <Icon className={`h-icon-sm w-icon-sm shrink-0 ${isActive ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={2} aria-hidden="true" />
                 <span>{item.label}</span>
-                {item.badge !== undefined && (
-                  <span className="font-mono text-[10px] tabular-nums text-txt-muted">{item.badge}</span>
-                )}
+                {item.badge !== undefined && <span className="num text-sm text-muted">{item.badge}</span>}
               </button>
             );
           })}
@@ -86,69 +70,45 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, statsTo
 
         <div className="ml-auto flex shrink-0 items-center gap-3">
           {user && (
-            <div className="flex items-center gap-2 border-l border-surface-border pl-3">
-              <div
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-surface-border bg-surface-200 text-xs font-semibold text-accent"
-                title={user.full_name || t('nav.userFallback')}
-                aria-hidden="true"
-              >
+            <div className="flex items-center gap-3 border-l border-rule pl-3">
+              <span className="flex h-control w-control items-center justify-center rounded-control bg-paper-3 text-sm font-medium text-ink" title={user.full_name || t('nav.userFallback')} aria-hidden="true">
                 {getInitials(user.full_name || 'NC')}
-              </div>
-              <div className="hidden max-w-[150px] sm:block">
-                <div className="truncate text-xs font-medium leading-tight text-txt-primary" title={user.full_name}>
-                  {user.full_name}
-                </div>
-                <div className="mt-0.5 truncate text-[10px] leading-tight text-txt-muted" title={user.email}>
-                  {user.email}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={logout}
-                title={t('nav.logout')}
-                aria-label={t('nav.logout')}
-                className="rounded-md p-2 text-txt-muted transition-colors hover:bg-surface-200 hover:text-accent"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="hidden max-w-48 sm:block">
+                <span className="block truncate text-sm font-medium text-ink" title={user.full_name}>{user.full_name}</span>
+                <span className="block truncate text-xs text-muted" title={user.email}>{user.email}</span>
+              </span>
+              <button type="button" onClick={logout} title={t('nav.logout')} aria-label={t('nav.logout')} className="flex h-hit w-hit items-center justify-center rounded-control text-muted transition-colors hover:bg-paper-2 hover:text-ink">
+                <LogOut className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           )}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="rounded-md border border-surface-border p-2 text-txt-secondary transition-colors hover:bg-surface-200 hover:text-txt-primary lg:hidden"
+            className="flex h-hit w-hit items-center justify-center rounded-control border border-rule-strong text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink lg:hidden"
             aria-label={t('nav.openMenu')}
             aria-controls="mobile-navigation"
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            {mobileMenuOpen ? <X className="h-icon-md w-icon-md" strokeWidth={1.5} aria-hidden="true" /> : <Menu className="h-icon-md w-icon-md" strokeWidth={1.5} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {mobileMenuOpen && (
-        <nav id="mobile-navigation" aria-label="Mobile navigation" className="border-t border-surface-border bg-surface-100 px-4 py-3 lg:hidden">
-          <div className="mx-auto grid max-w-[1600px] gap-1 sm:grid-cols-2">
+        <nav id="mobile-navigation" aria-label="Mobile navigation" className="border-t border-rule bg-surface px-6 py-3 lg:hidden">
+          <div className="mx-auto grid max-w-wide gap-1 sm:grid-cols-2">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectTab(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`flex min-h-11 items-center justify-between rounded-md border px-3 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'border-surface-border bg-surface-200 text-txt-primary'
-                      : 'border-transparent text-txt-secondary hover:border-surface-border hover:bg-surface-200/60 hover:text-txt-primary'
-                  }`}
-                >
+                <button key={item.id} type="button" onClick={() => handleSelectTab(item.id)} aria-current={isActive ? 'page' : undefined} className={`${itemClass(isActive)} min-h-hit justify-between`}>
                   <span className="flex items-center gap-3">
-                    <Icon className={`h-4 w-4 ${isActive ? 'text-accent' : 'text-txt-muted'}`} aria-hidden="true" />
+                    <Icon className={`h-icon-sm w-icon-sm ${isActive ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={2} aria-hidden="true" />
                     <span>{item.label}</span>
                   </span>
-                  {item.badge !== undefined && <span className="font-mono text-xs text-txt-muted">{item.badge}</span>}
+                  {item.badge !== undefined && <span className="num text-sm text-muted">{item.badge}</span>}
                 </button>
               );
             })}

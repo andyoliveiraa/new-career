@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import type { UserSettings, TestKeyResult, TestWebhookResult } from '../types';
 import { api } from '../api';
 import { useToast } from '../context/ToastContext';
@@ -7,9 +7,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { LANGUAGES, type LanguageCode } from '../i18n';
 import { trackEvent } from '../firebase';
 import {
-  Sliders, Bell, Key, Sparkles, CheckCircle2, AlertCircle,
-  Eye, EyeOff, Save, RefreshCw, ExternalLink, HelpCircle,
-  ChevronDown, ChevronUp, Bot, ShieldCheck, Check, Trash2, Globe
+  CheckCircle2, AlertCircle, Eye, EyeOff, Save, ExternalLink,
+  ChevronDown, ChevronUp, ShieldCheck, Check, Trash2, Send
 } from 'lucide-react';
 
 interface KeyCardConfig {
@@ -249,127 +248,89 @@ export const SettingsView: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[500px]">
-        <div className="flex flex-col items-center gap-3 text-txt-muted text-sm">
-          <RefreshCw className="w-6 h-6 animate-spin text-accent-light" />
-          <span>{t('settings.loading')}</span>
-        </div>
+      <div role="status" className="flex min-h-96 items-center justify-center gap-3 text-sm text-muted">
+        <span className="nc-spinner" aria-hidden="true" />
+        <span>{t('settings.loading')}</span>
       </div>
     );
   }
 
   const webhookConfigured = Boolean(settings?.has_discord_webhook) && !clearedSecrets['discord_webhook_url'];
 
-  return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-100 p-6 rounded-2xl border border-surface-border">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <Sliders className="w-6 h-6 text-accent-light" />
-            <h1 className="font-display font-bold text-xl text-txt-primary">
-              {t('settings.title')}
-            </h1>
-          </div>
-          <p className="text-xs text-txt-secondary mt-1">
-            {t('settings.subtitle')}
-          </p>
-        </div>
+  const iconBtn = 'flex h-hit w-hit shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-paper-2 hover:text-ink focus-visible:text-ink active:bg-paper-3 disabled:cursor-not-allowed';
+  const choiceBtn = (selected: boolean) =>
+    `rounded-control border p-3 text-left transition-colors focus-visible:border-focus active:bg-paper-3 ${
+      selected ? 'border-accent bg-accent-soft text-ink' : 'border-rule bg-surface text-ink-2 hover:border-rule-strong hover:text-ink'
+    }`;
 
-        <button
-          type="button"
-          onClick={handleSaveSettings}
-          disabled={saving}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-xl text-xs font-semibold transition-colors shadow-sm disabled:opacity-50"
-        >
-          {saving ? (
-            <>
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              <span>{t('common.saving')}</span>
-            </>
-          ) : (
-            <>
-              <Save className="w-4 h-4" />
-              <span>{t('settings.saveSettings')}</span>
-            </>
-          )}
-        </button>
+  const resultNote = (ok: boolean, title: string | undefined, message: string, details?: string) => (
+    <div role={ok ? 'status' : 'alert'} className={`nc-alert ${ok ? '' : 'nc-alert--error'}`}>
+      {ok
+        ? <CheckCircle2 className="mt-px h-icon-sm w-icon-sm shrink-0 text-accent-deep" strokeWidth={2} aria-hidden="true" />
+        : <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />}
+      <div className="min-w-0 space-y-1">
+        {title && <p className="font-medium">{title}</p>}
+        <p>{message}</p>
+        {details && <p className="text-muted">{details}</p>}
       </div>
+    </div>
+  );
 
-      {saveSuccessMsg && (
-        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs px-4 py-3 rounded-xl flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span className="font-medium">{saveSuccessMsg}</span>
+  return (
+    <div className="mx-auto max-w-4xl space-y-8">
+      <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="min-w-0">
+          <h1>{t('settings.title')}</h1>
+          <p className="mt-2 max-w-measure text-ink-2">{t('settings.subtitle')}</p>
         </div>
-      )}
+        <button type="button" onClick={handleSaveSettings} disabled={saving} aria-busy={saving || undefined} className="nc-btn nc-btn--primary">
+          {saving
+            ? <span className="nc-spinner" aria-hidden="true" />
+            : <Save className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+          <span>{saving ? t('common.saving') : t('settings.saveSettings')}</span>
+        </button>
+      </header>
 
-      {/* 0. INTERFACE LANGUAGE */}
-      <div className="bg-surface-100 border border-surface-border rounded-2xl p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-            <Globe className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-txt-primary">{t('settings.languageCardTitle')}</h2>
-            <p className="text-xs text-txt-muted">{t('settings.languageCardDesc')}</p>
-          </div>
+      {saveSuccessMsg && resultNote(true, undefined, saveSuccessMsg)}
+
+      <section aria-labelledby="settings-language-title" className="nc-surface space-y-4 p-6">
+        <div>
+          <h2 id="settings-language-title" className="text-lg">{t('settings.languageCardTitle')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('settings.languageCardDesc')}</p>
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {LANGUAGES.map((lang) => {
             const isSelected = language === lang.code;
             return (
-              <button
-                key={lang.code}
-                type="button"
-                onClick={() => handleLanguageSelect(lang.code)}
-                className={`p-2.5 rounded-xl border text-center transition-all ${
-                  isSelected
-                    ? 'border-accent bg-accent-solid/10 text-txt-primary font-semibold ring-1 ring-accent'
-                    : 'border-surface-border bg-surface-200/50 text-txt-secondary hover:bg-surface-200 hover:text-txt-primary'
-                }`}
-              >
-                <div className="text-xs">{lang.nativeName}</div>
-                <div className="text-[10px] text-txt-muted uppercase mt-0.5">{lang.code}</div>
+              <button key={lang.code} type="button" onClick={() => handleLanguageSelect(lang.code)} aria-pressed={isSelected} className={`${choiceBtn(isSelected)} min-h-hit text-center`}>
+                <span className="block text-sm font-medium">{lang.nativeName}</span>
+                <span className="mt-1 block text-sm text-muted">{lang.code}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* 1. DISCORD WEBHOOK INTEGRATION */}
-      <div className="bg-surface-100 border border-surface-border rounded-2xl p-6 space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-              <Bell className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-txt-primary">{t('settings.discordTitle')}</h2>
-              <p className="text-xs text-txt-muted">
-                {t('settings.discordDesc')}
-              </p>
-            </div>
+      <section aria-labelledby="settings-discord-title" className="nc-surface space-y-6 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id="settings-discord-title" className="text-lg">{t('settings.discordTitle')}</h2>
+            <p className="mt-1 text-sm text-muted">{t('settings.discordDesc')}</p>
           </div>
-
-          <span className={`text-[11px] px-2.5 py-1 rounded-full border font-medium shrink-0 ${
-            webhookConfigured
-              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-              : 'bg-surface-200 text-txt-muted border-surface-border'
-          }`}>
+          <span className={`inline-flex items-center gap-2 text-sm ${webhookConfigured ? 'text-accent-deep' : 'text-muted'}`}>
+            {webhookConfigured && <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />}
             {webhookConfigured
               ? t('settings.configured', { masked: settings?.discord_webhook_url_masked || t('common.active') })
               : t('settings.notConfigured')}
           </span>
         </div>
 
-        <div className="space-y-2">
-          <label className="block text-[11px] font-bold text-txt-muted uppercase tracking-wider">
-            {t('settings.discordUrlLabel')}
-          </label>
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
+        <div>
+          <label htmlFor="settings-discord-url" className="nc-label">{t('settings.discordUrlLabel')}</label>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-0 flex-1">
               <input
+                id="settings-discord-url"
                 type={showWebhookUrl ? 'text' : 'password'}
                 value={secretDrafts['discord_webhook_url'] ?? ''}
                 onChange={(e) => handleSecretDraftChange('discord_webhook_url', e.target.value)}
@@ -378,149 +339,106 @@ export const SettingsView: React.FC = () => {
                     ? t('settings.discordPlaceholderSaved', { masked: settings?.discord_webhook_url_masked || '' })
                     : 'https://discord.com/api/webhooks/1234567890/...'
                 }
-                className="w-full bg-surface-200 border border-surface-border rounded-xl px-3.5 py-2.5 text-xs text-txt-primary pr-10 focus:outline-none focus:border-accent"
+                className="nc-control w-full pr-12"
               />
               <button
                 type="button"
                 onClick={() => setShowWebhookUrl(!showWebhookUrl)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-txt-muted hover:text-txt-primary transition-colors"
+                className={`${iconBtn} absolute right-0 top-1/2 -translate-y-1/2`}
                 title={showWebhookUrl ? t('settings.hideUrl') : t('settings.showUrl')}
+                aria-label={showWebhookUrl ? t('settings.hideUrl') : t('settings.showUrl')}
+                aria-pressed={showWebhookUrl}
               >
-                {showWebhookUrl ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showWebhookUrl
+                  ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                  : <Eye className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
               </button>
             </div>
 
             {webhookConfigured && (
-              <button
-                type="button"
-                onClick={() => handleClearSecret('discord_webhook_url')}
-                className="p-2.5 bg-surface-200 hover:bg-rose-500/10 text-txt-muted hover:text-rose-400 border border-surface-border rounded-xl transition-colors"
-                title={t('settings.removeWebhook')}
-              >
-                <Trash2 className="w-4 h-4" />
+              <button type="button" onClick={() => handleClearSecret('discord_webhook_url')} className={`${iconBtn} hover:text-error`} title={t('settings.removeWebhook')} aria-label={t('settings.removeWebhook')}>
+                <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={handleTestWebhook}
-              disabled={testingWebhook}
-              className="flex items-center gap-1.5 px-4 py-2.5 bg-surface-200 hover:bg-surface-300 text-txt-primary border border-surface-border rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 shrink-0"
-            >
-              {testingWebhook ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-accent-light" />
-                  <span>{t('settings.testing')}</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-3.5 h-3.5 text-accent-light" />
-                  <span>{t('settings.testWebhook')}</span>
-                </>
-              )}
+            <button type="button" onClick={handleTestWebhook} disabled={testingWebhook} aria-busy={testingWebhook || undefined} className="nc-btn">
+              {testingWebhook
+                ? <span className="nc-spinner" aria-hidden="true" />
+                : <Send className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+              <span>{testingWebhook ? t('settings.testing') : t('settings.testWebhook')}</span>
             </button>
           </div>
         </div>
 
-        {webhookTestResult && (
-          <div className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 ${
-            webhookTestResult.success
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-          }`}>
-            {webhookTestResult.success ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" />
-            ) : (
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
-            )}
-            <div className="space-y-0.5">
-              <div className="font-semibold">
-                {webhookTestResult.success ? t('settings.webhookSuccessTitle') : t('settings.webhookFailTitle')}
-              </div>
-              <p className="text-[11px] opacity-90 leading-relaxed">{webhookTestResult.message}</p>
-            </div>
-          </div>
+        {webhookTestResult && resultNote(
+          webhookTestResult.success,
+          webhookTestResult.success ? t('settings.webhookSuccessTitle') : t('settings.webhookFailTitle'),
+          webhookTestResult.message,
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-          <label className="flex items-center justify-between p-3 rounded-xl bg-surface-200 border border-surface-border cursor-pointer">
-            <div>
-              <span className="text-xs font-semibold text-txt-primary block">{t('settings.alertNewJobsTitle')}</span>
-              <span className="text-[10px] text-txt-muted">{t('settings.alertNewJobsDesc')}</span>
-            </div>
+        <div className="divide-y divide-rule border-y border-rule">
+          <label className="flex min-h-hit cursor-pointer items-center justify-between gap-4 py-3">
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-ink">{t('settings.alertNewJobsTitle')}</span>
+              <span className="mt-1 block text-sm text-muted">{t('settings.alertNewJobsDesc')}</span>
+            </span>
             <input
               type="checkbox"
               checked={settings?.discord_notify_on_new_jobs || false}
               onChange={(e) => handleFieldChange('discord_notify_on_new_jobs', e.target.checked)}
-              className="w-4 h-4 rounded text-accent cursor-pointer"
+              className="h-icon-sm w-icon-sm shrink-0 cursor-pointer accent-accent"
             />
           </label>
-
-          <label className="flex items-center justify-between p-3 rounded-xl bg-surface-200 border border-surface-border cursor-pointer">
-            <div>
-              <span className="text-xs font-semibold text-txt-primary block">{t('settings.alertStatusTitle')}</span>
-              <span className="text-[10px] text-txt-muted">{t('settings.alertStatusDesc')}</span>
-            </div>
+          <label className="flex min-h-hit cursor-pointer items-center justify-between gap-4 py-3">
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-ink">{t('settings.alertStatusTitle')}</span>
+              <span className="mt-1 block text-sm text-muted">{t('settings.alertStatusDesc')}</span>
+            </span>
             <input
               type="checkbox"
               checked={settings?.discord_notify_on_status_change || false}
               onChange={(e) => handleFieldChange('discord_notify_on_status_change', e.target.checked)}
-              className="w-4 h-4 rounded text-accent cursor-pointer"
+              className="h-icon-sm w-icon-sm shrink-0 cursor-pointer accent-accent"
             />
           </label>
         </div>
 
-        <div className="border-t border-surface-border pt-3">
+        <div>
           <button
             type="button"
             onClick={() => setShowDiscordGuide(!showDiscordGuide)}
-            className="flex items-center justify-between w-full text-start text-xs font-medium text-txt-muted hover:text-txt-primary transition-colors focus:outline-none"
+            aria-expanded={showDiscordGuide}
+            aria-controls="settings-discord-guide"
+            className="flex min-h-hit w-full items-center justify-between gap-4 rounded-control text-left text-sm font-medium text-ink-2 transition-colors hover:text-ink active:text-ink"
           >
-            <div className="flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-accent-light" />
-              <span>{t('settings.discordGuideToggle')}</span>
-            </div>
-            {showDiscordGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            <span>{t('settings.discordGuideToggle')}</span>
+            {showDiscordGuide
+              ? <ChevronUp className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              : <ChevronDown className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
           </button>
-
           {showDiscordGuide && (
-            <div className="mt-3 p-3.5 rounded-xl bg-surface-200/60 border border-surface-border text-xs text-txt-secondary space-y-2">
-              <p className="leading-relaxed">{t('settings.discordStep1')}</p>
-              <p className="leading-relaxed">{t('settings.discordStep2')}</p>
-              <p className="leading-relaxed">{t('settings.discordStep3')}</p>
-            </div>
+            <ol id="settings-discord-guide" className="mt-2 max-w-measure space-y-2 text-sm text-ink-2">
+              <li>{t('settings.discordStep1')}</li>
+              <li>{t('settings.discordStep2')}</li>
+              <li>{t('settings.discordStep3')}</li>
+            </ol>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* 2. API KEYS MANAGEMENT */}
-      <div className="bg-surface-100 border border-surface-border rounded-2xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-accent-solid/10 border border-accent/20 flex items-center justify-center text-accent-light">
-              <Key className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-txt-primary">
-                {t('settings.apiKeysTitle')}
-              </h2>
-              <p className="text-xs text-txt-muted">
-                {t('settings.apiKeysDesc')}
-              </p>
-            </div>
+      <section aria-labelledby="settings-keys-title" className="nc-surface p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 id="settings-keys-title" className="text-lg">{t('settings.apiKeysTitle')}</h2>
+            <p className="mt-1 text-sm text-muted">{t('settings.apiKeysDesc')}</p>
           </div>
-
-          <button
-            type="button"
-            onClick={handleTestAllKeys}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-surface-200 hover:bg-surface-300 text-txt-primary border border-surface-border rounded-xl text-xs font-semibold transition-colors shrink-0"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-accent-light" />
+          <button type="button" onClick={handleTestAllKeys} className="nc-btn">
+            <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
             <span>{t('settings.testAllKeys')}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
+        <ul className="mt-6 divide-y divide-rule border-t border-rule">
           {PROVIDERS.map((item) => {
             const draftVal = secretDrafts[item.field] ?? '';
             const hasSaved = Boolean(settings?.[item.hasField]) && !clearedSecrets[item.field];
@@ -528,129 +446,87 @@ export const SettingsView: React.FC = () => {
             const isTesting = testingKey[item.provider];
             const result = keyResults[item.provider];
             const isVisible = showKeys[item.provider];
+            const inputId = `settings-key-${item.provider}`;
 
             return (
-              <div
-                key={item.provider}
-                className="p-4 rounded-xl bg-surface-200/50 border border-surface-border space-y-3 transition-colors hover:border-surface-border/80"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-xs text-txt-primary">{t(item.titleKey)}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-300 text-txt-muted border border-surface-border">
-                      {t(item.badgeKey)}
-                    </span>
+              <li key={item.provider} className="space-y-3 py-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <h3 className="text-md">{t(item.titleKey)}</h3>
+                    <span className="text-sm text-muted">{t(item.badgeKey)}</span>
                     {hasSaved && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono">
+                      <span className="inline-flex items-center gap-2 text-sm text-accent-deep">
+                        <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
                         {t('settings.keyConfigured', { masked: maskedPreview || '' })}
                       </span>
                     )}
                   </div>
-
-                  <a
-                    href={item.docsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] text-accent-light hover:underline inline-flex items-center gap-1"
-                  >
-                    {t('settings.getKey')} <ExternalLink className="w-3 h-3" />
+                  <a href={item.docsUrl} target="_blank" rel="noreferrer" className="nc-link inline-flex min-h-hit items-center gap-2 text-sm">
+                    {t('settings.getKey')}
+                    <ExternalLink className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                   </a>
                 </div>
 
-                <p className="text-[11px] text-txt-muted leading-relaxed">{t(item.descKey)}</p>
+                <p className="max-w-measure text-sm text-ink-2">{t(item.descKey)}</p>
 
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      type={isVisible ? 'text' : 'password'}
-                      value={draftVal}
-                      onChange={(e) => handleSecretDraftChange(item.field, e.target.value)}
-                      placeholder={
-                        hasSaved
-                          ? t('settings.keyPlaceholderSaved', { masked: maskedPreview || '' })
-                          : item.placeholder
-                      }
-                      className="w-full bg-surface-200 border border-surface-border rounded-xl px-3.5 py-2 text-xs text-txt-primary pr-10 focus:outline-none focus:border-accent font-mono"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => toggleShowKey(item.provider)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-txt-muted hover:text-txt-primary transition-colors"
-                      title={isVisible ? t('settings.hide') : t('settings.show')}
-                    >
-                      {isVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                <div>
+                  <label htmlFor={inputId} className="visually-hidden">{t(item.titleKey)}</label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative min-w-0 flex-1">
+                      <input
+                        id={inputId}
+                        aria-label={t(item.titleKey)}
+                        type={isVisible ? 'text' : 'password'}
+                        value={draftVal}
+                        onChange={(e) => handleSecretDraftChange(item.field, e.target.value)}
+                        placeholder={
+                          hasSaved
+                            ? t('settings.keyPlaceholderSaved', { masked: maskedPreview || '' })
+                            : item.placeholder
+                        }
+                        className="nc-control w-full pr-12"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleShowKey(item.provider)}
+                        className={`${iconBtn} absolute right-0 top-1/2 -translate-y-1/2`}
+                        title={isVisible ? t('settings.hide') : t('settings.show')}
+                        aria-label={isVisible ? t('settings.hide') : t('settings.show')}
+                        aria-pressed={isVisible}
+                      >
+                        {isVisible
+                          ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                          : <Eye className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+                      </button>
+                    </div>
+
+                    {hasSaved && (
+                      <button type="button" onClick={() => handleClearSecret(item.field)} className={`${iconBtn} hover:text-error`} title={t('settings.removeKey')} aria-label={t('settings.removeKey')}>
+                        <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                      </button>
+                    )}
+
+                    <button type="button" onClick={() => handleTestKey(item.provider, item.field)} disabled={isTesting} aria-busy={isTesting || undefined} className="nc-btn">
+                      {isTesting && <span className="nc-spinner" aria-hidden="true" />}
+                      <span>{isTesting ? t('settings.testing') : t('settings.testConnection')}</span>
                     </button>
                   </div>
-
-                  {hasSaved && (
-                    <button
-                      type="button"
-                      onClick={() => handleClearSecret(item.field)}
-                      className="p-2 bg-surface-200 hover:bg-rose-500/10 text-txt-muted hover:text-rose-400 border border-surface-border rounded-xl transition-colors"
-                      title={t('settings.removeKey')}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => handleTestKey(item.provider, item.field)}
-                    disabled={isTesting}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-surface-300 hover:bg-surface-border text-txt-primary rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 shrink-0"
-                  >
-                    {isTesting ? (
-                      <>
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-accent-light" />
-                        <span>{t('settings.testing')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-3.5 h-3.5 text-accent-light" />
-                        <span>{t('settings.testConnection')}</span>
-                      </>
-                    )}
-                  </button>
                 </div>
 
-                {result && (
-                  <div className={`p-2.5 rounded-lg border text-xs flex items-start gap-2 ${
-                    result.valid
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                      : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-                  }`}>
-                    {result.valid ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400 mt-0.5" />
-                    ) : (
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-400 mt-0.5" />
-                    )}
-                    <div className="space-y-0.5">
-                      <div className="font-semibold text-[11px]">{result.message}</div>
-                      {result.details && <p className="text-[10px] opacity-80 font-mono">{result.details}</p>}
-                    </div>
-                  </div>
-                )}
-              </div>
+                {result && resultNote(result.valid, undefined, result.message, result.details ?? undefined)}
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      </section>
 
-      {/* 3. PRIMARY AI PROVIDER SELECTION */}
-      <div className="bg-surface-100 border border-surface-border rounded-2xl p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <Bot className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-txt-primary">{t('settings.primaryAiTitle')}</h2>
-            <p className="text-xs text-txt-muted">
-              {t('settings.primaryAiDesc')}
-            </p>
-          </div>
+      <section aria-labelledby="settings-ai-title" className="nc-surface space-y-4 p-6">
+        <div>
+          <h2 id="settings-ai-title" className="text-lg">{t('settings.primaryAiTitle')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('settings.primaryAiDesc')}</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {[
             { id: 'gemini', title: 'Google Gemini', desc: t('settings.optGeminiDesc') },
             { id: 'groq', title: 'Groq (Llama 3.3)', desc: t('settings.optGroqDesc') },
@@ -658,29 +534,19 @@ export const SettingsView: React.FC = () => {
           ].map(opt => {
             const isSelected = (settings?.primary_ai_provider || 'gemini') === opt.id;
             return (
-              <div
-                key={opt.id}
-                onClick={() => handleFieldChange('primary_ai_provider', opt.id)}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                  isSelected
-                    ? 'border-accent bg-accent-solid/5 ring-1 ring-accent'
-                    : 'border-surface-border bg-surface-200/50 hover:bg-surface-200'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-semibold text-txt-primary">{opt.title}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-accent-light" />}
-                </div>
-                <p className="text-[11px] text-txt-muted leading-relaxed">{opt.desc}</p>
-              </div>
+              <button key={opt.id} type="button" onClick={() => handleFieldChange('primary_ai_provider', opt.id)} aria-pressed={isSelected} className={choiceBtn(isSelected)}>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-ink">{opt.title}</span>
+                  {isSelected && <Check className="h-icon-sm w-icon-sm text-accent-deep" strokeWidth={2} aria-hidden="true" />}
+                </span>
+                <span className="mt-1 block text-sm text-muted">{opt.desc}</span>
+              </button>
             );
           })}
         </div>
 
-        <div className="p-3 rounded-xl bg-surface-200/50 border border-surface-border text-[11px] text-txt-muted">
-          {t('settings.fallbackNotice')}
-        </div>
-      </div>
+        <p className="border-t border-rule pt-4 text-sm text-muted">{t('settings.fallbackNotice')}</p>
+      </section>
     </div>
   );
 };

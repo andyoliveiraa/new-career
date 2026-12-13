@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import type { Job, ManualJobPayload } from '../types';
 import {
-  Search, MapPin, ExternalLink, Sparkles, RefreshCw, Send,
+  Search, MapPin, ExternalLink, RefreshCw, Send,
   Trash2, Columns, List, Plus, Download, ShieldCheck, X
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { StatusGlyph } from './StatusGlyph';
 
 interface JobsViewProps {
   jobs: Job[];
@@ -77,15 +78,16 @@ export const JobsView: React.FC<JobsViewProps> = ({
   const [manualDesc, setManualDesc] = useState('');
   const [addingJob, setAddingJob] = useState(false);
 
+  // Etapas do funil: cada uma no seu compartimento (motivo 1 do DESIGN.md). Negativa e descartada ficam neutras.
   const statusColumns = [
-    { id: 'disponivel', label: t('jobs.statusDisponivel'), color: 'border-amber-500/30 text-amber-400 bg-amber-500/5' },
-    { id: 'avaliada', label: t('jobs.statusAvaliada'), color: 'border-blue-500/30 text-blue-400 bg-blue-500/5' },
-    { id: 'em_preparacao', label: t('jobs.statusEmPreparacao'), color: 'border-indigo-500/30 text-indigo-400 bg-indigo-500/5' },
-    { id: 'candidatado', label: t('jobs.statusCandidatado'), color: 'border-emerald-500/30 text-emerald-400 bg-emerald-500/5' },
-    { id: 'entrevista', label: t('jobs.statusEntrevista'), color: 'border-cyan-500/30 text-cyan-400 bg-cyan-500/5' },
-    { id: 'positiva', label: t('jobs.statusPositiva'), color: 'border-green-500/40 text-green-400 bg-green-500/10' },
-    { id: 'negativa', label: t('jobs.statusNegativa'), color: 'border-slate-500/30 text-slate-400 bg-slate-500/5' },
-    { id: 'descartada', label: t('jobs.statusDescartada'), color: 'border-red-500/20 text-red-400 bg-red-500/5' }
+    { id: 'disponivel', label: t('jobs.statusDisponivel'), color: 'bg-tint-5' },
+    { id: 'avaliada', label: t('jobs.statusAvaliada'), color: 'bg-tint-6' },
+    { id: 'em_preparacao', label: t('jobs.statusEmPreparacao'), color: 'bg-tint-7' },
+    { id: 'candidatado', label: t('jobs.statusCandidatado'), color: 'bg-tint-3' },
+    { id: 'entrevista', label: t('jobs.statusEntrevista'), color: 'bg-tint-2' },
+    { id: 'positiva', label: t('jobs.statusPositiva'), color: 'bg-tint-4' },
+    { id: 'negativa', label: t('jobs.statusNegativa'), color: 'bg-paper-3' },
+    { id: 'descartada', label: t('jobs.statusDescartada'), color: 'bg-paper-3' }
   ];
 
   const handleLiveness = async (jobId: number) => {
@@ -133,26 +135,23 @@ export const JobsView: React.FC<JobsViewProps> = ({
     }
   };
 
+  const iconBtn = 'flex h-hit w-hit shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-paper-2 hover:text-ink active:bg-paper-3 disabled:cursor-not-allowed disabled:text-rule-strong';
+  const toggleBtn = (active: boolean) =>
+    `flex min-h-control items-center gap-2 rounded-control px-3 text-sm font-medium transition-colors active:bg-paper-3 ${
+      active ? 'bg-paper-3 text-ink' : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
+    }`;
+
   return (
-    <div className="space-y-6">
-      {/* Header & Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display font-bold text-xl text-txt-primary">
-            {t('jobs.title')}
-          </h2>
-          <p className="text-xs text-txt-secondary mt-0.5">
-            {t('jobs.foundCount', { count: jobs.length })}
-          </p>
+    <div className="space-y-8">
+      <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div className="min-w-0">
+          <h1>{t('jobs.title')}</h1>
+          <p className="num mt-2 text-sm text-muted">{t('jobs.foundCount', { count: jobs.length })}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="px-3 py-1.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
-          >
-            <Plus className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => setShowAddModal(true)} className="nc-btn nc-btn--primary">
+            <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
             {t('jobs.addJob')}
           </button>
 
@@ -160,53 +159,33 @@ export const JobsView: React.FC<JobsViewProps> = ({
             type="button"
             onClick={handleBatchLiveness}
             disabled={checkingBatch || jobs.length === 0}
-            className="px-3 py-1.5 bg-surface-100 hover:bg-surface-200 text-txt-primary border border-surface-border rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            aria-busy={checkingBatch || undefined}
+            className="nc-btn disabled:cursor-not-allowed"
             title={t('jobs.batchLivenessTooltip')}
           >
-            <ShieldCheck className={`w-3.5 h-3.5 text-emerald-400 ${checkingBatch ? 'animate-pulse' : ''}`} />
+            {checkingBatch
+              ? <span className="nc-spinner" aria-hidden="true" />
+              : <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
             {checkingBatch ? t('jobs.checkingLiveness') : t('jobs.batchLiveness')}
           </button>
 
-          <button
-            type="button"
-            onClick={() => onExportJobs('csv')}
-            className="px-2.5 py-1.5 bg-surface-100 hover:bg-surface-200 text-txt-secondary hover:text-txt-primary border border-surface-border rounded-lg text-xs font-medium flex items-center gap-1 transition-colors"
-            title={t('jobs.exportCsvTooltip')}
-          >
-            <Download className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => onExportJobs('csv')} className="nc-btn" title={t('jobs.exportCsvTooltip')}>
+            <Download className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
             CSV
           </button>
 
-          <button
-            type="button"
-            onClick={() => onExportJobs('json')}
-            className="px-2.5 py-1.5 bg-surface-100 hover:bg-surface-200 text-txt-secondary hover:text-txt-primary border border-surface-border rounded-lg text-xs font-medium flex items-center gap-1 transition-colors"
-            title={t('jobs.exportJsonTooltip')}
-          >
-            <Download className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => onExportJobs('json')} className="nc-btn" title={t('jobs.exportJsonTooltip')}>
+            <Download className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
             JSON
           </button>
 
-          {/* Toggle List / Kanban */}
-          <div className="bg-surface-100 border border-surface-border rounded-lg p-1 flex">
-            <button
-              type="button"
-              onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                viewMode === 'list' ? 'bg-surface-200 text-txt-primary' : 'text-txt-muted hover:text-txt-primary'
-              }`}
-            >
-              <List className="w-3.5 h-3.5" />
+          <div className="flex gap-1 rounded-control border border-rule p-1">
+            <button type="button" onClick={() => setViewMode('list')} aria-pressed={viewMode === 'list'} className={toggleBtn(viewMode === 'list')}>
+              <List className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
               {t('jobs.listMode')}
             </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('kanban')}
-              className={`p-1.5 rounded text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                viewMode === 'kanban' ? 'bg-surface-200 text-txt-primary' : 'text-txt-muted hover:text-txt-primary'
-              }`}
-            >
-              <Columns className="w-3.5 h-3.5" />
+            <button type="button" onClick={() => setViewMode('kanban')} aria-pressed={viewMode === 'kanban'} className={toggleBtn(viewMode === 'kanban')}>
+              <Columns className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
               {t('jobs.kanbanMode')}
             </button>
           </div>
@@ -215,43 +194,42 @@ export const JobsView: React.FC<JobsViewProps> = ({
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="p-2 bg-surface-100 hover:bg-surface-200 text-txt-secondary hover:text-txt-primary border border-surface-border rounded-lg transition-colors"
+            aria-busy={loading || undefined}
+            className={iconBtn}
             title={t('jobs.refreshTooltip')}
+            aria-label={t('jobs.refreshTooltip')}
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-icon-sm w-icon-sm ${loading ? 'motion-safe:animate-spin' : ''}`} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Filter Bar */}
-      <div className="bg-surface-100 border border-surface-border rounded-xl p-3 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-txt-muted absolute left-3 top-2.5" />
+      <div className="nc-surface flex flex-wrap items-center gap-3 p-3">
+        <div className="relative w-full sm:w-auto sm:flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-icon-sm w-icon-sm -translate-y-1/2 text-muted" strokeWidth={2} aria-hidden="true" />
           <input
             type="text"
+            aria-label={t('jobs.searchPlaceholder')}
             placeholder={t('jobs.searchPlaceholder')}
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
-            className="w-full bg-surface-200 border border-surface-border rounded-lg pl-9 pr-3 py-1.5 text-sm text-txt-primary placeholder:text-txt-muted focus:outline-none focus:border-accent"
+            className="nc-control w-full pl-10"
           />
         </div>
 
-        <div className="relative min-w-[140px]">
-          <MapPin className="w-3.5 h-3.5 text-txt-muted absolute left-3 top-2.5" />
+        <div className="relative w-full sm:w-auto">
+          <MapPin className="pointer-events-none absolute left-3 top-1/2 h-icon-sm w-icon-sm -translate-y-1/2 text-muted" strokeWidth={2} aria-hidden="true" />
           <input
             type="text"
+            aria-label={t('jobs.locationPlaceholder')}
             placeholder={t('jobs.locationPlaceholder')}
             value={filterLocation}
             onChange={(e) => setFilterLocation(e.target.value)}
-            className="w-full bg-surface-200 border border-surface-border rounded-lg pl-8 pr-3 py-1.5 text-sm text-txt-primary placeholder:text-txt-muted focus:outline-none focus:border-accent"
+            className="nc-control w-full pl-10"
           />
         </div>
 
-        <select
-          value={filterSource}
-          onChange={(e) => setFilterSource(e.target.value)}
-          className="bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
-        >
+        <select value={filterSource} onChange={(e) => setFilterSource(e.target.value)} aria-label={t('jobs.allSources')} className="nc-control text-sm">
           <option value="">{t('jobs.allSources')}</option>
           <option value="netempregos">Net-Empregos</option>
           <option value="google">Google Jobs</option>
@@ -263,22 +241,14 @@ export const JobsView: React.FC<JobsViewProps> = ({
           <option value="manual">{t('jobs.sourceManual')}</option>
         </select>
 
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
-        >
+        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} aria-label={t('jobs.allStatuses')} className="nc-control text-sm">
           <option value="">{t('jobs.allStatuses')}</option>
           {statusColumns.map((c) => (
             <option key={c.id} value={c.id}>{c.label}</option>
           ))}
         </select>
 
-        <select
-          value={filterLiveness}
-          onChange={(e) => setFilterLiveness(e.target.value)}
-          className="bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
-        >
+        <select value={filterLiveness} onChange={(e) => setFilterLiveness(e.target.value)} aria-label={t('jobs.livenessTooltip')} className="nc-control text-sm">
           <option value="">{t('jobs.anyLiveness')}</option>
           <option value="active">{t('common.active')}</option>
           <option value="expired">{t('common.expired')}</option>
@@ -286,17 +256,13 @@ export const JobsView: React.FC<JobsViewProps> = ({
           <option value="unknown">{t('common.unknown')}</option>
         </select>
 
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as any)}
-          className="bg-surface-200 border border-surface-border rounded-lg px-3 py-1.5 text-sm text-txt-primary focus:outline-none focus:border-accent"
-        >
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} aria-label={t('jobs.sortLabel')} className="nc-control text-sm">
           <option value="created_at">{t('jobs.sortNewest')}</option>
           <option value="match_score">{t('jobs.sortMatch')}</option>
           <option value="distance_km">{t('jobs.sortDistance')}</option>
         </select>
 
-        <label className="flex items-center gap-2 text-xs text-txt-secondary cursor-pointer px-2 py-1.5 rounded-lg bg-surface-200 border border-surface-border">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-2 rounded-control border border-rule-strong px-3 text-sm text-ink-2 transition-colors hover:text-ink">
           <input
             type="checkbox"
             checked={filterRemoteOnly}
@@ -307,77 +273,44 @@ export const JobsView: React.FC<JobsViewProps> = ({
         </label>
       </div>
 
-      {/* Content Rendering: List View or Kanban View */}
       {viewMode === 'list' ? (
-        <div className="bg-surface-100 border border-surface-border rounded-xl overflow-hidden">
-          <div className="divide-y divide-surface-border">
-            {jobs.length === 0 ? (
-              <div className="py-12 text-center text-txt-muted text-sm">
-                {t('jobs.emptyFiltered')}
-              </div>
-            ) : (
-              jobs.map((j) => (
-                <div key={j.id} className="p-4 hover:bg-surface-200/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  {/* Job Main Details */}
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-txt-primary text-base hover:text-accent-light cursor-pointer" onClick={() => onOpenJobAI(j)}>
+        <div className="nc-surface overflow-hidden">
+          {jobs.length === 0 ? (
+            <p className="px-6 py-12 text-center text-ink-2">{t('jobs.emptyFiltered')}</p>
+          ) : (
+            <ul className="divide-y divide-rule">
+              {jobs.map((j) => (
+                <li key={j.id} className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-paper md:flex-row md:items-center">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <button type="button" onClick={() => onOpenJobAI(j)} className="inline-flex min-h-hit min-w-0 items-center text-left font-medium text-ink transition-colors hover:text-accent-deep">
                         {j.title}
+                      </button>
+                      <span title={j.liveness_reason || t('jobs.livenessTooltip')}>
+                        <StatusGlyph status={j.liveness_status} />
                       </span>
-                      {j.is_remote && (
-                        <span className="px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider bg-blue-500/10 text-blue-400 rounded border border-blue-500/20">
-                          {t('common.remote')}
-                        </span>
-                      )}
                       {j.match_score !== undefined && j.match_score !== null && (
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-accent-solid/10 text-accent-light rounded border border-accent/20 flex items-center gap-1">
-                          <Sparkles className="w-3 h-3" />
-                          {t('jobs.matchSuffix', { score: Math.round(j.match_score) })}
-                        </span>
+                        <span className="num text-sm font-medium text-ink-2">{t('jobs.matchSuffix', { score: Math.round(j.match_score) })}</span>
                       )}
-                      <span className={`px-2 py-0.5 text-[10px] uppercase font-bold rounded border ${
-                        j.liveness_status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                        j.liveness_status === 'expired' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
-                        'bg-slate-500/10 text-slate-400 border-slate-500/20'
-                      }`} title={j.liveness_reason || t('jobs.livenessTooltip')}>
-                        {j.liveness_status === 'active' ? t('common.active') : j.liveness_status === 'expired' ? t('common.expired') : t('common.toVerify')}
-                      </span>
                     </div>
-
-                    <div className="flex flex-wrap items-center text-xs text-txt-secondary gap-3">
-                      <span className="font-medium text-txt-primary">{j.company}</span>
-                      <span>•</span>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
+                      <span className="font-medium text-ink">{j.company}</span>
                       <span>{j.location || '-'}</span>
+                      {j.is_remote && <span>{t('common.remote')}</span>}
                       {j.distance_km !== null && j.distance_km !== undefined && (
-                        <>
-                          <span>•</span>
-                          <span className="text-txt-muted">{j.distance_km} km</span>
-                        </>
+                        <span className="num text-muted">{j.distance_km} km</span>
                       )}
-                      <span>•</span>
-                      <span className="uppercase text-[10px] px-1.5 py-0.5 bg-surface-200 rounded text-txt-muted">
-                        {j.source}
-                      </span>
-                      {j.salary && (
-                        <>
-                          <span>•</span>
-                          <span className="text-emerald-400 font-medium">{j.salary}</span>
-                        </>
-                      )}
+                      <span className="text-muted">{j.source}</span>
+                      {j.salary && <span className="num font-medium text-ink">{j.salary}</span>}
                     </div>
                   </div>
 
-                  {/* Right Action Bar */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <select
                       value={j.application_status || 'disponivel'}
                       onChange={(e) => onUpdateStatus(j.id, e.target.value)}
-                      className={`text-xs px-2.5 py-1.5 rounded-lg border font-medium focus:outline-none ${
-                        j.application_status === 'candidatado' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' :
-                        j.application_status === 'positiva' ? 'bg-green-500/20 border-green-500/40 text-green-300' :
-                        j.application_status === 'entrevista' ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300' :
-                        'bg-surface-200 border-surface-border text-txt-primary'
-                      }`}
+                      aria-label={t('jobs.statusLabel')}
+                      className="nc-control text-sm"
                     >
                       {statusColumns.map((c) => (
                         <option key={c.id} value={c.id}>{c.label}</option>
@@ -385,63 +318,52 @@ export const JobsView: React.FC<JobsViewProps> = ({
                     </select>
 
                     {j.application_status !== 'candidatado' && (
-                      <button
-                        type="button"
-                        onClick={() => onMarkApplied(j.id)}
-                        className="px-2.5 py-1.5 text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-lg transition-colors flex items-center gap-1"
-                        title={t('jobs.applyTooltip')}
-                      >
-                        <Send className="w-3 h-3" />
+                      <button type="button" onClick={() => onMarkApplied(j.id)} className="nc-btn" title={t('jobs.applyTooltip')}>
+                        <Send className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                         {t('jobs.applyBtn')}
                       </button>
                     )}
+
+                    <button type="button" onClick={() => onOpenJobAI(j)} className="nc-btn">
+                      {t('dashboard.aiStudio')}
+                    </button>
 
                     <button
                       type="button"
                       onClick={() => handleLiveness(j.id)}
                       disabled={checkingLivenessId === j.id}
-                      className="p-1.5 bg-surface-200 hover:bg-surface-300 text-txt-secondary hover:text-txt-primary border border-surface-border rounded-lg transition-colors"
+                      aria-busy={checkingLivenessId === j.id || undefined}
+                      className={iconBtn}
                       title={t('jobs.checkLivenessTooltip')}
+                      aria-label={t('jobs.checkLivenessTooltip')}
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${checkingLivenessId === j.id ? 'animate-spin' : ''}`} />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenJobAI(j)}
-                      className="px-3 py-1.5 text-xs font-medium bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg transition-colors flex items-center gap-1 shadow-sm"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      {t('dashboard.aiStudio')}
+                      <RefreshCw className={`h-icon-sm w-icon-sm ${checkingLivenessId === j.id ? 'motion-safe:animate-spin' : ''}`} strokeWidth={2} aria-hidden="true" />
                     </button>
 
                     <a
                       href={j.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-1.5 bg-surface-200 hover:bg-surface-300 text-txt-secondary hover:text-txt-primary border border-surface-border rounded-lg transition-colors"
+                      className={iconBtn}
                       title={t('jobs.openSourceTooltip')}
+                      aria-label={t('jobs.openSourceTooltip')}
                     >
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLink className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                     </a>
 
                     {confirmDeleteId === j.id ? (
-                      <div className="flex items-center gap-1 bg-rose-500/10 border border-rose-500/30 rounded-lg px-2 py-1">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => {
                             onDeleteJob(j.id);
                             setConfirmDeleteId(null);
                           }}
-                          className="text-[11px] font-semibold text-rose-400 hover:text-rose-300"
+                          className="nc-btn border-error text-error"
                         >
                           {t('common.confirm')}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="text-[11px] text-txt-muted hover:text-txt-primary ml-1"
-                        >
+                        <button type="button" onClick={() => setConfirmDeleteId(null)} className="nc-btn">
                           {t('common.cancel')}
                         </button>
                       </div>
@@ -449,174 +371,115 @@ export const JobsView: React.FC<JobsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(j.id)}
-                        className="p-1.5 hover:bg-red-500/10 text-txt-muted hover:text-red-400 rounded-lg transition-colors"
+                        className={`${iconBtn} hover:text-error`}
                         title={t('jobs.deleteTooltip')}
+                        aria-label={t('jobs.deleteTooltip')}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
                       </button>
                     )}
                   </div>
-                </div>
-              ))
-            )}
-          </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : (
-        /* Full 8-Column Kanban Board View */
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="flex gap-3 overflow-x-auto pb-4">
           {statusColumns.map((col) => {
             const columnJobs = jobs.filter((j) => (j.application_status || 'disponivel') === col.id);
             return (
-              <div key={col.id} className="bg-surface-100 border border-surface-border rounded-xl p-3 flex flex-col w-[280px] shrink-0">
-                <div className={`flex items-center justify-between pb-2 mb-3 border-b border-surface-border ${col.color}`}>
-                  <span className="font-semibold text-xs uppercase tracking-wider">{col.label}</span>
-                  <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-surface-200">
-                    {columnJobs.length}
-                  </span>
+              <section key={col.id} aria-label={col.label} className={`flex w-full max-w-xs shrink-0 flex-col rounded-surface border border-rule p-3 ${col.color}`}>
+                <div className="mb-3 flex items-baseline justify-between gap-2">
+                  <h2 className="text-sm font-medium">{col.label}</h2>
+                  <span className="num text-sm font-medium text-ink-2">{columnJobs.length}</span>
                 </div>
 
-                <div className="space-y-3 overflow-y-auto max-h-[600px] pr-1">
-                  {columnJobs.length === 0 ? (
-                    <div className="py-8 text-center text-txt-muted text-xs">{t('jobs.emptyColumn')}</div>
-                  ) : (
-                    columnJobs.map((j) => (
-                      <div
-                        key={j.id}
-                        className="p-3 bg-surface-200/60 hover:bg-surface-200 border border-surface-border rounded-lg space-y-2 cursor-pointer transition-colors"
-                        onClick={() => onOpenJobAI(j)}
-                      >
-                        <div className="font-medium text-txt-primary text-sm line-clamp-1">{j.title}</div>
-                        <div className="text-xs text-txt-secondary flex items-center justify-between gap-2 min-w-0">
-                          <span className="truncate font-medium text-txt-primary/90" title={j.company}>{j.company}</span>
-                          <span className="text-txt-muted shrink-0 text-[11px]">{j.location || '-'}</span>
-                        </div>
-                        <div className="flex items-center justify-between pt-1 text-[11px]">
-                          <span className="text-txt-muted uppercase text-[10px]">{j.source}</span>
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] ${
-                            j.liveness_status === 'active' ? 'text-emerald-400 bg-emerald-500/10' :
-                            j.liveness_status === 'expired' ? 'text-red-400 bg-red-500/10' : 'text-slate-400'
-                          }`}>
-                            {j.liveness_status === 'active' ? t('common.active') : j.liveness_status === 'expired' ? t('common.expired') : t('common.toVerify')}
+                {columnJobs.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-ink-2">{t('jobs.emptyColumn')}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {columnJobs.map((j) => (
+                      <li key={j.id}>
+                        <button
+                          type="button"
+                          onClick={() => onOpenJobAI(j)}
+                          className="w-full space-y-2 rounded-control border border-rule bg-surface p-3 text-left transition-colors hover:border-rule-strong focus-visible:border-focus active:bg-paper-2"
+                        >
+                          <span className="line-clamp-1 block text-sm font-medium text-ink">{j.title}</span>
+                          <span className="flex min-w-0 items-center justify-between gap-2 text-sm text-ink-2">
+                            <span className="truncate" title={j.company}>{j.company}</span>
+                            <span className="shrink-0 text-muted">{j.location || '-'}</span>
                           </span>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
+                          <span className="flex items-center justify-between gap-2 border-t border-dashed border-rule pt-2 text-sm">
+                            <span className="text-muted">{j.source}</span>
+                            <StatusGlyph status={j.liveness_status} />
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             );
           })}
         </div>
       )}
 
-      {/* Manual Job Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-surface-100 border border-surface-border rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-surface-border pb-3">
-              <h3 className="font-display font-bold text-base text-txt-primary">{t('jobs.modalTitle')}</h3>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="p-1 text-txt-muted hover:text-txt-primary rounded"
-              >
-                <X className="w-4 h-4" />
+        <div className="fixed inset-0 z-modal flex items-center justify-center bg-scrim p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="manual-job-title" className="w-full max-w-lg rounded-surface border border-rule bg-surface p-6 shadow-overlay">
+            <div className="flex items-center justify-between gap-4 border-b border-rule pb-4">
+              <h2 id="manual-job-title" className="text-xl">{t('jobs.modalTitle')}</h2>
+              <button type="button" onClick={() => setShowAddModal(false)} className={`${iconBtn} -mr-2`} aria-label={t('aiStudio.closeModal')}>
+                <X className="h-icon-md w-icon-md" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleAddManualSubmit} className="space-y-3">
+            <form onSubmit={handleAddManualSubmit} className="mt-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-txt-secondary mb-1">{t('jobs.modalUrlLabel')}</label>
-                <input
-                  type="url"
-                  required
-                  value={manualUrl}
-                  onChange={(e) => setManualUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                />
+                <label htmlFor="manual-job-url" className="nc-label">{t('jobs.modalUrlLabel')}</label>
+                <input id="manual-job-url" type="url" required value={manualUrl} onChange={(e) => setManualUrl(e.target.value)} placeholder="https://..." className="nc-control w-full" />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-txt-secondary mb-1">{t('jobs.modalRoleLabel')}</label>
-                  <input
-                    type="text"
-                    value={manualTitle}
-                    onChange={(e) => setManualTitle(e.target.value)}
-                    placeholder={t('jobs.modalRolePlaceholder')}
-                    className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label htmlFor="manual-job-role" className="nc-label">{t('jobs.modalRoleLabel')}</label>
+                  <input id="manual-job-role" type="text" value={manualTitle} onChange={(e) => setManualTitle(e.target.value)} placeholder={t('jobs.modalRolePlaceholder')} className="nc-control w-full" />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-txt-secondary mb-1">{t('jobs.modalCompanyLabel')}</label>
-                  <input
-                    type="text"
-                    value={manualCompany}
-                    onChange={(e) => setManualCompany(e.target.value)}
-                    placeholder={t('jobs.modalCompanyPlaceholder')}
-                    className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
+                <div className="min-w-0">
+                  <label htmlFor="manual-job-company" className="nc-label">{t('jobs.modalCompanyLabel')}</label>
+                  <input id="manual-job-company" type="text" value={manualCompany} onChange={(e) => setManualCompany(e.target.value)} placeholder={t('jobs.modalCompanyPlaceholder')} className="nc-control w-full" />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-txt-secondary mb-1">{t('jobs.modalLocationLabel')}</label>
-                  <input
-                    type="text"
-                    value={manualLocation}
-                    onChange={(e) => setManualLocation(e.target.value)}
-                    placeholder={t('jobs.modalLocationPlaceholder')}
-                    className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label htmlFor="manual-job-location" className="nc-label">{t('jobs.modalLocationLabel')}</label>
+                  <input id="manual-job-location" type="text" value={manualLocation} onChange={(e) => setManualLocation(e.target.value)} placeholder={t('jobs.modalLocationPlaceholder')} className="nc-control w-full" />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-txt-secondary mb-1">{t('jobs.modalSalaryLabel')}</label>
-                  <input
-                    type="text"
-                    value={manualSalary}
-                    onChange={(e) => setManualSalary(e.target.value)}
-                    placeholder={t('jobs.modalSalaryPlaceholder')}
-                    className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                  />
+                <div className="min-w-0">
+                  <label htmlFor="manual-job-salary" className="nc-label">{t('jobs.modalSalaryLabel')}</label>
+                  <input id="manual-job-salary" type="text" value={manualSalary} onChange={(e) => setManualSalary(e.target.value)} placeholder={t('jobs.modalSalaryPlaceholder')} className="nc-control w-full" />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-txt-secondary cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={manualRemote}
-                  onChange={(e) => setManualRemote(e.target.checked)}
-                  className="accent-accent"
-                />
+              <label className="inline-flex min-h-hit cursor-pointer items-center gap-2 text-sm text-ink-2">
+                <input type="checkbox" checked={manualRemote} onChange={(e) => setManualRemote(e.target.checked)} className="accent-accent" />
                 <span>{t('jobs.modalRemoteLabel')}</span>
               </label>
 
               <div>
-                <label className="block text-xs font-medium text-txt-secondary mb-1">{t('jobs.modalDescLabel')}</label>
-                <textarea
-                  rows={3}
-                  value={manualDesc}
-                  onChange={(e) => setManualDesc(e.target.value)}
-                  placeholder={t('jobs.modalDescPlaceholder')}
-                  className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2 text-xs text-txt-primary focus:outline-none focus:border-accent"
-                />
+                <label htmlFor="manual-job-desc" className="nc-label">{t('jobs.modalDescLabel')}</label>
+                <textarea id="manual-job-desc" rows={3} value={manualDesc} onChange={(e) => setManualDesc(e.target.value)} placeholder={t('jobs.modalDescPlaceholder')} className="nc-control w-full py-2" />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-xs text-txt-secondary hover:text-txt-primary rounded-lg"
-                >
+              <div className="flex justify-end gap-2 border-t border-rule pt-4">
+                <button type="button" onClick={() => setShowAddModal(false)} className="nc-btn">
                   {t('common.cancel')}
                 </button>
-                <button
-                  type="submit"
-                  disabled={addingJob}
-                  className="px-4 py-2 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold disabled:opacity-50"
-                >
+                <button type="submit" disabled={addingJob} aria-busy={addingJob || undefined} className="nc-btn nc-btn--primary">
+                  {addingJob && <span className="nc-spinner" aria-hidden="true" />}
                   {addingJob ? t('common.saving') : t('jobs.modalSave')}
                 </button>
               </div>

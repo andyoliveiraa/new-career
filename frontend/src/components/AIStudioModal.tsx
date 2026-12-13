@@ -4,7 +4,7 @@ import { api } from '../api';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { trackEvent } from '../firebase';
-import { X, Sparkles, FileText, Send, Download, Check, Copy, ExternalLink, HelpCircle, Layout } from 'lucide-react';
+import { X, Target, FileText, Send, Download, Check, Copy, HelpCircle } from 'lucide-react';
 
 interface AIStudioModalProps {
   job: Job | null;
@@ -125,364 +125,240 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
     }
   };
 
+  // Apresentação apenas: separadores, botão de ação e bloco de introdução partilhados.
+  const tabs = [
+    { id: 'fit', label: t('aiStudio.tabFit'), icon: Target },
+    { id: 'cv', label: t('aiStudio.tabCv'), icon: FileText },
+    { id: 'cover', label: t('aiStudio.tabCover'), icon: Send },
+    { id: 'interview', label: t('aiStudio.tabInterview'), icon: HelpCircle },
+  ] as const;
+
+  const runButton = (onClick: () => void, idle: string, busy: string) => (
+    <button type="button" onClick={onClick} disabled={loading} aria-busy={loading || undefined} className="nc-btn nc-btn--primary mt-6">
+      {loading && <span className="nc-spinner" aria-hidden="true" />}
+      <span>{loading ? busy : idle}</span>
+    </button>
+  );
+
+  const intro = (title: string, desc: string, action: React.ReactNode, extra?: React.ReactNode) => (
+    <div className="max-w-measure py-4">
+      <h3 className="text-lg">{title}</h3>
+      <p className="mt-2 text-ink-2">{desc}</p>
+      {extra}
+      {action}
+    </div>
+  );
+
+  const chips = (items: string[]) => (
+    <ul className="mt-3 flex flex-wrap gap-2">
+      {items.map((item, idx) => (
+        <li key={idx} className="rounded-pill border border-rule px-3 py-1 text-sm text-ink">{item}</li>
+      ))}
+    </ul>
+  );
+
+  const ruledList = (items: string[]) => (
+    <ul className="mt-3 divide-y divide-rule border-y border-rule">
+      {items.map((item, idx) => (
+        <li key={idx} className="py-2 text-sm text-ink">{item}</li>
+      ))}
+    </ul>
+  );
+
+  const copyButton = (copied: boolean, onClick: () => void, idle: string) => (
+    <button type="button" onClick={onClick} className="nc-btn">
+      {copied
+        ? <Check className="h-icon-sm w-icon-sm text-accent-deep" strokeWidth={2} aria-hidden="true" />
+        : <Copy className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+      <span>{copied ? t('aiStudio.copied') : idle}</span>
+    </button>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-      <div className="bg-surface-100 border border-surface-border rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-surface-border flex items-center justify-between bg-surface-200/50">
-          <div className="space-y-0.5 min-w-0 pe-4">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-display font-bold text-lg text-txt-primary truncate">{job.title}</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-surface-300 text-txt-secondary border border-surface-border shrink-0">
-                {job.company}
-              </span>
-            </div>
-            <div className="text-xs text-txt-muted flex items-center gap-2">
+    <div className="fixed inset-0 z-modal flex items-center justify-center bg-scrim p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="ai-studio-title" className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-surface border border-rule bg-surface shadow-overlay">
+        <div className="flex items-start justify-between gap-4 border-b border-rule px-6 py-4">
+          <div className="min-w-0">
+            <h2 id="ai-studio-title" className="truncate text-xl">{job.title}</h2>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
+              <span className="font-medium text-ink">{job.company}</span>
               <span>{job.location || '-'}</span>
-              <span>•</span>
-              <a href={job.url} target="_blank" rel="noreferrer" className="text-accent-light hover:underline flex items-center gap-1">
-                <span>{t('aiStudio.viewOriginal')}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
+              <a href={job.url} target="_blank" rel="noreferrer" className="nc-link">{t('aiStudio.viewOriginal')}</a>
             </div>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-surface-300 text-txt-muted hover:text-txt-primary transition-colors shrink-0"
+            className="-mr-2 flex h-hit w-hit shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-paper-2 hover:text-ink active:bg-paper-3"
             aria-label={t('aiStudio.closeModal')}
           >
-            <X className="w-5 h-5" />
+            <X className="h-icon-md w-icon-md" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Tab Selection */}
-        <div className="px-6 pt-3 border-b border-surface-border flex gap-4 text-sm bg-surface-100 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('fit')}
-            className={`pb-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeSubTab === 'fit' ? 'border-accent text-accent-light' : 'border-transparent text-txt-secondary hover:text-txt-primary'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            {t('aiStudio.tabFit')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('cv')}
-            className={`pb-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeSubTab === 'cv' ? 'border-accent text-accent-light' : 'border-transparent text-txt-secondary hover:text-txt-primary'
-            }`}
-          >
-            <FileText className="w-4 h-4" />
-            {t('aiStudio.tabCv')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('cover')}
-            className={`pb-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeSubTab === 'cover' ? 'border-accent text-accent-light' : 'border-transparent text-txt-secondary hover:text-txt-primary'
-            }`}
-          >
-            <Send className="w-4 h-4" />
-            {t('aiStudio.tabCover')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('interview')}
-            className={`pb-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
-              activeSubTab === 'interview' ? 'border-accent text-accent-light' : 'border-transparent text-txt-secondary hover:text-txt-primary'
-            }`}
-          >
-            <HelpCircle className="w-4 h-4" />
-            {t('aiStudio.tabInterview')}
-          </button>
+        <div className="flex gap-6 overflow-x-auto border-b border-rule px-6">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveSubTab(tab.id)}
+                aria-pressed={active}
+                className={`flex min-h-hit items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium transition-colors active:text-ink ${
+                  active ? 'border-accent text-ink' : 'border-transparent text-ink-2 hover:text-ink'
+                }`}
+              >
+                <Icon className={`h-icon-sm w-icon-sm ${active ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={2} aria-hidden="true" />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1">
+        <div className="flex-1 overflow-y-auto p-6">
           {activeSubTab === 'fit' && (
-            <div className="space-y-6">
-              {!analysis && (
-                <div className="p-6 rounded-xl bg-surface-200 border border-surface-border text-center space-y-3">
-                  <Sparkles className="w-8 h-8 text-accent-light mx-auto" />
-                  <div className="font-display font-semibold text-base text-txt-primary">
-                    {t('aiStudio.fitTitle')}
+            !analysis ? intro(
+              t('aiStudio.fitTitle'),
+              t('aiStudio.fitDesc'),
+              runButton(handleRunAnalysis, t('aiStudio.fitRunBtn'), t('aiStudio.fitRunning')),
+            ) : (
+              <div className="space-y-8">
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-6">
+                  <div className="min-w-0">
+                    <h3 className="text-lg">{t('aiStudio.estimatedScore')}</h3>
+                    <p className="num mt-1 text-2xl font-medium text-ink">{Math.round(analysis.match_score)}%</p>
+                    <p className="mt-2 max-w-measure text-sm text-ink-2">{analysis.recommendation}</p>
                   </div>
-                  <p className="text-xs text-txt-secondary max-w-md mx-auto">
-                    {t('aiStudio.fitDesc')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleRunAnalysis}
-                    disabled={loading}
-                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
-                  >
-                    {loading ? t('aiStudio.fitRunning') : t('aiStudio.fitRunBtn')}
+                  <button type="button" onClick={handleRunAnalysis} disabled={loading} aria-busy={loading || undefined} className="nc-btn">
+                    {loading && <span className="nc-spinner" aria-hidden="true" />}
+                    <span>{t('aiStudio.recalculate')}</span>
                   </button>
                 </div>
-              )}
-
-              {analysis && (
-                <div className="space-y-5">
-                  <div className="p-5 rounded-xl bg-surface-200 border border-surface-border flex items-center justify-between">
-                    <div>
-                      <div className="text-xs text-txt-muted uppercase font-bold tracking-wider">{t('aiStudio.estimatedScore')}</div>
-                      <div className="font-display text-4xl font-extrabold text-txt-primary mt-1">
-                        {Math.round(analysis.match_score)}%
-                      </div>
-                      <p className="text-xs text-txt-secondary mt-1">{analysis.recommendation}</p>
-                    </div>
-                    <div className="text-end">
-                      <button
-                        type="button"
-                        onClick={handleRunAnalysis}
-                        disabled={loading}
-                        className="text-xs text-accent-light hover:underline"
-                      >
-                        {t('aiStudio.recalculate')}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-surface-200/50 border border-surface-border">
-                    <div className="text-xs font-bold text-txt-muted uppercase mb-1">{t('aiStudio.overallDiagnosis')}</div>
-                    <p className="text-sm text-txt-primary leading-relaxed">{analysis.summary}</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20 space-y-2">
-                      <div className="text-xs font-bold text-emerald-400 uppercase">{t('aiStudio.alignedStrengths')}</div>
-                      <ul className="text-xs text-txt-secondary space-y-1.5 list-disc ps-4">
-                        {analysis.strengths.map((s, idx) => (
-                          <li key={idx}><span className="text-txt-primary">{s}</span></li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
-                      <div className="text-xs font-bold text-amber-400 uppercase">{t('aiStudio.gapsToAddress')}</div>
-                      <ul className="text-xs text-txt-secondary space-y-1.5 list-disc ps-4">
-                        {analysis.gaps.map((g, idx) => (
-                          <li key={idx}><span className="text-txt-primary">{g}</span></li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-xs font-bold text-txt-muted uppercase mb-2">{t('aiStudio.identifiedKeywords')}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {analysis.keywords.map((kw, idx) => (
-                        <span key={idx} className="px-2.5 py-1 text-xs rounded bg-surface-200 border border-surface-border text-txt-primary">
-                          {kw}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                <section>
+                  <h3 className="text-lg">{t('aiStudio.overallDiagnosis')}</h3>
+                  <p className="mt-2 max-w-measure text-ink">{analysis.summary}</p>
+                </section>
+                <div className="grid gap-8 md:grid-cols-2">
+                  <section className="min-w-0">
+                    <h3 className="text-lg">{t('aiStudio.alignedStrengths')}</h3>
+                    {ruledList(analysis.strengths)}
+                  </section>
+                  <section className="min-w-0">
+                    <h3 className="text-lg">{t('aiStudio.gapsToAddress')}</h3>
+                    {ruledList(analysis.gaps)}
+                  </section>
                 </div>
-              )}
-            </div>
+                <section>
+                  <h3 className="text-lg">{t('aiStudio.identifiedKeywords')}</h3>
+                  {chips(analysis.keywords)}
+                </section>
+              </div>
+            )
           )}
 
           {activeSubTab === 'cv' && (
-            <div className="space-y-6">
-              {!tailorResult ? (
-                <div className="p-6 rounded-xl bg-surface-200 border border-surface-border text-center space-y-3">
-                  <FileText className="w-8 h-8 text-accent-light mx-auto" />
-                  <div className="font-display font-semibold text-base text-txt-primary">
-                    {t('aiStudio.cvTitle')}
-                  </div>
-                  <p className="text-xs text-txt-secondary max-w-md mx-auto">
-                    {t('aiStudio.cvDesc')}
-                  </p>
-
-                  {templates.length > 0 && (
-                    <div className="max-w-xs mx-auto text-start pt-2">
-                      <label className="block text-xs font-medium text-txt-muted mb-1 flex items-center gap-1.5">
-                        <Layout className="w-3.5 h-3.5 text-accent-light" />
-                        {t('aiStudio.selectTemplateLabel')}
-                      </label>
-                      <select
-                        value={selectedTemplateId}
-                        onChange={(e) => setSelectedTemplateId(e.target.value)}
-                        className="w-full text-xs bg-surface-100 border border-surface-border rounded-lg px-3 py-2 text-txt-primary focus:outline-none focus:border-accent"
-                      >
-                        {templates.map(tpl => (
-                          <option key={tpl.id} value={tpl.id}>
-                            {tpl.name} {tpl.is_default ? t('common.defaultBadge') : ''}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleTailorCV}
-                    disabled={loading}
-                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
+            !tailorResult ? intro(
+              t('aiStudio.cvTitle'),
+              t('aiStudio.cvDesc'),
+              runButton(handleTailorCV, t('aiStudio.cvAdaptBtn'), t('aiStudio.cvAdapting')),
+              templates.length > 0 && (
+                <div className="mt-6 max-w-sm">
+                  <label htmlFor="ai-studio-template" className="nc-label">{t('aiStudio.selectTemplateLabel')}</label>
+                  <select
+                    id="ai-studio-template"
+                    value={selectedTemplateId}
+                    onChange={(e) => setSelectedTemplateId(e.target.value)}
+                    className="nc-control w-full"
                   >
-                    {loading ? t('aiStudio.cvAdapting') : t('aiStudio.cvAdaptBtn')}
-                  </button>
+                    {templates.map(tpl => (
+                      <option key={tpl.id} value={tpl.id}>
+                        {tpl.name} {tpl.is_default ? t('common.defaultBadge') : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              ) : (
-                <div className="space-y-5">
-                  <div className="p-4 rounded-xl bg-surface-200 border border-surface-border flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-medium text-sm text-txt-primary">{t('aiStudio.cvGeneratedTitle')}</div>
-                      <div className="text-xs text-txt-muted">{t('aiStudio.cvGeneratedDesc')}</div>
-                    </div>
-                    {tailorResult.pdf_download_url && (
-                      <button
-                        type="button"
-                        onClick={handleDownloadPDF}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors"
-                      >
-                        <Download className="w-4 h-4" />
-                        {t('aiStudio.downloadPdf')}
-                      </button>
-                    )}
+              ),
+            ) : (
+              <div className="space-y-8">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
+                  <div className="min-w-0">
+                    <h3 className="text-lg">{t('aiStudio.cvGeneratedTitle')}</h3>
+                    <p className="mt-1 text-sm text-ink-2">{t('aiStudio.cvGeneratedDesc')}</p>
                   </div>
-
-                  <div className="space-y-2">
-                    <div className="text-xs font-bold text-txt-muted uppercase">{t('aiStudio.tailoredSummary')}</div>
-                    <div className="p-4 rounded-lg bg-surface-200/60 border border-surface-border text-sm text-txt-primary leading-relaxed">
-                      {tailorResult.tailored_summary}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="text-xs font-bold text-txt-muted uppercase">{t('aiStudio.highlightedSkills')}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {tailorResult.highlighted_skills.map((s, idx) => (
-                        <span key={idx} className="px-2 py-0.5 text-xs rounded bg-accent-solid/10 border border-accent/20 text-accent-light font-medium">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                  {tailorResult.pdf_download_url && (
+                    <button type="button" onClick={handleDownloadPDF} className="nc-btn nc-btn--primary">
+                      <Download className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                      {t('aiStudio.downloadPdf')}
+                    </button>
+                  )}
                 </div>
-              )}
-            </div>
+                <section>
+                  <h3 className="text-lg">{t('aiStudio.tailoredSummary')}</h3>
+                  <p className="mt-2 max-w-measure text-ink">{tailorResult.tailored_summary}</p>
+                </section>
+                <section>
+                  <h3 className="text-lg">{t('aiStudio.highlightedSkills')}</h3>
+                  {chips(tailorResult.highlighted_skills)}
+                </section>
+              </div>
+            )
           )}
 
           {activeSubTab === 'cover' && (
-            <div className="space-y-6">
-              {!coverResult ? (
-                <div className="p-6 rounded-xl bg-surface-200 border border-surface-border text-center space-y-3">
-                  <Send className="w-8 h-8 text-accent-light mx-auto" />
-                  <div className="font-display font-semibold text-base text-txt-primary">
-                    {t('aiStudio.coverTitle')}
+            !coverResult ? intro(
+              t('aiStudio.coverTitle'),
+              t('aiStudio.coverDesc'),
+              runButton(handleGenerateCover, t('aiStudio.coverGenerateBtn'), t('aiStudio.coverGenerating')),
+            ) : (
+              <div className="space-y-8">
+                <section>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h3 className="text-lg">{t('aiStudio.coverLetterLabel')}</h3>
+                    {copyButton(copiedCover, () => copyToClipboard(coverResult.cover_letter_text, 'cover'), t('aiStudio.copyText'))}
                   </div>
-                  <p className="text-xs text-txt-secondary max-w-md mx-auto">
-                    {t('aiStudio.coverDesc')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleGenerateCover}
-                    disabled={loading}
-                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
-                  >
-                    {loading ? t('aiStudio.coverGenerating') : t('aiStudio.coverGenerateBtn')}
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-txt-muted uppercase">{t('aiStudio.coverLetterLabel')}</span>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(coverResult.cover_letter_text, 'cover')}
-                        className="text-xs text-accent-light hover:underline flex items-center gap-1"
-                      >
-                        {copiedCover ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                        {copiedCover ? t('aiStudio.copied') : t('aiStudio.copyText')}
-                      </button>
-                    </div>
-                    <div className="p-4 rounded-lg bg-surface-200/60 border border-surface-border text-sm text-txt-primary whitespace-pre-wrap leading-relaxed font-sans">
-                      {coverResult.cover_letter_text}
-                    </div>
+                  <p className="mt-3 max-w-measure whitespace-pre-wrap border-t border-rule pt-4 text-ink">{coverResult.cover_letter_text}</p>
+                </section>
+                <section>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h3 className="text-lg">{t('aiStudio.linkedinNoteLabel')}</h3>
+                    {copyButton(copiedLinkedin, () => copyToClipboard(coverResult.linkedin_note, 'linkedin'), t('aiStudio.copyNote'))}
                   </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-txt-muted uppercase">{t('aiStudio.linkedinNoteLabel')}</span>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(coverResult.linkedin_note, 'linkedin')}
-                        className="text-xs text-accent-light hover:underline flex items-center gap-1"
-                      >
-                        {copiedLinkedin ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                        {copiedLinkedin ? t('aiStudio.copied') : t('aiStudio.copyNote')}
-                      </button>
-                    </div>
-                    <div className="p-3 rounded-lg bg-surface-200/60 border border-surface-border text-xs text-txt-primary">
-                      {coverResult.linkedin_note}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+                  <p className="mt-3 max-w-measure border-t border-rule pt-4 text-sm text-ink">{coverResult.linkedin_note}</p>
+                </section>
+              </div>
+            )
           )}
 
           {activeSubTab === 'interview' && (
-            <div className="space-y-5">
-              {!interviewPrep ? (
-                <div className="p-6 rounded-xl bg-surface-200 border border-surface-border text-center space-y-3">
-                  <HelpCircle className="w-8 h-8 text-accent-light mx-auto" />
-                  <div className="font-display font-semibold text-base text-txt-primary">
-                    {t('aiStudio.interviewTitle')}
-                  </div>
-                  <p className="text-xs text-txt-secondary max-w-md mx-auto">
-                    {t('aiStudio.interviewDesc', { company: job.company })}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleGenerateInterviewPrep}
-                    disabled={loading}
-                    className="px-5 py-2.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
-                  >
-                    {loading ? t('aiStudio.interviewGenerating') : t('aiStudio.interviewGenerateBtn')}
+            !interviewPrep ? intro(
+              t('aiStudio.interviewTitle'),
+              t('aiStudio.interviewDesc', { company: job.company }),
+              runButton(handleGenerateInterviewPrep, t('aiStudio.interviewGenerateBtn'), t('aiStudio.interviewGenerating')),
+            ) : (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <h3 className="text-lg">{t('aiStudio.likelyQuestionsTitle')}</h3>
+                  <button type="button" onClick={handleGenerateInterviewPrep} disabled={loading} aria-busy={loading || undefined} className="nc-btn">
+                    {loading && <span className="nc-spinner" aria-hidden="true" />}
+                    <span>{t('aiStudio.regenerateQuestions')}</span>
                   </button>
                 </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs font-bold text-txt-muted uppercase">
-                      {t('aiStudio.likelyQuestionsTitle')}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleGenerateInterviewPrep}
-                      disabled={loading}
-                      className="text-xs text-accent-light hover:underline"
-                    >
-                      {t('aiStudio.regenerateQuestions')}
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    {interviewPrep.likely_questions.map((item, idx) => (
-                      <div key={idx} className="p-4 rounded-xl bg-surface-200 border border-surface-border space-y-1.5">
-                        <div className="font-semibold text-sm text-txt-primary">
-                          {idx + 1}. {item.question}
-                        </div>
-                        <div className="text-xs text-accent-light font-medium">
-                          {t('aiStudio.recruiterGoal')} {item.purpose}
-                        </div>
-                        <p className="text-xs text-txt-secondary leading-relaxed">
-                          <strong>{t('aiStudio.starSuggestion')}</strong> {item.recommended_star_angle}
-                        </p>
+                <ol className="divide-y divide-rule border-y border-rule">
+                  {interviewPrep.likely_questions.map((item, idx) => (
+                    <li key={idx} className="flex gap-4 py-4">
+                      <span className="num w-6 shrink-0 text-sm font-medium text-muted">{idx + 1}</span>
+                      <div className="min-w-0 space-y-2">
+                        <p className="font-medium text-ink">{item.question}</p>
+                        <p className="text-sm text-ink-2"><strong className="font-medium text-ink">{t('aiStudio.recruiterGoal')}</strong> {item.purpose}</p>
+                        <p className="text-sm text-ink-2"><strong className="font-medium text-ink">{t('aiStudio.starSuggestion')}</strong> {item.recommended_star_angle}</p>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
           )}
         </div>
       </div>

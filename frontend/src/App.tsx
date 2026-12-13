@@ -203,10 +203,10 @@ const AppContent: React.FC = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-6 h-6 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
-          <span className="text-xs text-slate-400">{t('app.loadingApp')}</span>
+      <div role="status" className="flex min-h-dvh items-center justify-center bg-paper">
+        <div className="flex items-center gap-3 text-muted">
+          <span className="nc-spinner" aria-hidden="true" />
+          <span className="text-sm">{t('app.loadingApp')}</span>
         </div>
       </div>
     );
@@ -257,7 +257,8 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background text-txt-primary flex flex-col font-sans selection:bg-accent-solid selection:text-white">
+    <div className="flex min-h-dvh flex-col bg-paper font-sans text-ink">
+      <a href="#main-content" className="nc-btn sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-tooltip focus:h-auto focus:w-auto focus:bg-surface">{t('app.skipToContent')}</a>
       <Navbar
         activeTab={activeTab}
         setActiveTab={(tab: string) => setActiveTab(tab as any)}
@@ -265,8 +266,9 @@ const AppContent: React.FC = () => {
       />
 
       <main
-        className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 ${
-          activeTab === 'cv-builder' ? 'max-w-[1600px]' : 'max-w-7xl'
+        id="main-content"
+        className={`mx-auto w-full flex-1 px-6 py-8 ${
+          activeTab === 'cv-builder' ? 'max-w-wide' : 'max-w-container'
         }`}
       >
         {activeTab === 'dashboard' && (
@@ -329,20 +331,19 @@ const AppContent: React.FC = () => {
         />
       )}
 
-      <footer className="border-t border-surface-border py-4 px-4 text-center text-xs text-txt-muted bg-surface-100/40 flex flex-wrap items-center justify-center gap-3">
+      <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-rule bg-surface px-6 py-4 text-sm text-muted">
         <span>{t('app.footer')}</span>
-        <span className="text-surface-border">·</span>
         <button
           type="button"
           onClick={() => setLegalOverlay('rgpd')}
-          className="hover:text-txt-primary transition-colors underline underline-offset-2"
+          className="inline-flex min-h-hit items-center underline decoration-rule-strong transition-colors hover:text-ink"
         >
           {t('legal.rgpdTab')}
         </button>
         <button
           type="button"
           onClick={() => setLegalOverlay('privacy')}
-          className="hover:text-txt-primary transition-colors underline underline-offset-2"
+          className="inline-flex min-h-hit items-center underline decoration-rule-strong transition-colors hover:text-ink"
         >
           {t('legal.privacyTab')}
         </button>

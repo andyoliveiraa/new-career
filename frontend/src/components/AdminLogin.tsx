@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Eye, EyeOff, AlertCircle, LogIn } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, LogIn } from 'lucide-react';
 
 interface AdminLoginProps {
   onLogin: () => void;
@@ -43,78 +43,75 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-surface-200 border border-surface-border mb-4">
-            <ShieldCheck className="w-6 h-6 text-accent" aria-hidden="true" />
-          </div>
-          <h1 className="text-xl font-semibold text-txt-primary">Painel de Administração</h1>
-          <p className="text-sm text-txt-secondary mt-1">New Career — Acesso restrito</p>
-        </div>
+    <main id="main-content" className="flex min-h-dvh items-center justify-center bg-paper px-4 py-12 text-ink">
+      <div className="w-full max-w-sm min-w-0">
+        <section aria-labelledby="admin-login-title" className="nc-surface p-6 sm:p-8">
+          <h1 id="admin-login-title" className="text-xl">Painel de administração</h1>
+          <p className="mt-2 text-sm text-muted">New Career: acesso restrito</p>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-surface-100 border border-surface-border rounded-xl p-6 space-y-4">
-          <div>
-            <label htmlFor="admin-email" className="block text-xs font-medium text-txt-secondary mb-1.5">Email</label>
-            <input
-              id="admin-email"
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              autoComplete="username"
-              className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2.5 text-sm text-txt-primary placeholder-txt-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
-              placeholder="admin@exemplo.com"
-            />
-          </div>
-          <div>
-            <label htmlFor="admin-password" className="block text-xs font-medium text-txt-secondary mb-1.5">Palavra-passe</label>
-            <div className="relative">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            <div>
+              <label htmlFor="admin-email" className="nc-label">Email</label>
               <input
-                id="admin-password"
-                type={showPwd ? 'text' : 'password'}
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                autoComplete="current-password"
-                className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2.5 pr-10 text-sm text-txt-primary placeholder-txt-muted focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
-                placeholder="••••••••"
+                id="admin-email"
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="username"
+                aria-invalid={error ? true : undefined}
+                className="nc-control w-full"
+                placeholder="admin@exemplo.com"
               />
-              <button
-                type="button"
-                onClick={() => setShowPwd(v => !v)}
-                aria-label={showPwd ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
-                className="absolute inset-y-0 right-3 flex items-center text-txt-muted hover:text-txt-secondary transition-colors"
-              >
-                {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
             </div>
-          </div>
-
-          {error && (
-            <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2.5 text-xs text-red-400">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{error}</span>
+            <div>
+              <label htmlFor="admin-password" className="nc-label">Palavra-passe</label>
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPwd ? 'text' : 'password'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  aria-invalid={error ? true : undefined}
+                  className="nc-control min-h-hit w-full pr-12"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPwd(v => !v)}
+                  aria-label={showPwd ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
+                  className="absolute inset-y-0 right-0 flex w-hit items-center justify-center rounded-control text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-focus active:text-ink-2"
+                >
+                  {showPwd
+                    ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    : <Eye className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2 bg-accent-solid hover:bg-accent-solid-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm rounded-lg px-4 py-2.5 transition-colors"
-          >
-            {loading ? (
-              <span className="animate-spin w-4 h-4 border-2 border-white/30 border-t-white rounded-full" />
-            ) : (
-              <>
-                <LogIn className="w-4 h-4" aria-hidden="true" />
-                Entrar
-              </>
+            {error && (
+              <div role="alert" className="nc-alert nc-alert--error">
+                <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>{error}</span>
+              </div>
             )}
-          </button>
-        </form>
 
-        <p className="text-center text-xs text-txt-muted mt-4">
+            <button
+              type="submit"
+              disabled={loading}
+              aria-busy={loading || undefined}
+              className="nc-btn nc-btn--primary nc-btn--lg w-full disabled:cursor-not-allowed"
+            >
+              {loading ? (
+                <><span className="nc-spinner" aria-hidden="true" /><span>Entrar</span></>
+              ) : (
+                <><span>Entrar</span><LogIn className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" /></>
+              )}
+            </button>
+          </form>
+        </section>
+
+        <p className="mt-4 text-center text-sm text-muted">
           Sessão válida por 8 horas
         </p>
       </div>

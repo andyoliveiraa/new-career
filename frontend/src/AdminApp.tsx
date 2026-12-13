@@ -34,7 +34,14 @@ export const AdminApp: React.FC = () => {
     setSession('out');
   };
 
-  if (session === 'checking') return null;
+  if (session === 'checking') {
+    return (
+      <main id="main-content" aria-busy="true" className="flex min-h-dvh items-center justify-center gap-3 bg-paper px-4 text-sm text-muted">
+        <span className="nc-spinner" aria-hidden="true" />
+        <span>A verificar sessão</span>
+      </main>
+    );
+  }
   if (session === 'out') return <AdminLogin onLogin={handleLogin} />;
   return <AdminDashboard onLogout={handleLogout} />;
 };

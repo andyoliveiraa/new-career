@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { trackEvent } from '../firebase';
 import {
   Palette, Layout, AlertTriangle, Eye, EyeOff,
-  ArrowUp, ArrowDown, Sparkles, RefreshCw, Save, Trash2,
+  ArrowUp, ArrowDown, RefreshCw, Save, Trash2,
   Copy, Star, HelpCircle, User, Type, CheckCircle2,
   AlertCircle, ChevronDown, ChevronUp, Sliders, X,
   ZoomIn, ZoomOut, Maximize2, MoveHorizontal, Lightbulb, Upload
@@ -52,7 +52,7 @@ export const CVBuilderView: React.FC = () => {
     { name: t('cvBuilder.colorSlate'), fullName: t('cvBuilder.colorSlate'), hex: '#475569' },
     { name: t('cvBuilder.colorEmerald'), fullName: t('cvBuilder.colorEmerald'), hex: '#059669' },
     { name: t('cvBuilder.colorTeal'), fullName: t('cvBuilder.colorTeal'), hex: '#0f766e' },
-    { name: t('cvBuilder.colorIndigo'), fullName: t('cvBuilder.colorIndigo'), hex: '#4f46e5' },
+    { name: t('cvBuilder.colorIndigo'), fullName: t('cvBuilder.colorIndigo'), hex: '#4f46e5' }, // unmistakable-disable UNM-42: user-selectable CV document ink presets, not the app UI accent
     { name: t('cvBuilder.colorPurple'), fullName: t('cvBuilder.colorPurple'), hex: '#7c3aed' },
     { name: t('cvBuilder.colorRuby'), fullName: t('cvBuilder.colorRuby'), hex: '#b91c1c' },
     { name: t('cvBuilder.colorAmber'), fullName: t('cvBuilder.colorAmber'), hex: '#b45309' }
@@ -348,8 +348,8 @@ export const CVBuilderView: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[500px]">
-        <div className="flex flex-col items-center gap-3 text-txt-muted text-sm">
-          <RefreshCw className="w-6 h-6 animate-spin text-accent-light" />
+        <div className="flex flex-col items-center gap-3 text-muted text-sm">
+          <RefreshCw className="w-icon-lg h-icon-lg motion-safe:animate-spin text-accent" aria-hidden="true" />
           <span>{t('cvBuilder.loading')}</span>
         </div>
       </div>
@@ -359,23 +359,24 @@ export const CVBuilderView: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Top Header & Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-surface-100 p-4 rounded-xl border border-surface-border">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-surface p-4 rounded-surface border border-rule">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Palette className="w-4 h-4 text-accent-light shrink-0" />
-            <h1 className="font-display font-semibold text-lg text-txt-primary truncate">
+            <Palette className="h-icon-sm w-icon-sm text-accent shrink-0" aria-hidden="true" />
+            <h1 className="truncate text-lg">
               {t('cvBuilder.title')}
             </h1>
           </div>
-          <p className="text-xs text-txt-secondary mt-1 truncate">
+          <p className="text-sm text-ink-2 mt-1 truncate">
             {t('cvBuilder.subtitle')}
           </p>
         </div>
 
         <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
-          <div className="h-9 flex items-center gap-2 bg-surface-200 border border-surface-border rounded-lg px-3">
-            <span className="text-xs font-medium text-txt-muted shrink-0">{t('cvBuilder.templateLabel')}</span>
+          <div className="h-control flex items-center gap-2 bg-paper-2 border border-rule rounded-control px-3">
+            <label htmlFor="cv-template-select" className="text-sm font-medium text-ink-2 shrink-0">{t('cvBuilder.templateLabel')}</label>
             <select
+              id="cv-template-select"
               value={selectedTemplate?.id || ''}
               onChange={(e) => {
                 const found = templates.find(tpl => tpl.id === e.target.value);
@@ -385,10 +386,10 @@ export const CVBuilderView: React.FC = () => {
                   setConfirmingDelete(false);
                 }
               }}
-              className="bg-transparent text-xs font-medium text-txt-primary focus:outline-none cursor-pointer max-w-[220px] truncate"
+              className="bg-transparent text-sm font-medium text-ink focus:outline-none cursor-pointer max-w-[220px] truncate"
             >
               {templates.map(tpl => (
-                <option key={tpl.id} value={tpl.id} className="bg-surface-100 text-txt-primary">
+                <option key={tpl.id} value={tpl.id} className="bg-surface text-ink">
                   {tpl.name} {tpl.is_default ? t('common.defaultBadge') : ''}
                 </option>
               ))}
@@ -401,7 +402,7 @@ export const CVBuilderView: React.FC = () => {
               setNewTemplateName(t('cvBuilder.defaultNewName'));
               setShowCreateModal(true);
             }}
-            className="h-9 px-3 text-xs font-medium bg-surface-200 hover:bg-surface-300 text-txt-primary border border-surface-border rounded-lg transition-colors whitespace-nowrap"
+            className="h-control px-3 text-sm font-medium bg-paper-2 hover:bg-paper-3 text-ink border border-rule rounded-control transition-colors whitespace-nowrap"
           >
             {t('cvBuilder.newBtn')}
           </button>
@@ -409,10 +410,11 @@ export const CVBuilderView: React.FC = () => {
           <button
             type="button"
             onClick={handleDuplicateTemplate}
+            aria-label={t('cvBuilder.duplicateTooltip')}
             title={t('cvBuilder.duplicateTooltip')}
-            className="h-9 w-9 flex items-center justify-center text-txt-secondary hover:text-txt-primary bg-surface-200 hover:bg-surface-300 rounded-lg border border-surface-border transition-colors"
+            className="h-hit w-hit flex items-center justify-center text-ink-2 hover:text-ink bg-paper-2 hover:bg-paper-3 rounded-control border border-rule transition-colors"
           >
-            <Copy className="w-4 h-4" />
+            <Copy className="h-icon-sm w-icon-sm" />
           </button>
 
           {selectedTemplate && !selectedTemplate.is_default && (
@@ -420,27 +422,27 @@ export const CVBuilderView: React.FC = () => {
               type="button"
               onClick={handleSetDefault}
               title={t('cvBuilder.setDefaultTooltip')}
-              className="h-9 flex items-center gap-1.5 px-3 text-xs font-medium text-amber-400 hover:bg-amber-500/10 rounded-lg border border-amber-500/30 transition-colors whitespace-nowrap"
+              className="h-control flex items-center gap-2 px-3 text-sm font-medium text-ink-2 hover:bg-paper-2 rounded-control border border-rule-strong transition-colors whitespace-nowrap"
             >
-              <Star className="w-3.5 h-3.5" />
+              <Star className="w-icon-sm h-icon-sm" />
               {t('cvBuilder.defaultBtn')}
             </button>
           )}
 
           {selectedTemplate && templates.length > 1 && (
             confirmingDelete ? (
-              <div className="h-9 flex items-center gap-2 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3">
+              <div className="h-control flex items-center gap-2 bg-error-soft border border-error rounded-control px-3">
                 <button
                   type="button"
                   onClick={handleDeleteTemplate}
-                  className="text-xs font-medium text-rose-400 hover:text-rose-300"
+                  className="text-sm font-medium text-error hover:text-ink"
                 >
                   {t('common.confirm')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(false)}
-                  className="text-xs text-txt-muted hover:text-txt-primary"
+                  className="text-sm text-muted hover:text-ink"
                 >
                   {t('common.cancel')}
                 </button>
@@ -449,10 +451,11 @@ export const CVBuilderView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
+                aria-label={t('cvBuilder.deleteTooltip')}
                 title={t('cvBuilder.deleteTooltip')}
-                className="h-9 w-9 flex items-center justify-center text-rose-400 hover:bg-rose-500/10 rounded-lg border border-rose-500/20 transition-colors"
+                className="h-hit w-hit flex items-center justify-center text-error hover:bg-error-soft rounded-control border border-error transition-colors"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="h-icon-sm w-icon-sm" />
               </button>
             )
           )}
@@ -461,17 +464,17 @@ export const CVBuilderView: React.FC = () => {
             type="button"
             onClick={handleSaveTemplate}
             disabled={saving}
-            className="h-9 flex items-center gap-1.5 px-4 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-medium transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="h-control flex items-center gap-2 px-4 bg-accent hover:bg-accent-deep active:bg-accent-deep text-accent-ink rounded-control text-sm font-medium transition-colors disabled:opacity-50 whitespace-nowrap"
           >
-            <Save className="w-3.5 h-3.5" />
+            <Save className="w-icon-sm h-icon-sm" />
             {saving ? t('common.saving') : t('common.save')}
           </button>
         </div>
       </div>
 
       {saveSuccessMsg && (
-        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="bg-paper-2 border border-accent text-accent text-sm px-4 py-3 rounded-surface flex items-center gap-2">
+          <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" />
           <span>{saveSuccessMsg}</span>
         </div>
       )}
@@ -479,66 +482,67 @@ export const CVBuilderView: React.FC = () => {
       {/* Main 3-Column Studio Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-[336px_minmax(0,1fr)_344px] gap-4 items-start">
         <div className="lg:col-span-5 xl:col-span-1 space-y-4">
-          <div className="bg-surface-100 border border-surface-border rounded-xl p-4 space-y-4">
+          <div className="bg-surface border border-rule rounded-surface p-4 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-txt-secondary mb-1.5">
+              <label htmlFor="cv-template-name" className="block text-sm font-medium text-ink-2 mb-2">
                 {t('cvBuilder.templateNameLabel')}
               </label>
               <input
+                id="cv-template-name"
                 type="text"
                 value={selectedTemplate?.name || ''}
                 onChange={(e) => updateTemplateField('name', e.target.value)}
-                className="w-full h-9 bg-surface-200 border border-surface-border rounded-lg px-3 text-xs text-txt-primary focus:outline-none focus:border-accent"
+                className="w-full h-control bg-paper-2 border border-rule rounded-control px-3 text-sm text-ink focus:outline-none focus:border-accent"
                 placeholder={t('cvBuilder.templateNamePlaceholder')}
               />
             </div>
 
-            <div className="flex flex-wrap gap-1 p-1 bg-surface-200/70 border border-surface-border rounded-lg text-xs">
+            <div className="flex flex-wrap gap-1 p-1 bg-paper-2 border border-rule rounded-control text-sm">
               <button
                 type="button"
                 onClick={() => setActiveConfigTab('layout')}
-                className={`flex-1 flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md font-medium transition-colors whitespace-nowrap ${
-                  activeConfigTab === 'layout' ? 'bg-surface-300 text-txt-primary border border-surface-border' : 'text-txt-muted hover:text-txt-primary'
+                className={`flex-1 flex items-center justify-center gap-2 min-h-hit px-3 rounded-control font-medium transition-colors whitespace-nowrap ${
+                  activeConfigTab === 'layout' ? 'bg-paper-3 text-ink border border-rule' : 'text-muted hover:text-ink'
                 }`}
               >
-                <Layout className="w-3.5 h-3.5 shrink-0" />
+                <Layout className="w-icon-sm h-icon-sm shrink-0" />
                 <span>{t('cvBuilder.tabLayout')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveConfigTab('blocks')}
-                className={`flex-1 flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md font-medium transition-colors whitespace-nowrap ${
-                  activeConfigTab === 'blocks' ? 'bg-surface-300 text-txt-primary border border-surface-border' : 'text-txt-muted hover:text-txt-primary'
+                className={`flex-1 flex items-center justify-center gap-2 min-h-hit px-3 rounded-control font-medium transition-colors whitespace-nowrap ${
+                  activeConfigTab === 'blocks' ? 'bg-paper-3 text-ink border border-rule' : 'text-muted hover:text-ink'
                 }`}
               >
-                <Sliders className="w-3.5 h-3.5 shrink-0" />
+                <Sliders className="w-icon-sm h-icon-sm shrink-0" />
                 <span>{t('cvBuilder.tabBlocks')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveConfigTab('typography')}
-                className={`flex-1 flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md font-medium transition-colors whitespace-nowrap ${
-                  activeConfigTab === 'typography' ? 'bg-surface-300 text-txt-primary border border-surface-border' : 'text-txt-muted hover:text-txt-primary'
+                className={`flex-1 flex items-center justify-center gap-2 min-h-hit px-3 rounded-control font-medium transition-colors whitespace-nowrap ${
+                  activeConfigTab === 'typography' ? 'bg-paper-3 text-ink border border-rule' : 'text-muted hover:text-ink'
                 }`}
               >
-                <Type className="w-3.5 h-3.5 shrink-0" />
+                <Type className="w-icon-sm h-icon-sm shrink-0" />
                 <span>{t('cvBuilder.tabTypography')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveConfigTab('photo')}
-                className={`flex-1 flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md font-medium transition-colors whitespace-nowrap ${
-                  activeConfigTab === 'photo' ? 'bg-surface-300 text-txt-primary border border-surface-border' : 'text-txt-muted hover:text-txt-primary'
+                className={`flex-1 flex items-center justify-center gap-2 min-h-hit px-3 rounded-control font-medium transition-colors whitespace-nowrap ${
+                  activeConfigTab === 'photo' ? 'bg-paper-3 text-ink border border-rule' : 'text-muted hover:text-ink'
                 }`}
               >
-                <User className="w-3.5 h-3.5 shrink-0" />
+                <User className="w-icon-sm h-icon-sm shrink-0" />
                 <span>{t('cvBuilder.tabPhoto')}</span>
               </button>
             </div>
 
             {activeConfigTab === 'layout' && (
               <div className="space-y-3 pt-1">
-                <label className="block text-xs font-medium text-txt-secondary">
+                <label className="block text-sm font-medium text-ink-2">
                   {t('cvBuilder.structuralLayout')}
                 </label>
 
@@ -548,28 +552,28 @@ export const CVBuilderView: React.FC = () => {
                       id: 'classic_ats',
                       title: t('cvBuilder.layoutClassicTitle'),
                       badge: t('cvBuilder.layoutClassicBadge'),
-                      badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+                      badgeColor: 'text-accent bg-paper-2 border-accent',
                       desc: t('cvBuilder.layoutClassicDesc')
                     },
                     {
                       id: 'modern_split',
                       title: t('cvBuilder.layoutModernTitle'),
                       badge: t('cvBuilder.layoutModernBadge'),
-                      badgeColor: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
+                      badgeColor: 'text-ink-2 bg-paper-2 border-rule',
                       desc: t('cvBuilder.layoutModernDesc')
                     },
                     {
                       id: 'compact_executive',
                       title: t('cvBuilder.layoutCompactTitle'),
                       badge: t('cvBuilder.layoutCompactBadge'),
-                      badgeColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+                      badgeColor: 'text-ink-2 bg-paper-2 border-rule',
                       desc: t('cvBuilder.layoutCompactDesc')
                     },
                     {
                       id: 'tech_minimal',
                       title: t('cvBuilder.layoutTechTitle'),
                       badge: t('cvBuilder.layoutTechBadge'),
-                      badgeColor: 'text-teal-400 bg-teal-500/10 border-teal-500/20',
+                      badgeColor: 'text-ink-2 bg-paper-2 border-rule',
                       desc: t('cvBuilder.layoutTechDesc')
                     }
                   ].map(layoutOpt => (
@@ -577,25 +581,25 @@ export const CVBuilderView: React.FC = () => {
                       type="button"
                       key={layoutOpt.id}
                       onClick={() => updateTemplateField('layout', layoutOpt.id as any)}
-                      className={`w-full p-3 rounded-lg border text-start transition-colors ${
+                      className={`w-full p-3 rounded-control border text-start transition-colors ${
                         selectedTemplate?.layout === layoutOpt.id
-                          ? 'border-accent bg-accent-solid/10'
-                          : 'border-surface-border bg-surface-200/50 hover:bg-surface-200'
+                          ? 'border-accent bg-accent-soft'
+                          : 'border-rule bg-paper-2 hover:bg-paper-2'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-xs font-medium text-txt-primary">{layoutOpt.title}</span>
-                        <span className={`text-[10px] px-2 py-0.5 rounded border font-medium shrink-0 ${layoutOpt.badgeColor}`}>
+                        <span className="text-sm font-medium text-ink">{layoutOpt.title}</span>
+                        <span className={`text-sm px-2 py-1 rounded-control border font-medium shrink-0 ${layoutOpt.badgeColor}`}>
                           {layoutOpt.badge}
                         </span>
                       </div>
-                      <p className="text-[11px] text-txt-secondary leading-relaxed">{layoutOpt.desc}</p>
+                      <p className="text-sm text-ink-2 leading-relaxed">{layoutOpt.desc}</p>
                     </button>
                   ))}
                 </div>
 
                 <div className="pt-1">
-                  <label className="block text-xs font-medium text-txt-secondary mb-1.5">
+                  <label className="block text-sm font-medium text-ink-2 mb-2">
                     {t('cvBuilder.spacingScale')}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -608,10 +612,10 @@ export const CVBuilderView: React.FC = () => {
                         key={scale.id}
                         type="button"
                         onClick={() => updateTemplateField('font_size_scale', scale.id as any)}
-                        className={`h-8 text-xs rounded-lg border font-medium transition-colors ${
+                        className={`min-h-hit text-sm rounded-control border font-medium transition-colors ${
                           selectedTemplate?.font_size_scale === scale.id
-                            ? 'border-accent bg-accent-solid/10 text-accent-light'
-                            : 'border-surface-border bg-surface-200 text-txt-secondary hover:text-txt-primary'
+                            ? 'border-accent bg-accent-soft text-accent'
+                            : 'border-rule bg-paper-2 text-ink-2 hover:text-ink'
                         }`}
                       >
                         {scale.label}
@@ -625,10 +629,10 @@ export const CVBuilderView: React.FC = () => {
             {activeConfigTab === 'blocks' && (
               <div className="space-y-3 pt-1">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-txt-secondary">
+                  <label className="text-sm font-medium text-ink-2">
                     {t('cvBuilder.blocksOrderTitle')}
                   </label>
-                  <span className="text-[11px] text-txt-muted">{t('cvBuilder.blocksOrderHint')}</span>
+                  <span className="text-sm text-muted">{t('cvBuilder.blocksOrderHint')}</span>
                 </div>
 
                 <div className="space-y-2">
@@ -639,26 +643,27 @@ export const CVBuilderView: React.FC = () => {
                     return (
                       <div
                         key={blockKey}
-                        className={`flex items-center justify-between p-2.5 rounded-lg border transition-colors ${
+                        className={`flex items-center justify-between p-3 rounded-control border transition-colors ${
                           isVisible
-                            ? 'border-surface-border bg-surface-200 text-txt-primary'
-                            : 'border-surface-border/50 bg-surface-200/30 text-txt-muted opacity-60'
+                            ? 'border-rule bg-paper-2 text-ink'
+                            : 'border-rule bg-paper-2 text-muted opacity-60'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <button
                             type="button"
                             onClick={() => handleToggleBlock(blockKey)}
-                            title={isVisible ? t('cvBuilder.hideBlock') : t('cvBuilder.showBlock')}
-                            className={`p-1 rounded-md transition-colors ${
-                              isVisible ? 'text-accent-light hover:bg-accent-solid/10' : 'text-txt-muted hover:bg-surface-300'
+                            aria-label={isVisible ? t('cvBuilder.hideBlock') : t('cvBuilder.showBlock')}
+                           title={isVisible ? t('cvBuilder.hideBlock') : t('cvBuilder.showBlock')}
+                            className={`flex h-hit w-hit shrink-0 items-center justify-center rounded-control transition-colors ${
+                              isVisible ? 'text-accent hover:bg-accent-soft' : 'text-muted hover:bg-paper-3'
                             }`}
                           >
-                            {isVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                            {isVisible ? <Eye className="h-icon-sm w-icon-sm" /> : <EyeOff className="h-icon-sm w-icon-sm" />}
                           </button>
                           <div className="min-w-0">
-                            <div className="text-xs font-medium truncate">{blockDef.label}</div>
-                            <div className="text-[11px] text-txt-muted truncate">{blockDef.desc}</div>
+                            <div className="text-sm font-medium truncate">{blockDef.label}</div>
+                            <div className="text-sm text-muted truncate">{blockDef.desc}</div>
                           </div>
                         </div>
 
@@ -667,19 +672,21 @@ export const CVBuilderView: React.FC = () => {
                             type="button"
                             onClick={() => handleMoveBlock(idx, 'up')}
                             disabled={idx === 0}
-                            className="p-1 rounded text-txt-secondary hover:text-txt-primary hover:bg-surface-300 disabled:opacity-30"
+                            aria-label={t('cvBuilder.moveUp')}
+                            className="flex h-hit w-hit items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink disabled:text-muted"
                             title={t('cvBuilder.moveUp')}
                           >
-                            <ArrowUp className="w-3.5 h-3.5" />
+                            <ArrowUp className="w-icon-sm h-icon-sm" />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleMoveBlock(idx, 'down')}
                             disabled={idx === selectedTemplate.blocks_order.length - 1}
-                            className="p-1 rounded text-txt-secondary hover:text-txt-primary hover:bg-surface-300 disabled:opacity-30"
+                            aria-label={t('cvBuilder.moveDown')}
+                            className="flex h-hit w-hit items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink disabled:text-muted"
                             title={t('cvBuilder.moveDown')}
                           >
-                            <ArrowDown className="w-3.5 h-3.5" />
+                            <ArrowDown className="w-icon-sm h-icon-sm" />
                           </button>
                         </div>
                       </div>
@@ -693,41 +700,44 @@ export const CVBuilderView: React.FC = () => {
               <div className="space-y-4 pt-1">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-medium text-txt-secondary">
+                    <label htmlFor="cv-accent-color" className="text-sm font-medium text-ink-2">
                       {t('cvBuilder.accentColorLabel')}
                     </label>
                     <div className="flex items-center gap-2">
                       <input
+                        id="cv-accent-color"
                         type="color"
                         value={selectedTemplate?.accent_color || '#9a4c95'}
                         onChange={(e) => updateTemplateField('accent_color', e.target.value)}
-                        className="w-6 h-6 rounded cursor-pointer border border-surface-border bg-transparent"
+                        className="w-icon-lg h-icon-lg rounded-control cursor-pointer border border-rule bg-transparent"
                         title={t('cvBuilder.freeColorPicker')}
                       />
                       <input
+                        id="cv-accent-hex"
+                        aria-label={t('cvBuilder.accentColorLabel')}
                         type="text"
                         value={selectedTemplate?.accent_color || ''}
                         onChange={(e) => updateTemplateField('accent_color', e.target.value)}
-                        className="w-20 h-7 text-[11px] font-mono bg-surface-200 border border-surface-border rounded-md px-2 text-txt-primary text-center"
+                        className="w-24 min-h-hit text-sm num bg-paper-2 border border-rule rounded-control px-2 text-ink text-center"
                         placeholder="#9a4c95"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-3 gap-2">
                     {presetColors.map(preset => (
                       <button
                         key={preset.hex}
                         type="button"
                         onClick={() => updateTemplateField('accent_color', preset.hex)}
                         title={preset.fullName}
-                        className={`flex items-center gap-1.5 p-1.5 rounded-lg border text-start text-[11px] transition-colors ${
+                        className={`flex items-center gap-2 p-2 rounded-control border text-start text-sm transition-colors ${
                           selectedTemplate?.accent_color?.toLowerCase() === preset.hex.toLowerCase()
-                            ? 'border-accent bg-accent-solid/10 font-medium text-txt-primary'
-                            : 'border-surface-border bg-surface-200 hover:bg-surface-300 text-txt-secondary'
+                            ? 'border-accent bg-accent-soft font-medium text-ink'
+                            : 'border-rule bg-paper-2 hover:bg-paper-3 text-ink-2'
                         }`}
                       >
-                        <span className="w-3 h-3 rounded-full shrink-0 border border-black/20" style={{ backgroundColor: preset.hex }} />
+                        <span className="w-3 h-3 rounded-full shrink-0 border border-rule" style={{ backgroundColor: preset.hex }} />
                         <span className="truncate">{preset.name}</span>
                       </button>
                     ))}
@@ -735,35 +745,37 @@ export const CVBuilderView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-txt-secondary mb-1.5">
+                  <label htmlFor="cv-body-font" className="nc-label">
                     {t('cvBuilder.bodyFontLabel')}
                   </label>
                   <select
+                    id="cv-body-font"
                     value={selectedTemplate?.font_family || 'Inter'}
                     onChange={(e) => {
                       updateTemplateField('font_family', e.target.value);
                       setCustomFontInput(e.target.value);
                     }}
-                    className="w-full h-9 bg-surface-200 border border-surface-border rounded-lg px-3 text-xs text-txt-primary focus:outline-none focus:border-accent mb-2"
+                    className="w-full h-control bg-paper-2 border border-rule rounded-control px-3 text-sm text-ink focus:outline-none focus:border-accent mb-2"
                   >
                     {popularGoogleFonts.map(f => (
-                      <option key={f.name} value={f.name} className="bg-surface-100">
-                        {f.name} — {f.category}
+                      <option key={f.name} value={f.name} className="bg-surface">
+                        {f.name} ({f.category})
                       </option>
                     ))}
                   </select>
 
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] text-txt-muted block">
+                  <div className="space-y-2">
+                    <label htmlFor="cv-custom-font" className="block text-sm text-muted">
                       {t('cvBuilder.customFontHint')}
-                    </span>
+                    </label>
                     <div className="flex gap-2">
                       <input
+                        id="cv-custom-font"
                         type="text"
                         value={customFontInput}
                         onChange={(e) => setCustomFontInput(e.target.value)}
                         placeholder="Ex: Sora, Lexend"
-                        className="flex-1 h-8 bg-surface-200 border border-surface-border rounded-lg px-3 text-xs text-txt-primary focus:outline-none focus:border-accent"
+                        className="flex-1 min-h-hit bg-paper-2 border border-rule rounded-control px-3 text-sm text-ink focus:outline-none focus:border-accent"
                       />
                       <button
                         type="button"
@@ -772,7 +784,7 @@ export const CVBuilderView: React.FC = () => {
                             updateTemplateField('font_family', customFontInput.trim());
                           }
                         }}
-                        className="h-8 px-3 bg-surface-300 hover:bg-surface-border text-xs rounded-lg text-txt-primary font-medium transition-colors"
+                        className="min-h-hit px-3 bg-paper-3 hover:bg-rule text-sm rounded-control text-ink font-medium transition-colors"
                       >
                         {t('cvBuilder.applyFont')}
                       </button>
@@ -781,17 +793,18 @@ export const CVBuilderView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-txt-secondary mb-1.5">
+                  <label htmlFor="cv-heading-font" className="nc-label">
                     {t('cvBuilder.headingFontLabel')}
                   </label>
                   <select
+                    id="cv-heading-font"
                     value={selectedTemplate?.font_heading || selectedTemplate?.font_family || 'Inter'}
                     onChange={(e) => updateTemplateField('font_heading', e.target.value)}
-                    className="w-full h-9 bg-surface-200 border border-surface-border rounded-lg px-3 text-xs text-txt-primary focus:outline-none focus:border-accent"
+                    className="w-full h-control bg-paper-2 border border-rule rounded-control px-3 text-sm text-ink focus:outline-none focus:border-accent"
                   >
                     <option value="">{t('cvBuilder.sameAsBodyFont')}</option>
                     {popularGoogleFonts.map(f => (
-                      <option key={f.name} value={f.name} className="bg-surface-100">
+                      <option key={f.name} value={f.name} className="bg-surface">
                         {f.name}
                       </option>
                     ))}
@@ -802,30 +815,32 @@ export const CVBuilderView: React.FC = () => {
 
             {activeConfigTab === 'photo' && (
               <div className="space-y-4 pt-1">
-                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-200 border border-surface-border">
+                <div className="flex items-center justify-between p-3 rounded-control bg-paper-2 border border-rule">
                   <div>
-                    <span className="text-xs font-medium text-txt-primary block">{t('cvBuilder.includePhotoTitle')}</span>
-                    <span className="text-[11px] text-txt-muted">
+                    <label htmlFor="cv-include-photo" className="block text-sm font-medium text-ink">{t('cvBuilder.includePhotoTitle')}</label>
+                    <span className="text-sm text-muted">
                       {selectedTemplate?.has_photo ? t('cvBuilder.photoEnabledDesc') : t('cvBuilder.photoDisabledDesc')}
                     </span>
                   </div>
                   <input
+                    id="cv-include-photo"
                     type="checkbox"
                     checked={selectedTemplate?.has_photo || false}
                     onChange={(e) => updateTemplateField('has_photo', e.target.checked)}
-                    className="w-4 h-4 rounded text-accent cursor-pointer"
+                    className="h-icon-sm w-icon-sm rounded-control text-accent cursor-pointer"
                   />
                 </div>
 
                 {selectedTemplate?.has_photo && (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-txt-secondary mb-1.5">
+                      <p id="cv-photo-upload-title" className="nc-label">
                         {t('cvBuilder.photoUploadTitle')}
-                      </label>
+                      </p>
 
                       <input
                         ref={photoInputRef}
+                        aria-labelledby="cv-photo-upload-title"
                         type="file"
                         accept="image/png,image/jpeg,image/webp,image/gif"
                         className="hidden"
@@ -837,27 +852,29 @@ export const CVBuilderView: React.FC = () => {
                       />
 
                       {selectedTemplate.photo_url ? (
-                        <div className="flex items-center gap-3 p-3 rounded-lg bg-surface-200 border border-surface-border">
+                        <div className="flex items-center gap-3 p-3 rounded-control bg-paper-2 border border-rule">
                           <img
                             src={selectedTemplate.photo_url}
                             alt={selectedTemplate.name}
-                            className="w-14 h-14 rounded-full object-cover border border-surface-border shrink-0 bg-white"
+                            width={56}
+                            height={56}
+                            className="w-16 h-16 rounded-full object-cover border border-rule shrink-0 bg-surface"
                           />
                           <div className="flex-1 min-w-0 flex flex-wrap gap-2">
                             <button
                               type="button"
                               onClick={() => photoInputRef.current?.click()}
-                              className="h-8 px-3 rounded-lg bg-surface-300 hover:bg-surface-border text-xs font-medium text-txt-primary transition-colors flex items-center gap-1.5"
+                              className="min-h-hit px-3 rounded-control bg-paper-3 hover:bg-rule text-sm font-medium text-ink transition-colors flex items-center gap-2"
                             >
-                              <Upload className="w-3.5 h-3.5" />
+                              <Upload className="w-icon-sm h-icon-sm" />
                               {t('cvBuilder.photoChangeBtn')}
                             </button>
                             <button
                               type="button"
                               onClick={() => updateTemplateField('photo_url', '')}
-                              className="h-8 px-3 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-medium text-rose-400 transition-colors flex items-center gap-1.5"
+                              className="min-h-hit px-3 rounded-control bg-error-soft hover:bg-error-soft border border-error text-sm font-medium text-error transition-colors flex items-center gap-2"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-icon-sm h-icon-sm" />
                               {t('cvBuilder.photoRemoveBtn')}
                             </button>
                           </div>
@@ -877,31 +894,31 @@ export const CVBuilderView: React.FC = () => {
                             const file = e.dataTransfer.files?.[0];
                             if (file) processPhotoFile(file);
                           }}
-                          className={`w-full p-5 rounded-lg border border-dashed text-center transition-colors flex flex-col items-center gap-2 ${
+                          className={`w-full p-5 rounded-control border border-dashed text-center transition-colors flex flex-col items-center gap-2 ${
                             isDraggingPhoto
-                              ? 'border-accent bg-accent-solid/10 text-txt-primary'
-                              : 'border-surface-border bg-surface-200/50 hover:bg-surface-200 text-txt-secondary hover:text-txt-primary'
+                              ? 'border-accent bg-accent-soft text-ink'
+                              : 'border-rule bg-paper-2 hover:bg-paper-2 text-ink-2 hover:text-ink'
                           }`}
                         >
-                          <div className="w-9 h-9 rounded-lg bg-surface-300 border border-surface-border flex items-center justify-center text-accent-light">
-                            <Upload className="w-4 h-4" />
+                          <div className="w-control h-control rounded-control bg-paper-3 border border-rule flex items-center justify-center text-accent">
+                            <Upload className="h-icon-sm w-icon-sm" />
                           </div>
-                          <span className="text-xs font-medium text-txt-primary">
+                          <span className="text-sm font-medium text-ink">
                             {t('cvBuilder.photoUploadCta')}
                           </span>
-                          <span className="text-[11px] text-txt-muted leading-snug">
+                          <span className="text-sm text-muted leading-snug">
                             {t('cvBuilder.photoDropHint')}
                           </span>
                         </button>
                       )}
                     </div>
 
-                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1">
-                      <div className="flex items-center gap-1.5 font-medium">
-                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <div role="note" className="p-3 rounded-control bg-paper-2 border border-rule text-ink text-sm space-y-1">
+                      <div className="flex items-center gap-2 font-medium">
+                        <AlertTriangle className="w-icon-sm h-icon-sm shrink-0" />
                         {t('cvBuilder.photoWarningTitle')}
                       </div>
-                      <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                      <p className="text-sm text-ink-2 leading-relaxed">
                         {t('cvBuilder.photoWarningDesc')}
                       </p>
                     </div>
@@ -914,15 +931,15 @@ export const CVBuilderView: React.FC = () => {
 
         {/* COLUMN 2: FULL A4 LIVE PREVIEW */}
         <div className="lg:col-span-7 xl:col-span-1">
-          <div className="bg-surface-100 border border-surface-border rounded-xl flex flex-col h-[700px] lg:h-[calc(100vh-12.5rem)] lg:min-h-[680px] lg:max-h-[940px]">
-            <div className="px-4 py-2.5 border-b border-surface-border flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="bg-surface border border-rule rounded-surface flex flex-col h-[700px] lg:h-[calc(100vh-12.5rem)] lg:min-h-[680px] lg:max-h-[940px]">
+            <div className="px-4 py-3 border-b border-rule flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                <span className="text-xs font-medium text-txt-primary truncate">
+                <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
+                <span className="text-sm font-medium text-ink truncate">
                   {t('cvBuilder.previewTitle')}
                 </span>
                 {previewHtml && !loadingPreview && (
-                  <span className="text-[11px] font-mono tabular-nums text-txt-muted bg-surface-200 border border-surface-border px-2 py-0.5 rounded shrink-0">
+                  <span className="text-sm num tabular-nums text-muted bg-paper-2 border border-rule px-2 py-1 rounded-control shrink-0">
                     {pageCount === 1
                       ? t('cvBuilder.pageCountSingular')
                       : t('cvBuilder.pageCountPlural', { count: pageCount })}
@@ -930,35 +947,35 @@ export const CVBuilderView: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <div className="flex items-center bg-surface-200 border border-surface-border rounded-lg p-0.5">
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center bg-paper-2 border border-rule rounded-control p-1">
                   <button
                     type="button"
                     onClick={() => setZoomMode('fitPage')}
-                    className={`h-7 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors ${
+                    className={`min-h-hit px-2 rounded-control text-sm font-medium flex items-center gap-1 transition-colors ${
                       zoomMode === 'fitPage'
-                        ? 'bg-surface-300 text-txt-primary'
-                        : 'text-txt-muted hover:text-txt-primary'
+                        ? 'bg-paper-3 text-ink'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
-                    <Maximize2 className="w-3 h-3" />
+                    <Maximize2 className="h-icon-sm w-icon-sm" />
                     <span className="hidden sm:inline">{t('cvBuilder.fitPage')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setZoomMode('fitWidth')}
-                    className={`h-7 px-2 rounded-md text-[11px] font-medium flex items-center gap-1 transition-colors ${
+                    className={`min-h-hit px-2 rounded-control text-sm font-medium flex items-center gap-1 transition-colors ${
                       zoomMode === 'fitWidth'
-                        ? 'bg-surface-300 text-txt-primary'
-                        : 'text-txt-muted hover:text-txt-primary'
+                        ? 'bg-paper-3 text-ink'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
-                    <MoveHorizontal className="w-3 h-3" />
+                    <MoveHorizontal className="h-icon-sm w-icon-sm" />
                     <span className="hidden sm:inline">{t('cvBuilder.fitWidth')}</span>
                   </button>
                 </div>
 
-                <div className="hidden sm:flex items-center bg-surface-200 border border-surface-border rounded-lg">
+                <div className="hidden sm:flex items-center bg-paper-2 border border-rule rounded-control">
                   <button
                     type="button"
                     onClick={() => {
@@ -966,12 +983,13 @@ export const CVBuilderView: React.FC = () => {
                       setManualZoom(next);
                       setZoomMode('manual');
                     }}
-                    className="h-7 w-7 flex items-center justify-center text-txt-muted hover:text-txt-primary"
+                    className="h-hit w-hit flex items-center justify-center text-muted hover:text-ink"
                     title={t('cvBuilder.zoomOut')}
+                    aria-label={t('cvBuilder.zoomOut')}
                   >
-                    <ZoomOut className="w-3.5 h-3.5" />
+                    <ZoomOut className="w-icon-sm h-icon-sm" />
                   </button>
-                  <span className="text-[11px] font-mono tabular-nums text-txt-secondary px-1.5 min-w-[40px] text-center">
+                  <span className="text-sm num tabular-nums text-ink-2 px-2 min-w-[40px] text-center">
                     {Math.round(computedScale * 100)}%
                   </span>
                   <button
@@ -981,10 +999,11 @@ export const CVBuilderView: React.FC = () => {
                       setManualZoom(next);
                       setZoomMode('manual');
                     }}
-                    className="h-7 w-7 flex items-center justify-center text-txt-muted hover:text-txt-primary"
+                    className="h-hit w-hit flex items-center justify-center text-muted hover:text-ink"
                     title={t('cvBuilder.zoomIn')}
+                    aria-label={t('cvBuilder.zoomIn')}
                   >
-                    <ZoomIn className="w-3.5 h-3.5" />
+                    <ZoomIn className="w-icon-sm h-icon-sm" />
                   </button>
                 </div>
 
@@ -992,21 +1011,22 @@ export const CVBuilderView: React.FC = () => {
                   type="button"
                   onClick={() => selectedTemplate && refreshPreviewAndAudit(selectedTemplate)}
                   disabled={loadingPreview}
-                  className="h-8 w-8 flex items-center justify-center rounded-lg text-txt-secondary hover:text-txt-primary bg-surface-200 hover:bg-surface-300 border border-surface-border transition-colors"
+                  className="h-hit w-hit flex items-center justify-center rounded-control text-ink-2 hover:text-ink bg-paper-2 hover:bg-paper-3 border border-rule transition-colors"
                   title={t('cvBuilder.reloadPreview')}
+                  aria-label={t('cvBuilder.reloadPreview')}
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loadingPreview ? 'animate-spin text-accent-light' : ''}`} />
+                  <RefreshCw className={`w-icon-sm h-icon-sm ${loadingPreview ? 'animate-spin text-accent' : ''}`} />
                 </button>
               </div>
             </div>
 
             <div
               ref={previewStageRef}
-              className="flex-1 overflow-auto bg-[#0b101b] p-4 rounded-b-xl flex justify-center items-start"
+              className="flex-1 overflow-auto bg-paper-2 p-4 rounded-b-surface flex justify-center items-start"
             >
               {loadingPreview ? (
-                <div className="flex items-center justify-center h-full text-txt-muted text-xs gap-2">
-                  <RefreshCw className="w-4 h-4 animate-spin text-accent-light" />
+                <div className="flex items-center justify-center h-full text-muted text-sm gap-2">
+                  <RefreshCw className="h-icon-sm w-icon-sm animate-spin text-accent" />
                   <span>{t('cvBuilder.compilingPreview')}</span>
                 </div>
               ) : previewHtml ? (
@@ -1024,7 +1044,7 @@ export const CVBuilderView: React.FC = () => {
                       transform: `scale(${computedScale})`,
                       transformOrigin: 'top left',
                     }}
-                    className="relative bg-white rounded-sm shadow-2xl border border-slate-300/60 overflow-hidden"
+                    className="relative bg-surface rounded-control border border-rule overflow-hidden"
                   >
                     <iframe
                       ref={iframeRef}
@@ -1043,17 +1063,17 @@ export const CVBuilderView: React.FC = () => {
                       <div
                         key={idx}
                         style={{ top: `${(idx + 1) * A4_HEIGHT_PX}px` }}
-                        className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-blue-500/40 flex justify-end pr-3"
+                        className="pointer-events-none absolute inset-x-0 border-t border-dashed border-rule flex justify-end pr-3"
                       >
-                        <span className="-mt-2.5 bg-blue-600 text-white text-[10px] font-mono px-2 py-0.5 rounded">
-                          A4 · {idx + 2}
+                        <span className="-mt-3 bg-paper-3 text-ink border border-rule text-sm num px-2 py-1 rounded-control">
+                          A4 {idx + 2}
                         </span>
                       </div>
                     ))}
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center justify-center h-full text-txt-muted text-xs">
+                <div className="flex items-center justify-center h-full text-muted text-sm">
                   {t('cvBuilder.noPreviewData')}
                 </div>
               )}
@@ -1063,86 +1083,86 @@ export const CVBuilderView: React.FC = () => {
 
         {/* COLUMN 3: REAL-TIME ATS AUDIT & CRAFT TIPS */}
         <div className="lg:col-span-12 xl:col-span-1 space-y-4">
-          <div className="bg-surface-100 border border-surface-border rounded-xl p-4 space-y-4">
+          <div className="bg-surface border border-rule rounded-surface p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-txt-secondary">
+              <span className="text-sm font-medium text-ink-2">
                 {t('cvBuilder.atsAuditTitle')}
               </span>
-              <Sparkles className="w-4 h-4 text-accent-light" />
+              
             </div>
 
             {loadingAudit ? (
-              <div className="py-8 text-center text-xs text-txt-muted">
-                <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-accent-light" />
+              <div className="py-8 text-center text-sm text-muted">
+                <RefreshCw className="h-icon-md w-icon-md animate-spin mx-auto mb-2 text-accent" />
                 <span>{t('cvBuilder.auditingAts')}</span>
               </div>
             ) : auditResult ? (
               <div className="space-y-4">
-                <div className="flex items-center gap-3 p-3 rounded-lg bg-surface-200 border border-surface-border">
+                <div className="flex items-center gap-3 p-3 rounded-control bg-paper-2 border border-rule">
                   <div
-                    className={`w-14 h-14 rounded-xl flex flex-col items-center justify-center font-display font-semibold text-xl tabular-nums shrink-0 ${
+                    className={`w-16 h-16 rounded-surface flex flex-col items-center justify-center font-bold text-xl num shrink-0 ${
                       auditResult.score >= 85
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                        ? 'bg-paper-2 text-accent border border-accent'
                         : auditResult.score >= 70
-                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                        : 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
+                        ? 'bg-paper-2 text-ink-2 border border-rule-strong'
+                        : 'bg-error-soft text-error border border-error'
                     }`}
                   >
                     <span>{auditResult.score}</span>
-                    <span className="text-[10px] font-normal opacity-75">/100</span>
+                    <span className="text-sm font-normal opacity-75">/100</span>
                   </div>
 
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-txt-primary">
+                    <div className="text-sm font-bold text-ink">
                       {auditResult.score >= 85
                         ? t('cvBuilder.atsExcellent')
                         : auditResult.score >= 70
                         ? t('cvBuilder.atsGood')
                         : t('cvBuilder.atsNeedsWork')}
                     </div>
-                    <div className="text-[11px] text-txt-muted leading-snug mt-0.5">
+                    <div className="text-sm text-muted leading-snug mt-1">
                       {auditResult.summary}
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <span className="text-xs font-medium text-txt-secondary block">
+                  <span className="text-sm font-medium text-ink-2 block">
                     {t('cvBuilder.checklistTitle')}
                   </span>
                   {auditResult.checklist.map(item => (
-                    <div key={item.id} className="text-xs p-2.5 rounded-lg bg-surface-200/50 border border-surface-border/70 space-y-1">
+                    <div key={item.id} className="text-sm p-3 rounded-control bg-paper-2 border border-rule space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-txt-primary flex items-center gap-1.5 min-w-0">
+                        <span className="font-medium text-ink flex items-center gap-2 min-w-0">
                           {item.passed ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <CheckCircle2 className="w-icon-sm h-icon-sm text-accent shrink-0" />
                           ) : (
-                            <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <AlertCircle className="w-icon-sm h-icon-sm text-ink-2 shrink-0" />
                           )}
                           <span className="truncate">{item.label}</span>
                         </span>
                         <span
-                          className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-sm font-medium px-2 py-1 rounded-control shrink-0 ${
                             item.passed
-                              ? 'bg-emerald-500/10 text-emerald-400'
-                              : 'bg-amber-500/10 text-amber-400'
+                              ? 'bg-paper-2 text-accent'
+                              : 'bg-paper-2 text-ink-2'
                           }`}
                         >
                           {item.passed ? t('cvBuilder.passedBadge') : t('cvBuilder.warningBadge')}
                         </span>
                       </div>
-                      <p className="text-[11px] text-txt-muted ps-5 leading-relaxed">{item.message}</p>
+                      <p className="text-sm text-muted ps-5 leading-relaxed">{item.message}</p>
                     </div>
                   ))}
                 </div>
 
                 {auditResult.actionable_tips && auditResult.actionable_tips.length > 0 && (
-                  <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/20 space-y-1.5">
-                    <span className="text-xs font-medium text-blue-400 flex items-center gap-1.5">
-                      <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                  <div className="p-3 rounded-control bg-paper-2 border border-rule space-y-2">
+                    <span className="text-sm font-medium text-ink flex items-center gap-2">
+                      <Lightbulb className="w-icon-sm h-icon-sm shrink-0 text-accent" />
                       {t('cvBuilder.actionableTipsTitle')}
                     </span>
-                    <ul className="text-[11px] text-txt-secondary space-y-1 list-disc ps-4 leading-relaxed">
+                    <ul className="text-sm text-ink-2 space-y-1 list-disc ps-4 leading-relaxed">
                       {auditResult.actionable_tips.map((tip, idx) => (
                         <li key={idx}>{tip}</li>
                       ))}
@@ -1151,9 +1171,9 @@ export const CVBuilderView: React.FC = () => {
                 )}
 
                 {auditResult.warnings.length > 0 && (
-                  <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/20 space-y-1.5">
-                    <span className="text-xs font-medium text-amber-400 block">{t('cvBuilder.warningsTitle')}</span>
-                    <ul className="text-[11px] text-txt-secondary space-y-1 list-disc ps-4 leading-relaxed">
+                  <div className="p-3 rounded-control bg-paper-2 border border-rule-strong space-y-2">
+                    <span className="text-sm font-medium text-ink-2 block">{t('cvBuilder.warningsTitle')}</span>
+                    <ul className="text-sm text-ink-2 space-y-1 list-disc ps-4 leading-relaxed">
                       {auditResult.warnings.map((w, idx) => (
                         <li key={idx}>{w}</li>
                       ))}
@@ -1162,23 +1182,24 @@ export const CVBuilderView: React.FC = () => {
                 )}
 
                 {auditResult.strengths.length > 0 && (
-                  <div className="rounded-lg bg-emerald-500/5 border border-emerald-500/20 p-3">
+                  <div className="rounded-control bg-paper-2 border border-accent p-3">
                     <button
                       type="button"
                       onClick={() => setShowStrengthsAccordion(!showStrengthsAccordion)}
-                      className="w-full flex items-center justify-between text-start"
+                      aria-expanded={showStrengthsAccordion}
+                      className="w-full min-h-hit flex items-center justify-between text-start"
                     >
-                      <span className="text-xs font-medium text-emerald-400">
+                      <span className="text-sm font-medium text-accent">
                         {t('cvBuilder.strengthsTitle')} ({auditResult.strengths.length})
                       </span>
                       {showStrengthsAccordion ? (
-                        <ChevronUp className="w-3.5 h-3.5 text-emerald-400" />
+                        <ChevronUp className="w-icon-sm h-icon-sm text-accent" />
                       ) : (
-                        <ChevronDown className="w-3.5 h-3.5 text-emerald-400" />
+                        <ChevronDown className="w-icon-sm h-icon-sm text-accent" />
                       )}
                     </button>
                     {showStrengthsAccordion && (
-                      <ul className="text-[11px] text-txt-secondary space-y-1 list-disc ps-4 mt-2 pt-2 border-t border-emerald-500/15 leading-relaxed">
+                      <ul className="text-sm text-ink-2 space-y-1 list-disc ps-4 mt-2 pt-2 border-t border-accent leading-relaxed">
                         {auditResult.strengths.map((s, idx) => (
                           <li key={idx}>{s}</li>
                         ))}
@@ -1190,40 +1211,41 @@ export const CVBuilderView: React.FC = () => {
             ) : null}
           </div>
 
-          <div className="bg-surface-100 border border-surface-border rounded-xl p-4 space-y-3">
+          <div className="bg-surface border border-rule rounded-surface p-4 space-y-3">
             <button
               type="button"
               onClick={() => setShowTipsAccordion(!showTipsAccordion)}
-              className="w-full flex items-center justify-between text-start focus:outline-none"
+              aria-expanded={showTipsAccordion}
+              className="w-full min-h-hit flex items-center justify-between text-start rounded-control"
             >
               <div className="flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-accent-light" />
-                <span className="text-xs font-medium text-txt-primary">
+                <HelpCircle className="h-icon-sm w-icon-sm text-accent" />
+                <span className="text-sm font-medium text-ink">
                   {t('cvBuilder.goldenTipsTitle')}
                 </span>
               </div>
-              {showTipsAccordion ? <ChevronUp className="w-4 h-4 text-txt-muted" /> : <ChevronDown className="w-4 h-4 text-txt-muted" />}
+              {showTipsAccordion ? <ChevronUp className="h-icon-sm w-icon-sm text-muted" /> : <ChevronDown className="h-icon-sm w-icon-sm text-muted" />}
             </button>
 
             {showTipsAccordion && (
-              <div className="space-y-2.5 pt-2 text-xs text-txt-secondary border-t border-surface-border">
-                <div className="p-2.5 rounded-lg bg-surface-200 border border-surface-border space-y-1">
-                  <div className="font-medium text-txt-primary">{t('cvBuilder.tipXyzTitle')}</div>
-                  <p className="text-[11px] text-txt-muted leading-relaxed">
+              <div className="space-y-3 pt-2 text-sm text-ink-2 border-t border-rule">
+                <div className="p-3 rounded-control bg-paper-2 border border-rule space-y-1">
+                  <div className="font-medium text-ink">{t('cvBuilder.tipXyzTitle')}</div>
+                  <p className="text-sm text-muted leading-relaxed">
                     {t('cvBuilder.tipXyzDesc')}
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-surface-200 border border-surface-border space-y-1">
-                  <div className="font-medium text-txt-primary">{t('cvBuilder.tipSixSecTitle')}</div>
-                  <p className="text-[11px] text-txt-muted leading-relaxed">
+                <div className="p-3 rounded-control bg-paper-2 border border-rule space-y-1">
+                  <div className="font-medium text-ink">{t('cvBuilder.tipSixSecTitle')}</div>
+                  <p className="text-sm text-muted leading-relaxed">
                     {t('cvBuilder.tipSixSecDesc')}
                   </p>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-surface-200 border border-surface-border space-y-1">
-                  <div className="font-medium text-txt-primary">{t('cvBuilder.tipPhotoTitle')}</div>
-                  <p className="text-[11px] text-txt-muted leading-relaxed">
+                <div className="p-3 rounded-control bg-paper-2 border border-rule space-y-1">
+                  <div className="font-medium text-ink">{t('cvBuilder.tipPhotoTitle')}</div>
+                  <p className="text-sm text-muted leading-relaxed">
                     {t('cvBuilder.tipPhotoDesc')}
                   </p>
                 </div>
@@ -1235,40 +1257,42 @@ export const CVBuilderView: React.FC = () => {
 
       {/* Create Template Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-surface-100 border border-surface-border rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-surface-border pb-3">
-              <h3 className="font-display font-bold text-base text-txt-primary">{t('cvBuilder.newModalTitle')}</h3>
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim">
+          <div role="dialog" aria-modal="true" aria-labelledby="cv-new-template-title" className="bg-surface border border-rule rounded-surface w-full max-w-sm p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-rule pb-3">
+              <h2 id="cv-new-template-title" className="text-lg">{t('cvBuilder.newModalTitle')}</h2>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 text-txt-muted hover:text-txt-primary rounded"
+                aria-label={t('common.close')}
+                className="h-hit w-hit flex items-center justify-center text-muted hover:text-ink rounded-control transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
             <form onSubmit={handleCreateNewTemplate} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-txt-secondary mb-1">{t('cvBuilder.templateNameLabel')}</label>
+                <label htmlFor="cv-new-template-name" className="nc-label">{t('cvBuilder.templateNameLabel')}</label>
                 <input
+                  id="cv-new-template-name"
                   type="text"
                   required
                   value={newTemplateName}
                   onChange={(e) => setNewTemplateName(e.target.value)}
-                  className="w-full bg-surface-200 border border-surface-border rounded-lg px-3 py-2 text-xs text-txt-primary focus:outline-none focus:border-accent"
+                  className="nc-control w-full"
                 />
               </div>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-3 py-1.5 text-xs text-txt-secondary hover:text-txt-primary"
+                  className="nc-btn"
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-accent-solid hover:bg-accent-solid-hover text-white rounded-lg text-xs font-semibold"
+                  className="nc-btn nc-btn--primary"
                 >
                   {t('cvBuilder.createTemplateBtn')}
                 </button>
