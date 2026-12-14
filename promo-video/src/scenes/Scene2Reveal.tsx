@@ -32,16 +32,6 @@ export const Scene2Reveal: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 
       }}
     >
       {/* Crisp Architectural Grid */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `linear-gradient(to right, rgba(36, 50, 74, 0.22) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(36, 50, 74, 0.22) 1px, transparent 1px)`,
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 70% 60% at 50% 50%, black 30%, transparent 100%)',
-        }}
-      />
 
       <div
         style={{
@@ -68,7 +58,7 @@ export const Scene2Reveal: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 
             style={{
               transform: `scale(${interpolate(badgeSpring, [0, 1], [0.6, 1])})`,
               opacity: interpolate(badgeSpring, [0, 1], [0, 1]),
-              boxShadow: '0 24px 60px rgba(37, 99, 235, 0.3)',
+              boxShadow: 'none',
               borderRadius: 28,
             }}
           >

@@ -7,30 +7,9 @@ export type NavTabId = 'dashboard' | 'jobs' | 'cv-builder' | 'scrapers' | 'profi
 export type LangCode = 'EN' | 'PT' | 'ES';
 
 const NAV_TRANSLATIONS: Record<LangCode, Record<NavTabId, string>> = {
-  EN: {
-    dashboard: 'Dashboard',
-    jobs: 'Jobs & Pipeline',
-    'cv-builder': 'CV Templates',
-    scrapers: 'Job Scraper',
-    profile: 'Master Profile',
-    settings: 'Settings',
-  },
-  PT: {
-    dashboard: 'Painel',
-    jobs: 'Vagas & Pipeline',
-    'cv-builder': 'Modelos CV',
-    scrapers: 'Varredura',
-    profile: 'Perfil Mestre',
-    settings: 'Configurações',
-  },
-  ES: {
-    dashboard: 'Panel',
-    jobs: 'Empleos y Pipeline',
-    'cv-builder': 'Plantillas CV',
-    scrapers: 'Buscador',
-    profile: 'Perfil Maestro',
-    settings: 'Ajustes',
-  },
+  EN: { dashboard: 'Dashboard', jobs: 'Roles', 'cv-builder': 'CV', scrapers: 'Search', profile: 'Profile', settings: 'Settings' },
+  PT: { dashboard: 'Painel', jobs: 'Vagas', 'cv-builder': 'CV', scrapers: 'Pesquisa', profile: 'Perfil', settings: 'Definições' },
+  ES: { dashboard: 'Panel', jobs: 'Vacantes', 'cv-builder': 'CV', scrapers: 'Búsqueda', profile: 'Perfil', settings: 'Ajustes' },
 };
 
 interface BrowserFrameProps {
@@ -69,7 +48,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
         backgroundColor: THEME.bg,
         borderRadius: 20,
         border: `1.5px solid ${THEME.border}`,
-        boxShadow: '0 40px 100px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255,255,255,0.03)',
+        boxShadow: '0 12px 32px rgba(20, 40, 35, 0.12)',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -80,7 +59,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       <div
         style={{
           height: 44,
-          backgroundColor: '#0c1220',
+          backgroundColor: THEME.surface300,
           borderBottom: `1px solid ${THEME.border}`,
           display: 'flex',
           alignItems: 'center',
@@ -212,7 +191,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
               borderRadius: 10,
               backgroundColor: THEME.surface200,
               border: `1.5px solid ${highlightLang ? THEME.accentLight : THEME.border}`,
-              boxShadow: highlightLang ? '0 0 0 4px rgba(59, 130, 246, 0.2)' : 'none',
+              boxShadow: 'none',
             }}
           >
             <Globe className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-0.5" />
@@ -243,7 +222,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
                 height: 30,
                 borderRadius: '50%',
                 backgroundColor: THEME.accentMuted,
-                border: '1px solid rgba(59,130,246,0.35)',
+                border: `1px solid ${THEME.accent}`,
                 color: THEME.accentLight,
                 fontSize: 11,
                 fontWeight: 700,

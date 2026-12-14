@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
   Bell, CheckCircle2, Columns, FileText, Globe, Play,
-  Radar, Search, Sparkles, TrendingUp
+  Radar, Search, TrendingUp
 } from 'lucide-react';
 import { BrowserFrame, LangCode, NavTabId } from '../components/BrowserFrame';
 import { AnimatedCursor } from '../components/AnimatedCursor';
@@ -17,25 +17,25 @@ const LOCALIZED_DASHBOARD: Record<LangCode, {
   langBanner: string;
 }> = {
   EN: {
-    title: 'Career Operations Center',
-    subtitle: 'Real-time job monitoring & ATS resume tailoring.',
-    cta: 'New Scan',
-    kpis: ['Total Jobs', 'Applied', 'Interviewing'],
-    langBanner: 'Active Workspace Language: English (EN)',
+    title: 'Dashboard',
+    subtitle: 'Your applications at a glance.',
+    cta: 'New search',
+    kpis: ['Available', 'Applied', 'Interview'],
+    langBanner: 'Interface language: English',
   },
   PT: {
-    title: 'Central de Operações de Carreira',
-    subtitle: 'Monitorização de vagas em tempo real e adaptação de CVs.',
-    cta: 'Nova Varredura',
-    kpis: ['Total de Vagas', 'Candidatado', 'Em Entrevista'],
-    langBanner: 'Idioma Ativo da Interface: Português (PT)',
+    title: 'Painel',
+    subtitle: 'As suas candidaturas num relance.',
+    cta: 'Nova pesquisa',
+    kpis: ['Disponíveis', 'Candidatado', 'Entrevista'],
+    langBanner: 'Idioma da interface: português',
   },
   ES: {
-    title: 'Centro de Operaciones de Carrera',
-    subtitle: 'Monitoreo de empleos en tiempo real y adaptación ATS.',
-    cta: 'Nuevo Escaneo',
-    kpis: ['Empleos Totales', 'Postulado', 'Entrevista'],
-    langBanner: 'Idioma Activo del Espacio: Español (ES)',
+    title: 'Panel',
+    subtitle: 'Tus candidaturas de un vistazo.',
+    cta: 'Nueva búsqueda',
+    kpis: ['Disponibles', 'Postulado', 'Entrevista'],
+    langBanner: 'Idioma de la interfaz: español',
   },
 };
 
@@ -396,7 +396,7 @@ const Feature1Scraping: React.FC<{ localFrame: number; isVertical: boolean; copy
           style={{
             padding: '11px 24px',
             borderRadius: 10,
-            backgroundColor: scanStarted && scanProgress < 100 ? '#1d4ed8' : THEME.accent,
+            backgroundColor: scanStarted && scanProgress < 100 ? THEME.accentHover : THEME.accent,
             color: '#ffffff',
             fontWeight: 700,
             fontSize: 14,
@@ -405,7 +405,7 @@ const Feature1Scraping: React.FC<{ localFrame: number; isVertical: boolean; copy
             justifyContent: 'center',
             gap: 8,
             transform: localFrame >= 40 && localFrame < 50 ? 'scale(0.95)' : 'scale(1)',
-            boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)',
+            boxShadow: 'none',
           }}
         >
           <Play className="w-4 h-4" />
@@ -440,7 +440,7 @@ const Feature1Scraping: React.FC<{ localFrame: number; isVertical: boolean; copy
             </span>
           </div>
           {scanProgress >= 100 && (
-            <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, backgroundColor: 'rgba(16,185,129,0.14)', color: THEME.emeraldLight }}>
+            <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, backgroundColor: THEME.accentMuted, color: THEME.emeraldLight }}>
               {copy.newMatchesBadge}
             </span>
           )}
@@ -484,7 +484,7 @@ const Feature1Scraping: React.FC<{ localFrame: number; isVertical: boolean; copy
                     {job.company} • {job.loc} • <span style={{ color: THEME.emeraldLight }}>{job.salary}</span>
                   </div>
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 6, backgroundColor: 'rgba(16,185,129,0.12)', color: THEME.emeraldLight }}>
+                <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 6, backgroundColor: THEME.accentMuted, color: THEME.emeraldLight }}>
                   {copy.activeBadge}
                 </span>
               </div>
@@ -522,7 +522,7 @@ const Feature2Pipeline: React.FC<{ localFrame: number; isVertical: boolean; copy
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <div style={{ fontFamily: FONTS.display, fontSize: 22, fontWeight: 700, color: THEME.textPrimary, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Columns className="w-5 h-5 text-blue-400" />
+            <Columns size={20} color={THEME.accent} />
             {copy.title}
           </div>
           <div style={{ fontSize: 13, color: THEME.textSecondary, marginTop: 2 }}>
@@ -539,18 +539,19 @@ const Feature2Pipeline: React.FC<{ localFrame: number; isVertical: boolean; copy
         {/* Column 1: Found */}
         <div style={{ backgroundColor: THEME.surface100, border: `1px solid ${THEME.border}`, borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${THEME.border}`, paddingBottom: 10 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: THEME.amber, textTransform: 'uppercase' }}>{copy.cols.found}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: THEME.amber }}>{copy.cols.found}</span>
             <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, backgroundColor: THEME.surface200, color: THEME.textPrimary }}>{col1Count}</span>
           </div>
 
-          {/* Dragged Card */}
+          {/* Dragged Card (wrapper collapses as the card lands in Interview) */}
+          <div style={{ height: localFrame >= 40 ? Math.max(0, 96 - spacerHeight) : 'auto', marginBottom: -12 * (spacerHeight / 96), position: 'relative', zIndex: 35, overflow: 'visible' }}>
           <div
             style={{
               padding: 14,
               borderRadius: 10,
               backgroundColor: THEME.surface200,
               border: `1.5px solid ${localFrame >= 40 && !dropped ? THEME.accentLight : THEME.border}`,
-              boxShadow: localFrame >= 40 && !dropped ? '0 24px 48px rgba(0,0,0,0.65)' : 'none',
+              boxShadow: localFrame >= 40 && !dropped ? '0 12px 32px rgba(20, 40, 35, 0.12)' : 'none',
               transform: localFrame >= 40
                 ? `translate(${dragX}px, ${dragY}px) rotate(${dropped ? 0 : 2}deg) scale(${dropped ? 1 : 1.03})`
                 : 'none',
@@ -565,32 +566,33 @@ const Feature2Pipeline: React.FC<{ localFrame: number; isVertical: boolean; copy
               <span style={{ fontSize: 11, color: THEME.emeraldLight, fontWeight: 600 }}>{copy.activeBadge}</span>
             </div>
             <div style={{ fontSize: 14, fontWeight: 700, color: THEME.textPrimary }}>Senior Full Stack Engineer</div>
-            <div style={{ fontSize: 12, color: THEME.textSecondary, marginTop: 4 }}>Acme Cloud • {copy.remoteWord}</div>
+            <div style={{ fontSize: 12, color: THEME.textSecondary, marginTop: 4 }}>Greenhouse • {copy.remoteWord}</div>
+          </div>
           </div>
 
-          <PipelineStaticCard title="Backend Engineer (FastAPI)" company="GitLab" tag={copy.staticCards.found1Tag} />
-          <PipelineStaticCard title="Platform Engineer" company="Stripe" tag={copy.staticCards.found2Tag} />
+          <PipelineStaticCard title="Backend Engineer (FastAPI)" company="Lisboa" tag={copy.staticCards.found1Tag} />
+          <PipelineStaticCard title="Platform Engineer" company={copy.remoteWord} tag={copy.staticCards.found2Tag} />
         </div>
 
         {/* Column 2: Applied */}
         <div style={{ backgroundColor: THEME.surface100, border: `1px solid ${THEME.border}`, borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${THEME.border}`, paddingBottom: 10 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: THEME.emeraldLight, textTransform: 'uppercase' }}>{copy.cols.applied}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: THEME.emeraldLight }}>{copy.cols.applied}</span>
             <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, backgroundColor: THEME.surface200, color: THEME.textPrimary }}>{col2Count}</span>
           </div>
-          <PipelineStaticCard title="Product Engineer" company="Linear" tag={copy.staticCards.applied1Tag} />
-          <PipelineStaticCard title="Cloud Developer" company="Vercel" tag={copy.staticCards.applied2Tag} />
+          <PipelineStaticCard title="Product Engineer" company="Porto" tag={copy.staticCards.applied1Tag} />
+          <PipelineStaticCard title="Cloud Developer" company={copy.remoteWord} tag={copy.staticCards.applied2Tag} />
         </div>
 
         {/* Column 3: Interview */}
         <div style={{ backgroundColor: THEME.surface100, border: `1.5px solid ${dropped ? THEME.emerald : THEME.border}`, borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${THEME.border}`, paddingBottom: 10 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: THEME.accentLight, textTransform: 'uppercase' }}>{copy.cols.interview}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: THEME.accentLight }}>{copy.cols.interview}</span>
             <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, backgroundColor: THEME.surface200, color: THEME.textPrimary }}>{col3Count}</span>
           </div>
           {spacerHeight > 1 && <div style={{ height: spacerHeight }} />}
-          <PipelineStaticCard title="Senior TypeScript Dev" company="Supabase" tag={copy.staticCards.interview1Tag} />
-          <PipelineStaticCard title="AI Systems Engineer" company="Anthropic" tag={copy.staticCards.interview2Tag} />
+          <PipelineStaticCard title="Senior TypeScript Dev" company="Braga" tag={copy.staticCards.interview1Tag} />
+          <PipelineStaticCard title="AI Systems Engineer" company="Lisboa" tag={copy.staticCards.interview2Tag} />
         </div>
       </div>
 
@@ -634,7 +636,7 @@ const Feature3Discord: React.FC<{ localFrame: number; isVertical: boolean; copy:
       {/* Left: Platform Webhook Settings */}
       <div style={{ padding: 22, borderRadius: 16, backgroundColor: THEME.surface100, border: `1px solid ${THEME.border}`, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(88, 101, 242, 0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#818cf8' }}>
+          <div style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: THEME.accentMuted, display: 'flex', alignItems: 'center', justifyContent: 'center', color: THEME.accent }}>
             <Bell className="w-5 h-5" />
           </div>
           <div>
@@ -669,7 +671,7 @@ const Feature3Discord: React.FC<{ localFrame: number; isVertical: boolean; copy:
 
         {sent && (
           <div style={{ height: 4, width: '100%', backgroundColor: THEME.surface200, borderRadius: 999, overflow: 'hidden' }}>
-            <div style={{ width: `${pulseProgress * 100}%`, height: '100%', backgroundColor: THEME.discord }} />
+            <div style={{ width: `${pulseProgress * 100}%`, height: '100%', backgroundColor: THEME.accent }} />
           </div>
         )}
       </div>
@@ -681,7 +683,7 @@ const Feature3Discord: React.FC<{ localFrame: number; isVertical: boolean; copy:
           borderRadius: 16,
           backgroundColor: '#1e1f22',
           border: '1px solid #35373c',
-          boxShadow: '0 28px 60px rgba(0, 0, 0, 0.55)',
+          boxShadow: 'none',
           opacity: interpolate(popupSpring, [0, 1], [0, 1]),
           transform: `translateY(${interpolate(popupSpring, [0, 1], [32, 0])}px) scale(${interpolate(popupSpring, [0, 1], [0.94, 1])})`,
           display: 'flex',
@@ -718,12 +720,12 @@ const Feature3Discord: React.FC<{ localFrame: number; isVertical: boolean; copy:
             {copy.embedTitle}
           </div>
           <div style={{ fontSize: 13, color: '#dbdee1', lineHeight: 1.45 }}>
-            <strong>Senior Full Stack Engineer</strong> — Acme Cloud
+            <strong>Senior Full Stack Engineer</strong>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, paddingTop: 4 }}>
             <div>
               <div style={{ fontSize: 11, color: '#949ba4', fontWeight: 700 }}>{copy.atsMatchLabel}</div>
-              <div style={{ fontSize: 14, color: THEME.emeraldLight, fontWeight: 700 }}>94%</div>
+              <div style={{ fontSize: 14, color: '#ffffff', fontWeight: 600 }}>{copy.sourceVal}</div>
             </div>
             <div>
               <div style={{ fontSize: 11, color: '#949ba4', fontWeight: 700 }}>{copy.locationLabel}</div>
@@ -731,7 +733,7 @@ const Feature3Discord: React.FC<{ localFrame: number; isVertical: boolean; copy:
             </div>
             <div>
               <div style={{ fontSize: 11, color: '#949ba4', fontWeight: 700 }}>{copy.livenessLabel}</div>
-              <div style={{ fontSize: 14, color: THEME.emeraldLight, fontWeight: 600 }}>{copy.livenessVal}</div>
+              <div style={{ fontSize: 14, color: '#6fd3a0', fontWeight: 600 }}>{copy.livenessVal}</div>
             </div>
           </div>
         </div>
@@ -797,7 +799,7 @@ const Feature4CVTemplates: React.FC<{ localFrame: number; isVertical: boolean; c
         {/* ATS Auditor Badge */}
         <div style={{ padding: 14, borderRadius: 12, backgroundColor: THEME.surface100, border: `1px solid ${THEME.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4" style={{ color: THEME.accent }} />
             <span style={{ fontSize: 13, fontWeight: 600, color: THEME.textPrimary }}>{copy.scoreLabel}</span>
           </div>
           <span style={{ fontFamily: FONTS.display, fontSize: 20, fontWeight: 700, color: THEME.emeraldLight }}>
@@ -813,7 +815,7 @@ const Feature4CVTemplates: React.FC<{ localFrame: number; isVertical: boolean; c
           borderRadius: 12,
           padding: 24,
           color: '#0f172a',
-          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.45)',
+          boxShadow: 'none',
           display: activeTemplate === 1 ? 'grid' : 'flex',
           gridTemplateColumns: activeTemplate === 1 ? '0.36fr 0.64fr' : undefined,
           flexDirection: activeTemplate === 1 ? undefined : 'column',
@@ -825,11 +827,11 @@ const Feature4CVTemplates: React.FC<{ localFrame: number; isVertical: boolean; c
           <>
             {/* 2-Column Split Preview */}
             <div style={{ backgroundColor: '#f1f5f9', borderRadius: 8, padding: 14, borderRight: `3px solid ${current.accent}` }}>
-              <div style={{ fontSize: 17, fontWeight: 800, color: '#0f172a' }}>Alex Morgan</div>
+              <div style={{ fontSize: 17, fontWeight: 700, color: '#0f172a' }}>Alex Morgan</div>
               <div style={{ fontSize: 11, fontWeight: 700, color: current.accent, marginTop: 2 }}>{copy.role2Col}</div>
               <div style={{ fontSize: 10, color: '#475569', marginTop: 10 }}>alex@example.com</div>
               <div style={{ fontSize: 10, color: '#475569' }}>{copy.remoteEu}</div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: current.accent, marginTop: 16, textTransform: 'uppercase' }}>{copy.skillsLabel}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: current.accent, marginTop: 16 }}>{copy.skillsLabel}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                 {['TypeScript', 'React', 'Python', 'FastAPI', 'AWS', 'Docker'].map(s => (
                   <span key={s} style={{ fontSize: 9, padding: '2px 6px', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: 4 }}>{s}</span>
@@ -851,7 +853,7 @@ const Feature4CVTemplates: React.FC<{ localFrame: number; isVertical: boolean; c
           <>
             {/* Linear Classic ATS or Tech Minimal */}
             <div style={{ borderBottom: `2px ${activeTemplate === 2 ? 'dashed' : 'solid'} ${current.accent}`, paddingBottom: 12 }}>
-              <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>Alex Morgan</div>
+              <div style={{ fontSize: 22, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>Alex Morgan</div>
               <div style={{ fontSize: 12, fontWeight: 700, color: current.accent }}>{copy.role1Col}</div>
             </div>
             <CVSection title={copy.summaryShortLabel} accent={current.accent}>
@@ -891,7 +893,7 @@ const Feature4CVTemplates: React.FC<{ localFrame: number; isVertical: boolean; c
 
 const CVSection: React.FC<{ title: string; accent: string; children: React.ReactNode }> = ({ title, accent, children }) => (
   <div>
-    <div style={{ fontSize: 11, fontWeight: 800, color: accent, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid #e2e8f0', paddingBottom: 3, marginBottom: 6 }}>
+    <div style={{ fontSize: 11, fontWeight: 700, color: accent, letterSpacing: 'normal', borderBottom: '1px solid #e2e8f0', paddingBottom: 3, marginBottom: 6 }}>
       {title}
     </div>
     <div style={{ fontSize: 11, color: '#334155', lineHeight: 1.5 }}>{children}</div>

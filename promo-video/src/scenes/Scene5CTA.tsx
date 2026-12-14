@@ -37,16 +37,6 @@ export const Scene5CTA: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 'en
       }}
     >
       {/* Crisp Architectural Grid */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `linear-gradient(to right, rgba(36, 50, 74, 0.25) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(36, 50, 74, 0.25) 1px, transparent 1px)`,
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 68% 60% at 50% 50%, black 35%, transparent 100%)',
-        }}
-      />
 
       <div
         style={{
@@ -80,8 +70,7 @@ export const Scene5CTA: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 'en
               fontFamily: FONTS.sans,
               fontSize: 13,
               fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
+              letterSpacing: 'normal',
               padding: '4px 10px',
               borderRadius: 999,
               backgroundColor: 'rgba(245, 158, 11, 0.14)',
@@ -164,7 +153,7 @@ export const Scene5CTA: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 'en
               display: 'inline-flex',
               alignItems: 'center',
               gap: 12,
-              boxShadow: '0 18px 42px rgba(37, 99, 235, 0.45)',
+              boxShadow: 'none',
             }}
           >
             <span>{copy.ctaButton}</span>

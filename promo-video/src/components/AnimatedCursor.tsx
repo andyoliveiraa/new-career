@@ -59,7 +59,7 @@ export const AnimatedCursor: React.FC<AnimatedCursorProps> = ({
             height: 36,
             borderRadius: '9999px',
             border: `2.5px solid ${THEME.accentLight}`,
-            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+            backgroundColor: THEME.accentMuted,
             transform: `scale(${rippleScale})`,
             opacity: rippleOpacity,
           }}

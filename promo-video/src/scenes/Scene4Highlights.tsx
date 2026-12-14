@@ -5,11 +5,11 @@ import { VIDEO_COPY, VideoLang } from '../copy';
 import { FONTS, THEME } from '../theme';
 
 const HIGHLIGHT_STYLE = [
-  { icon: Radar, color: '#3b82f6' },
-  { icon: Columns, color: '#10b981' },
-  { icon: Bell, color: '#818cf8' },
-  { icon: FileText, color: '#f59e0b' },
-  { icon: Globe, color: '#38bdf8' },
+  { icon: Radar, color: THEME.accentLight },
+  { icon: Columns, color: THEME.accentLight },
+  { icon: Bell, color: THEME.accentLight },
+  { icon: FileText, color: THEME.accentLight },
+  { icon: Globe, color: THEME.accentLight },
 ];
 
 export const Scene4Highlights: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 'en' }) => {
@@ -36,16 +36,6 @@ export const Scene4Highlights: React.FC<{ videoLang?: VideoLang }> = ({ videoLan
         fontFamily: FONTS.sans,
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `linear-gradient(to right, rgba(36, 50, 74, 0.22) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(36, 50, 74, 0.22) 1px, transparent 1px)`,
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 75% 65% at 50% 50%, black 30%, transparent 100%)',
-        }}
-      />
 
       <div
         style={{
@@ -67,9 +57,6 @@ export const Scene4Highlights: React.FC<{ videoLang?: VideoLang }> = ({ videoLan
             transform: `translateY(${interpolate(headSpring, [0, 1], [24, 0])}px)`,
           }}
         >
-          <div style={{ fontSize: 16, fontWeight: 700, color: THEME.accentLight, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>
-            {copy.eyebrow}
-          </div>
           <h2
             style={{
               margin: 0,
@@ -114,7 +101,7 @@ export const Scene4Highlights: React.FC<{ videoLang?: VideoLang }> = ({ videoLan
                   borderRadius: 16,
                   backgroundColor: THEME.surface100,
                   border: `1.5px solid ${THEME.border}`,
-                  boxShadow: '0 16px 36px rgba(0, 0, 0, 0.35)',
+                  boxShadow: 'none',
                   opacity: interpolate(badgeSpring, [0, 1], [0, 1]),
                   transform: `translateY(${interpolate(badgeSpring, [0, 1], [32, 0])}px) scale(${interpolate(badgeSpring, [0, 1], [0.9, 1])})`,
                   minWidth: isVertical ? 420 : 'auto',

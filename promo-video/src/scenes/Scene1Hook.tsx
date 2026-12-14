@@ -40,16 +40,6 @@ export const Scene1Hook: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 'e
       }}
     >
       {/* Clean Architectural Grid Backdrop */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `linear-gradient(to right, rgba(36, 50, 74, 0.28) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(36, 50, 74, 0.28) 1px, transparent 1px)`,
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 75% 65% at 50% 50%, black 35%, transparent 100%)',
-        }}
-      />
 
       <div
         style={{

@@ -26,16 +26,6 @@ export const Scene6OpenSourceBeta: React.FC<{ videoLang?: VideoLang }> = ({ vide
       }}
     >
       {/* Crisp Architectural Grid */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `linear-gradient(to right, rgba(36, 50, 74, 0.25) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(36, 50, 74, 0.25) 1px, transparent 1px)`,
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 70% 62% at 50% 50%, black 35%, transparent 100%)',
-        }}
-      />
 
       <div
         style={{
@@ -71,8 +61,7 @@ export const Scene6OpenSourceBeta: React.FC<{ videoLang?: VideoLang }> = ({ vide
               color: '#fbbf24',
               fontSize: isVertical ? 18 : 16,
               fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
+              letterSpacing: 'normal',
             }}
           >
             <FlaskConical className="w-4 h-4" />
@@ -86,13 +75,12 @@ export const Scene6OpenSourceBeta: React.FC<{ videoLang?: VideoLang }> = ({ vide
               gap: 8,
               padding: '8px 18px',
               borderRadius: 999,
-              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              backgroundColor: THEME.accentMuted,
               border: '1px solid rgba(16, 185, 129, 0.4)',
               color: THEME.emeraldLight,
               fontSize: isVertical ? 18 : 16,
               fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
+              letterSpacing: 'normal',
             }}
           >
             <Code2 className="w-4 h-4" />
@@ -140,7 +128,7 @@ export const Scene6OpenSourceBeta: React.FC<{ videoLang?: VideoLang }> = ({ vide
             borderRadius: 18,
             backgroundColor: THEME.surface100,
             border: `1.5px solid ${THEME.accent}`,
-            boxShadow: '0 24px 60px rgba(37, 99, 235, 0.22)',
+            boxShadow: 'none',
             display: 'flex',
             alignItems: 'center',
             gap: 16,

@@ -1,37 +1,34 @@
-import { loadFont as loadDMSans } from '@remotion/google-fonts/DMSans';
-import { loadFont as loadSpaceGrotesk } from '@remotion/google-fonts/SpaceGrotesk';
+import { loadFont as loadInstrumentSans } from '@remotion/google-fonts/InstrumentSans';
+import { loadFont as loadSchibstedGrotesk } from '@remotion/google-fonts/SchibstedGrotesk';
 
-const dmSans = loadDMSans('normal', {
-  weights: ['400', '500', '600', '700'],
-  subsets: ['latin'],
-});
-
-const spaceGrotesk = loadSpaceGrotesk('normal', {
-  weights: ['500', '600', '700'],
-  subsets: ['latin'],
-});
+// Mesmas fontes do site (DESIGN.md): Schibsted Grotesk 700 nos títulos, Instrument Sans no resto.
+const instrument = loadInstrumentSans('normal', { weights: ['400', '500', '600', '700'], subsets: ['latin'] });
+const schibsted = loadSchibstedGrotesk('normal', { weights: ['700'], subsets: ['latin'] });
 
 export const FONTS = {
-  sans: dmSans.fontFamily,
-  display: spaceGrotesk.fontFamily,
+  sans: instrument.fontFamily,
+  display: schibsted.fontFamily,
 };
 
+// Tema Dose (modo claro) convertido de frontend/src/styles/tokens.css. Um só acento verde.
 export const THEME = {
-  bg: '#090d16',
-  surface100: '#111827',
-  surface200: '#161f30',
-  surface300: '#1f293d',
-  border: '#24324a',
-  accent: '#2563eb',
-  accentHover: '#1d4ed8',
-  accentLight: '#3b82f6',
-  accentMuted: 'rgba(37, 99, 235, 0.14)',
-  textPrimary: '#f8fafc',
-  textSecondary: '#94a3b8',
-  textMuted: '#64748b',
-  emerald: '#10b981',
-  emeraldLight: '#34d399',
-  amber: '#f59e0b',
-  indigo: '#6366f1',
+  bg: '#faf7ef',
+  surface100: '#fffdf9',
+  surface200: '#f5f2eb',
+  surface300: '#eae7de',
+  border: '#cbd6c9',
+  borderStrong: '#9ba99d',
+  accent: '#007948',
+  accentHover: '#005f3a',
+  accentLight: '#005f3a',
+  accentMuted: '#a9e8c6',
+  accentInk: '#f8fdfa',
+  textPrimary: '#0c1c16',
+  textSecondary: '#26342f',
+  textMuted: '#4c5c55',
+  emerald: '#005f3a',
+  emeraldLight: '#005f3a',
+  amber: '#26342f',
+  indigo: '#007948',
   discord: '#5865F2',
 };
