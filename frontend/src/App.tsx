@@ -27,12 +27,38 @@ const ViewFallback: React.FC<{ label: string; fullScreen?: boolean }> = ({ label
   </div>
 );
 
+// Páginas legais com endereço próprio: /privacy e /rgpd.
+type LegalPage = 'rgpd' | 'privacy';
+const legalFromPath = (): LegalPage | null => {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === '/privacy' ? 'privacy' : path === '/rgpd' ? 'rgpd' : null;
+};
+
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const { showToast } = useToast();
   const { t } = useLanguage();
-  const [authView, setAuthView] = useState<'login' | 'register' | 'rgpd' | 'privacy'>('login');
-  const [legalOverlay, setLegalOverlay] = useState<'rgpd' | 'privacy' | null>(null);
+  const [authView, setAuthView] = useState<'login' | 'register' | LegalPage>(() => legalFromPath() ?? 'login');
+  const [legalOverlay, setLegalOverlay] = useState<LegalPage | null>(() => legalFromPath());
+
+  // O endereço acompanha a página legal aberta; o botão Voltar do browser fecha-a.
+  const currentLegal: LegalPage | null = isAuthenticated
+    ? legalOverlay
+    : authView === 'rgpd' || authView === 'privacy' ? authView : null;
+  useEffect(() => {
+    if (authLoading) return;
+    const target = currentLegal ? `/${currentLegal}` : '/';
+    if (window.location.pathname !== target) window.history.pushState(null, '', target);
+  }, [currentLegal, authLoading]);
+  useEffect(() => {
+    const onPop = () => {
+      const page = legalFromPath();
+      setLegalOverlay(page);
+      setAuthView(page ?? 'login');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'jobs' | 'cv-builder' | 'scrapers' | 'profile' | 'settings'>('dashboard');
   const [jobs, setJobs] = useState<Job[]>([]);

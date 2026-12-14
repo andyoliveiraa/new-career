@@ -17,10 +17,20 @@
 		reverse_proxy backend:8000
 	}
 
-	# Frontend estático (build Vite copiado para /srv na imagem web)
+	# Frontend estático (build Vite copiado para /srv na imagem web).
+	# Só as rotas da app servem index.html; um endereço desconhecido recebe 404.html com status 404.
 	handle {
 		root * /srv
-		try_files {path} /index.html
+		@app path / /privacy /rgpd /admin /admin/*
+		rewrite @app /index.html
 		file_server
+	}
+
+	handle_errors 404 {
+		root * /srv
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
 	}
 }

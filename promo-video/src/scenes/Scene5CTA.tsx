@@ -71,7 +71,7 @@ export const Scene5CTA: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 'en
             transform: `scale(${interpolate(logoSpring, [0, 1], [0.85, 1])})`,
           }}
         >
-          <Img src={staticFile('nc-mark.svg')} style={{ width: 52, height: 52, borderRadius: 14 }} />
+          <Img src={staticFile('nc-mark.svg')} alt="" width={52} height={52} style={{ width: 52, height: 52, borderRadius: 14 }} />
           <span style={{ fontFamily: FONTS.display, fontSize: 32, fontWeight: 700, color: THEME.textPrimary, letterSpacing: '-0.02em' }}>
             New Career
           </span>

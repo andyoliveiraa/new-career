@@ -130,7 +130,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
       >
         {/* Brand */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Img src={staticFile('nc-mark.svg')} style={{ width: 30, height: 30, borderRadius: 8 }} />
+          <Img src={staticFile('nc-mark.svg')} alt="" width={30} height={30} style={{ width: 30, height: 30, borderRadius: 8 }} />
           <span
             style={{
               fontFamily: FONTS.display,

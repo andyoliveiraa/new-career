@@ -25,7 +25,7 @@ window.addEventListener('load', () => {
 // Qualquer outro endereço mostra a página 404 em vez da app.
 const path = window.location.pathname;
 const isAdmin = path.startsWith('/admin');
-const isApp = path === '/' || path === '/index.html';
+const isApp = ['/', '/index.html', '/privacy', '/rgpd'].includes(path.replace(/(.)\/+$/, '$1'));
 const Root = lazy(() =>
   isAdmin ? import('./AdminApp.tsx') : isApp ? import('./App.tsx') : import('./components/NotFoundView.tsx'),
 );

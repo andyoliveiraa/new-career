@@ -7,6 +7,7 @@ import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { OnboardingResult, ProfileExperience, ProfileEducation, ProfileLanguage, ProfileCertification, ProfileProject } from '../types';
+import { OnboardingFileSlot } from './OnboardingFileSlot';
 import { SkillsTagEditor } from './SkillsTagEditor';
 import { ExperiencesEditor } from './ExperiencesEditor';
 import { EducationsEditor } from './EducationsEditor';
@@ -30,10 +31,6 @@ export const OnboardingWizard: React.FC = () => {
   const [applicationsFile, setApplicationsFile] = useState<File | null>(null);
   const [outputZipFile, setOutputZipFile] = useState<File | null>(null);
 
-  const cvInputRef = useRef<HTMLInputElement>(null);
-  const profileInputRef = useRef<HTMLInputElement>(null);
-  const appsInputRef = useRef<HTMLInputElement>(null);
-  const outputZipInputRef = useRef<HTMLInputElement>(null);
 
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
@@ -379,160 +376,14 @@ export const OnboardingWizard: React.FC = () => {
                   </div>
 
                   <div className="space-y-3 mb-6">
-                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-control bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-ink flex items-center gap-2">
-                            <span>{t('onboarding.cvFileTitle')}</span>
-                            <span className="text-sm text-muted bg-paper-3 px-2 rounded-control border border-rule">
-                              {t('common.required')}
-                            </span>
-                          </div>
-                          <div className="text-sm text-muted mt-1">
-                            {t('onboarding.cvFilePath')}
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <input
-                          type="file"
-                          accept=".md"
-                          ref={cvInputRef}
-                          aria-label={t('onboarding.selectMd')}
-                          tabIndex={-1}
-                          onChange={(e) => setCvFile(e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => cvInputRef.current?.click()}
-                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
-                            cvFile
-                              ? 'bg-paper-2 border-rule-strong text-success'
-                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
-                          }`}
-                        >
-                          {cvFile ? cvFile.name : t('onboarding.selectMd')}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
-                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-ink">
-                            {t('onboarding.profileFileTitle')}
-                          </div>
-                          <div className="text-sm text-muted mt-1">
-                            {t('onboarding.profileFilePath')}
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <input
-                          type="file"
-                          accept=".yml,.yaml"
-                          ref={profileInputRef}
-                          aria-label={t('onboarding.profileFileTitle')}
-                          tabIndex={-1}
-                          onChange={(e) => setProfileFile(e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => profileInputRef.current?.click()}
-                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
-                            profileFile
-                              ? 'bg-paper-2 border-rule-strong text-success'
-                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
-                          }`}
-                        >
-                          {profileFile ? profileFile.name : t('onboarding.selectYml')}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
-                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-ink">
-                            {t('onboarding.appsFileTitle')}
-                          </div>
-                          <div className="text-sm text-muted mt-1">
-                            {t('onboarding.appsFilePath')}
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <input
-                          type="file"
-                          accept=".md"
-                          ref={appsInputRef}
-                          aria-label={t('onboarding.appsFileTitle')}
-                          tabIndex={-1}
-                          onChange={(e) => setApplicationsFile(e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => appsInputRef.current?.click()}
-                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
-                            applicationsFile
-                              ? 'bg-paper-2 border-rule-strong text-success'
-                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
-                          }`}
-                        >
-                          {applicationsFile ? applicationsFile.name : t('onboarding.selectMd')}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
-                          <Archive className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-ink">
-                            {t('onboarding.outputZipTitle')}
-                          </div>
-                          <div className="text-sm text-muted mt-1">
-                            {t('onboarding.outputZipPath')}
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <input
-                          type="file"
-                          accept=".zip"
-                          ref={outputZipInputRef}
-                          aria-label={t('onboarding.outputZipTitle')}
-                          tabIndex={-1}
-                          onChange={(e) => setOutputZipFile(e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => outputZipInputRef.current?.click()}
-                          className={`h-8 px-3 max-w-48 truncate rounded-control text-sm font-medium border transition-colors ${
-                            outputZipFile
-                              ? 'bg-paper-2 border-rule-strong text-success'
-                              : 'bg-paper-2 border-rule-strong text-ink hover:bg-paper-3'
-                          }`}
-                        >
-                          {outputZipFile ? outputZipFile.name : t('onboarding.selectZip')}
-                        </button>
-                      </div>
-                    </div>
+                    <OnboardingFileSlot icon={FileText} required title={t('onboarding.cvFileTitle')} hint={t('onboarding.cvFilePath')}
+                      accept=".md" file={cvFile} onFile={setCvFile} selectLabel={t('onboarding.selectMd')} inputLabel={t('onboarding.selectMd')} />
+                    <OnboardingFileSlot icon={FileText} title={t('onboarding.profileFileTitle')} hint={t('onboarding.profileFilePath')}
+                      accept=".yml,.yaml" file={profileFile} onFile={setProfileFile} selectLabel={t('onboarding.selectYml')} inputLabel={t('onboarding.profileFileTitle')} />
+                    <OnboardingFileSlot icon={FileText} title={t('onboarding.appsFileTitle')} hint={t('onboarding.appsFilePath')}
+                      accept=".md" file={applicationsFile} onFile={setApplicationsFile} selectLabel={t('onboarding.selectMd')} inputLabel={t('onboarding.appsFileTitle')} />
+                    <OnboardingFileSlot icon={Archive} title={t('onboarding.outputZipTitle')} hint={t('onboarding.outputZipPath')}
+                      accept=".zip" file={outputZipFile} onFile={setOutputZipFile} selectLabel={t('onboarding.selectZip')} inputLabel={t('onboarding.outputZipTitle')} />
                   </div>
 
                   <button

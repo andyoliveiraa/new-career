@@ -74,6 +74,9 @@ export const Scene2Reveal: React.FC<{ videoLang?: VideoLang }> = ({ videoLang = 
           >
             <Img
               src={staticFile('nc-mark.svg')}
+              alt=""
+              width={isVertical ? 112 : 104}
+              height={isVertical ? 112 : 104}
               style={{
                 width: isVertical ? 112 : 104,
                 height: isVertical ? 112 : 104,
