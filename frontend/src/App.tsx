@@ -28,10 +28,10 @@ const ViewFallback: React.FC<{ label: string; fullScreen?: boolean }> = ({ label
 );
 
 // Páginas legais com endereço próprio: /privacy e /rgpd.
-type LegalPage = 'rgpd' | 'privacy';
+type LegalPage = 'rgpd' | 'privacy' | 'terms';
 const legalFromPath = (): LegalPage | null => {
   const path = window.location.pathname.replace(/\/+$/, '');
-  return path === '/privacy' ? 'privacy' : path === '/rgpd' ? 'rgpd' : null;
+  return path === '/privacy' ? 'privacy' : path === '/rgpd' ? 'rgpd' : path === '/terms' ? 'terms' : null;
 };
 
 const AppContent: React.FC = () => {
@@ -44,7 +44,7 @@ const AppContent: React.FC = () => {
   // O endereço acompanha a página legal aberta; o botão Voltar do browser fecha-a.
   const currentLegal: LegalPage | null = isAuthenticated
     ? legalOverlay
-    : authView === 'rgpd' || authView === 'privacy' ? authView : null;
+    : authView === 'rgpd' || authView === 'privacy' || authView === 'terms' ? authView : null;
   useEffect(() => {
     if (authLoading) return;
     const target = currentLegal ? `/${currentLegal}` : '/';
@@ -250,7 +250,7 @@ const AppContent: React.FC = () => {
   }
 
   if (!isAuthenticated) {
-    if (authView === 'rgpd' || authView === 'privacy') {
+    if (authView === 'rgpd' || authView === 'privacy' || authView === 'terms') {
       return (
         <Suspense fallback={fullFallback}>
           <LegalView
@@ -268,6 +268,7 @@ const AppContent: React.FC = () => {
             onSwitchToLogin={() => setAuthView('login')}
             onOpenRgpd={() => setAuthView('rgpd')}
             onOpenPrivacy={() => setAuthView('privacy')}
+            onOpenTerms={() => setAuthView('terms')}
           />
         </Suspense>
       );
@@ -277,6 +278,7 @@ const AppContent: React.FC = () => {
         onSwitchToRegister={() => setAuthView('register')}
         onOpenRgpd={() => setAuthView('rgpd')}
         onOpenPrivacy={() => setAuthView('privacy')}
+            onOpenTerms={() => setAuthView('terms')}
       />
     );
   }
@@ -399,6 +401,13 @@ const AppContent: React.FC = () => {
           className="inline-flex min-h-hit items-center underline decoration-rule-strong transition-colors hover:text-ink"
         >
           {t('legal.privacyTab')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setLegalOverlay('terms')}
+          className="inline-flex min-h-hit items-center underline decoration-rule-strong transition-colors hover:text-ink"
+        >
+          {t('legal.termsTab')}
         </button>
       </footer>
     </div>

@@ -88,6 +88,11 @@ Import an existing Career-Ops setup, also when the app runs on a remote server:
 - Upload size limits, no secrets or exception text in API responses.
 - Hardened HTTP headers in Caddy (HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP).
 
+### 10. Legal pages
+- Three pages, each with its own address and in all 7 languages: **GDPR** (`/rgpd`), **Privacy and security** (`/privacy`) and **Terms of use** (`/terms`).
+- Linked from Sign in, Sign up and the app footer. The browser Back button closes them, and a direct link opens the right page with or without a session.
+- The terms describe what the app actually does: it is an organising tool, not a recruitment agency; AI output and ATS scores are estimates to review; API keys are the user's own and subject to each provider's terms. They were drafted from the product, not by a lawyer, so have them reviewed before relying on them legally.
+
 ---
 
 ## Design system
@@ -97,9 +102,11 @@ The interface was redesigned in December 2026. The rules live in [`DESIGN.md`](D
 - **Tokens only:** colours, 4px spacing, 3 radii, one neutral overlay shadow, a named z-index scale and motion durations. `tailwind.config.js` maps every utility to these variables, so off-scale classes do not exist.
 - **Light and dark mode** via `prefers-color-scheme`.
 - **Type:** Schibsted Grotesk 700 for headings, Instrument Sans 400/500 for everything else, tabular figures (`.num`) for numbers and dates.
-- **Icons:** one family, [lucide](https://lucide.dev/).
+- **Icons:** one family, [lucide](https://lucide.dev/), with a single 1.5px stroke (`--stroke-icon`).
 - **Shared components** in `index.css`: `nc-surface`, `nc-control`, `nc-label`, `nc-btn` (`--primary`, `--lg`), `nc-link`, `nc-alert`, `nc-spinner`.
-- **Accessibility:** visible labels on every field, 44px hit targets, `:focus-visible` rings, skip link, landmarks, `aria-pressed`/`aria-expanded` on toggles, live regions for status, and an inline confirmation before deleting profile items.
+- **Empty states with a next step:** no saved jobs offers a new search or adding a job by link; filters with no results offer to clear them; an empty dashboard points to the first search instead of showing zeros.
+- **Accessibility:** visible labels on every field, 44px hit targets, `:focus-visible` rings, skip link, landmarks, `aria-pressed`/`aria-expanded` on toggles, live regions for status, and an inline two-step confirmation before deleting profile items, API keys, the Discord webhook or the CV photo.
+- **Copy:** sentence case labels and plain wording in every language; no claims without a source.
 - **Checks:** `sloplint` (Hallmark) and `detect_slop.py` (Unmistakable) report no blocking findings on `frontend/src`.
 
 ---
@@ -110,6 +117,15 @@ The interface was redesigned in December 2026. The rules live in [`DESIGN.md`](D
 - **Translations on demand:** English ships in the main bundle; each other language is a separate file of about 12 kB gzip, loaded when chosen.
 - **Stale chunk recovery:** if a tab opened before a deploy requests a file that no longer exists, the page reloads once.
 - First visit downloads about 108 kB of gzipped JavaScript, down from 204 kB before the split.
+- **Smaller components:** the CV builder is split into `CVAuditPanel`, `CVPreviewToolbar`, `CVPhotoSettings` and `CVCreateTemplateModal`, and onboarding uses `OnboardingFileSlot`. No source file is over 1,000 lines.
+
+---
+
+## Routing, SEO and sharing
+
+- **App routes:** `/`, `/rgpd`, `/privacy`, `/terms` and `/admin`. Caddy serves `index.html` only for these; any other address gets `404.html` with a real **404** status, and so does a missing asset after a deploy.
+- **Metadata:** title, description, canonical URL, Open Graph and `twitter:card` with a 1200×630 `og-image.png`, and Schema.org JSON-LD.
+- **Crawlers:** `robots.txt` (blocks `/admin` and `/api/`), `sitemap.xml` and `llms.txt` in `frontend/public/`.
 
 ---
 
@@ -117,6 +133,7 @@ The interface was redesigned in December 2026. The rules live in [`DESIGN.md`](D
 
 ```text
 new-career/
+├── .github/workflows/ci.yml          # CI: frontend build and backend pytest on every push and pull request
 ├── .agents/skills/                   # UI/UX, design token and Unslop skills
 ├── AGENTS.md                         # Project rules: design, tests, deploy and GitHub sync
 ├── DESIGN.md                         # Design system (single source of truth for the UI)
@@ -146,11 +163,12 @@ new-career/
 ├── frontend/
 │   ├── Dockerfile                    # Vite build stage + Caddy runtime
 │   ├── index.html                    # Meta description, canonical, Open Graph, JSON-LD, noscript
+│   ├── public/                       # favicon, og-image.png, 404.html, robots.txt, sitemap.xml, llms.txt
 │   ├── src/
 │   │   ├── main.tsx                  # Picks the public app or /admin and loads it lazily
 │   │   ├── App.tsx                   # Public app shell (lazy views)
 │   │   ├── AdminApp.tsx              # Admin app
-│   │   ├── components/               # Views and shared parts (Navbar, StatusGlyph, ConfirmDeleteButton, editors)
+│   │   ├── components/               # Views and shared parts (Navbar, StatusGlyph, ConfirmDeleteButton, LegalView, NotFoundView, CV builder parts, editors)
 │   │   ├── context/                  # AuthContext, LanguageContext, ToastContext
 │   │   ├── i18n/                     # Dictionaries (en, pt, de, es, zh, ar, ko), loaded on demand
 │   │   ├── styles/tokens.css         # Design tokens, light and dark
@@ -260,7 +278,7 @@ Run them inside the backend image:
 docker compose build backend
 docker run --rm --env-file .env new-career-backend:latest python -m pytest backend/tests/ -v
 ```
-`deploy.sh` runs the same suite before every deploy and stops if any test fails.
+`deploy.sh` runs the same suite before every deploy and stops if any test fails. GitHub Actions (`.github/workflows/ci.yml`) also builds the frontend and runs the suite on every push to `main` and on pull requests.
 
 ---
 

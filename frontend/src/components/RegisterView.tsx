@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserPlus, AlertCircle, Scale, Lock } from 'lucide-react';
+import { UserPlus, AlertCircle, Scale, Lock, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LANGUAGES, type LanguageCode } from '../i18n';
@@ -9,9 +9,10 @@ interface RegisterViewProps {
   onSwitchToLogin: () => void;
   onOpenRgpd?: () => void;
   onOpenPrivacy?: () => void;
+  onOpenTerms?: () => void;
 }
 
-export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin, onOpenRgpd, onOpenPrivacy }) => {
+export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin, onOpenRgpd, onOpenPrivacy, onOpenTerms }) => {
   const { register } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const [fullName, setFullName] = useState('');
@@ -123,7 +124,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin, onO
         </section>
       </main>
 
-      {(onOpenRgpd || onOpenPrivacy) && (
+      {(onOpenRgpd || onOpenPrivacy || onOpenTerms) && (
         <footer className="mx-auto flex w-full max-w-container flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4 text-sm text-muted">
           {onOpenRgpd && (
             <button type="button" onClick={onOpenRgpd} className="inline-flex min-h-hit items-center gap-2 underline decoration-rule-strong transition-colors hover:text-ink">
@@ -133,6 +134,11 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin, onO
           {onOpenPrivacy && (
             <button type="button" onClick={onOpenPrivacy} className="inline-flex min-h-hit items-center gap-2 underline decoration-rule-strong transition-colors hover:text-ink">
               <Lock className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('legal.privacyButton')}
+            </button>
+          )}
+          {onOpenTerms && (
+            <button type="button" onClick={onOpenTerms} className="inline-flex min-h-hit items-center gap-2 underline decoration-rule-strong transition-colors hover:text-ink">
+              <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('legal.termsButton')}
             </button>
           )}
         </footer>

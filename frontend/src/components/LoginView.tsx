@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogIn, AlertCircle, Scale, Lock } from 'lucide-react';
+import { LogIn, AlertCircle, Scale, Lock, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
@@ -8,6 +8,7 @@ interface LoginViewProps {
   onSwitchToRegister: () => void;
   onOpenRgpd: () => void;
   onOpenPrivacy: () => void;
+  onOpenTerms: () => void;
 }
 
 // As etapas reais do registo de candidaturas, cada uma no seu compartimento (motivo 1 do DESIGN.md).
@@ -18,7 +19,7 @@ const STAGES = [
   { key: 'jobs.statusPositiva', tint: 'bg-tint-4' },
 ] as const;
 
-export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpenRgpd, onOpenPrivacy }) => {
+export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpenRgpd, onOpenPrivacy, onOpenTerms }) => {
   const { login } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const [email, setEmail] = useState('');
@@ -109,6 +110,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
         </button>
         <button type="button" onClick={onOpenPrivacy} className="inline-flex min-h-hit items-center gap-2 underline decoration-rule-strong transition-colors hover:text-ink">
           <Lock className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('legal.privacyButton')}
+        </button>
+        <button type="button" onClick={onOpenTerms} className="inline-flex min-h-hit items-center gap-2 underline decoration-rule-strong transition-colors hover:text-ink">
+          <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('legal.termsButton')}
         </button>
       </footer>
     </div>
