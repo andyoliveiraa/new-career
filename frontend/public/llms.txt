@@ -1,0 +1,16 @@
+# New Career
+
+> One register for your job applications. Save job listings in Portugal, check whether each one is still open, track every application and tailor your CV to each role, in a private account.
+
+New Career is a web application behind a sign-in. The public page is the sign-in screen; everything else requires an account.
+
+## Main features
+
+- Job search across configured sources, with results saved to a private register.
+- Check whether each saved listing is still open.
+- Track each application through its stages (available, applied, interview, offer, rejected, discarded).
+- CV builder with templates and an ATS check, and AI-assisted tailoring with the user's own API keys.
+
+## Links
+
+- Site: https://career.andydias.pt/

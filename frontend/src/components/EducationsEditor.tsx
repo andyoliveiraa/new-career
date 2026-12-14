@@ -173,7 +173,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
           onClick={() => setShowAddEdu(!showAddEdu)}
           className="nc-btn min-h-hit"
         >
-          <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
           {t('profile.addEducation')}
         </button>
       </div>
@@ -242,7 +242,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
               onClick={toggleNewInProgress}
               className={toggleClass(newInProgress)}
             >
-              <Clock className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <Clock className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               <span>{t('profile.eduInProgress')}</span>
             </button>
             <div className="flex justify-end gap-2">
@@ -329,7 +329,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                     onClick={toggleEditInProgress}
                     className={toggleClass(editInProgress)}
                   >
-                    <Clock className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    <Clock className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t('profile.eduInProgress')}</span>
                   </button>
                   <div className="flex justify-end gap-2">
@@ -344,7 +344,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                       {t('common.cancel')}
                     </button>
                     <button type="button" onClick={saveEdit} className="nc-btn min-h-hit">
-                      <Check className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                      <Check className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                       {t('common.save')}
                     </button>
                   </div>
@@ -363,7 +363,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                             {startYear ? t('profile.eduSinceYear', { year: startYear }) : edu.period}
                           </span>
                           <span className="inline-flex items-center gap-1 px-2 py-px rounded-pill border border-accent bg-accent-soft text-sm font-medium text-ink">
-                            <Clock className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                            <Clock className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                             <span>{t('profile.eduInProgressBadge')}</span>
                           </span>
                         </>
@@ -380,7 +380,7 @@ export const EducationsEditor: React.FC<EducationsEditorProps> = ({
                     className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors"
                     aria-label={t('common.edit')}
                   >
-                    <Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    <Pencil className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                   </button>
                   <ConfirmDeleteButton label={t('profile.removeEducation')} onConfirm={() => removeEducation(idx)} />
                 </div>

@@ -50,7 +50,7 @@ export const ExperiencesEditor: React.FC<ExperiencesEditorProps> = ({ experience
     <section aria-labelledby="experiences-editor-title" className={`nc-surface space-y-4 min-w-0 w-full ${compact ? 'p-3' : 'p-4'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="experiences-editor-title" className="text-lg text-ink">{t('profile.experiencesTitle', { count: experiences.length })}</h2>
-        <button type="button" aria-expanded={showAddExp} onClick={() => setShowAddExp(!showAddExp)} className="nc-btn min-h-hit"><Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />{t('profile.addExperience')}</button>
+        <button type="button" aria-expanded={showAddExp} onClick={() => setShowAddExp(!showAddExp)} className="nc-btn min-h-hit"><Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('profile.addExperience')}</button>
       </div>
       {showAddExp && <div className="border-t border-rule pt-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -71,10 +71,10 @@ export const ExperiencesEditor: React.FC<ExperiencesEditorProps> = ({ experience
             {field(`exp-edit-location-${idx}`, t('profile.expLocationPlaceholder'), editDraft.location || '', (value) => setEditDraft({ ...editDraft, location: value }))}
           </div>
           <div><label htmlFor={`exp-edit-bullets-${idx}`} className="nc-label">{t('profile.expBulletsPlaceholder')}</label><textarea id={`exp-edit-bullets-${idx}`} rows={3} value={editBulletsText} onChange={(e) => setEditBulletsText(e.target.value)} className="nc-control py-2 w-full" /></div>
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => { setEditingIndex(null); setEditDraft(null); }} className="nc-link min-h-hit px-2">{t('common.cancel')}</button><button type="button" onClick={saveEdit} className="nc-btn min-h-hit"><Check className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />{t('common.save')}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={() => { setEditingIndex(null); setEditDraft(null); }} className="nc-link min-h-hit px-2">{t('common.cancel')}</button><button type="button" onClick={saveEdit} className="nc-btn min-h-hit"><Check className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('common.save')}</button></div>
         </li> : <li key={idx} className="py-3 flex items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 flex-1 space-y-1"><p className="font-medium text-ink break-words">{exp.role}</p><p className="text-sm text-ink-2 break-words">{exp.company}</p><p className="flex flex-wrap gap-x-4 text-sm text-muted break-words"><span className="num">{exp.period}</span>{exp.location ? <span>{exp.location}</span> : null}</p>{exp.bullets && exp.bullets.length > 0 && <ul className="text-sm text-ink-2 list-disc ps-5 space-y-1 pt-1">{exp.bullets.map((b, bIdx) => <li key={bIdx}>{b}</li>)}</ul>}</div>
-          <div className="flex items-center gap-1 shrink-0"><button type="button" onClick={() => startEdit(idx)} className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors" aria-label={t('common.edit')}><Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" /></button><ConfirmDeleteButton label={t('profile.removeExperience')} onConfirm={() => removeExperience(idx)} /></div>
+          <div className="flex items-center gap-1 shrink-0"><button type="button" onClick={() => startEdit(idx)} className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors" aria-label={t('common.edit')}><Pencil className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" /></button><ConfirmDeleteButton label={t('profile.removeExperience')} onConfirm={() => removeExperience(idx)} /></div>
         </li>)}
       </ul>}
     </section>

@@ -42,12 +42,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               t.type === 'error' ? 'border-error' : t.type === 'success' ? 'border-accent' : 'border-rule-strong'
             }`}
           >
-            {t.type === 'success' && <CheckCircle2 className="mt-px h-icon-sm w-icon-sm shrink-0 text-accent-deep" strokeWidth={2} aria-hidden="true" />}
-            {t.type === 'error' && <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0 text-error" strokeWidth={2} aria-hidden="true" />}
-            {t.type === 'info' && <Info className="mt-px h-icon-sm w-icon-sm shrink-0 text-muted" strokeWidth={2} aria-hidden="true" />}
+            {t.type === 'success' && <CheckCircle2 className="mt-px h-icon-sm w-icon-sm shrink-0 text-accent-deep" strokeWidth={1.5} aria-hidden="true" />}
+            {t.type === 'error' && <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0 text-error" strokeWidth={1.5} aria-hidden="true" />}
+            {t.type === 'info' && <Info className="mt-px h-icon-sm w-icon-sm shrink-0 text-muted" strokeWidth={1.5} aria-hidden="true" />}
             <span className="flex-1">{t.message}</span>
             <button type="button" onClick={() => dismiss(t.id)} className="-m-2 flex h-hit w-hit shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:text-ink" aria-label="Close">
-              <X className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <X className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
         ))}

@@ -83,15 +83,15 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
                   className="absolute inset-y-0 right-0 flex w-hit items-center justify-center rounded-control text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-focus active:text-ink-2"
                 >
                   {showPwd
-                    ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                    : <Eye className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+                    ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+                    : <Eye className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
                 </button>
               </div>
             </div>
 
             {error && (
               <div role="alert" className="nc-alert nc-alert--error">
-                <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
@@ -105,7 +105,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
               {loading ? (
                 <><span className="nc-spinner" aria-hidden="true" /><span>Entrar</span></>
               ) : (
-                <><span>Entrar</span><LogIn className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" /></>
+                <><span>Entrar</span><LogIn className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" /></>
               )}
             </button>
           </form>

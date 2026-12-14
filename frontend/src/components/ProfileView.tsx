@@ -168,9 +168,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
           {saving ? (
             <span className="nc-spinner" aria-hidden="true" />
           ) : savedSuccess ? (
-            <CheckCircle2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+            <CheckCircle2 className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
           ) : (
-            <Save className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+            <Save className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
           )}
           {saving ? t('common.saving') : savedSuccess ? t('common.saved') : t('profile.saveChanges')}
         </button>
@@ -316,7 +316,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
               onClick={() => setShowAddProj(!showAddProj)}
               className="nc-btn min-h-hit"
             >
-              <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               {t('profile.addProject')}
             </button>
           </div>
@@ -413,7 +413,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
                 className="nc-btn min-h-hit"
                 aria-label={t('common.add')}
               >
-                <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
             {(profile.certifications || []).length > 0 && (
@@ -454,7 +454,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onSaved }) => {
               />
             </div>
             <button type="button" onClick={addFact} className="nc-btn min-h-hit">
-              <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               {t('common.add')}
             </button>
           </div>

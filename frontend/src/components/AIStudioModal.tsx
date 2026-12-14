@@ -168,8 +168,8 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
   const copyButton = (copied: boolean, onClick: () => void, idle: string) => (
     <button type="button" onClick={onClick} className="nc-btn">
       {copied
-        ? <Check className="h-icon-sm w-icon-sm text-accent-deep" strokeWidth={2} aria-hidden="true" />
-        : <Copy className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+        ? <Check className="h-icon-sm w-icon-sm text-accent-deep" strokeWidth={1.5} aria-hidden="true" />
+        : <Copy className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
       <span>{copied ? t('aiStudio.copied') : idle}</span>
     </button>
   );
@@ -210,7 +210,7 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
                   active ? 'border-accent text-ink' : 'border-transparent text-ink-2 hover:text-ink'
                 }`}
               >
-                <Icon className={`h-icon-sm w-icon-sm ${active ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={2} aria-hidden="true" />
+                <Icon className={`h-icon-sm w-icon-sm ${active ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={1.5} aria-hidden="true" />
                 {tab.label}
               </button>
             );
@@ -289,7 +289,7 @@ export const AIStudioModal: React.FC<AIStudioModalProps> = ({ job, onClose, onRe
                   </div>
                   {tailorResult.pdf_download_url && (
                     <button type="button" onClick={handleDownloadPDF} className="nc-btn nc-btn--primary">
-                      <Download className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                      <Download className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                       {t('aiStudio.downloadPdf')}
                     </button>
                   )}

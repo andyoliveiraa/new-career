@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { UserSettings, TestKeyResult, TestWebhookResult } from '../types';
 import { api } from '../api';
 import { useToast } from '../context/ToastContext';
@@ -6,9 +6,10 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LANGUAGES, type LanguageCode } from '../i18n';
 import { trackEvent } from '../firebase';
+import { ConfirmDeleteButton } from './ConfirmDeleteButton';
 import {
   CheckCircle2, AlertCircle, Eye, EyeOff, Save, ExternalLink,
-  ChevronDown, ChevronUp, ShieldCheck, Check, Trash2, Send
+  ChevronDown, ChevronUp, ShieldCheck, Check, Send
 } from 'lucide-react';
 
 interface KeyCardConfig {
@@ -266,8 +267,8 @@ export const SettingsView: React.FC = () => {
   const resultNote = (ok: boolean, title: string | undefined, message: string, details?: string) => (
     <div role={ok ? 'status' : 'alert'} className={`nc-alert ${ok ? '' : 'nc-alert--error'}`}>
       {ok
-        ? <CheckCircle2 className="mt-px h-icon-sm w-icon-sm shrink-0 text-accent-deep" strokeWidth={2} aria-hidden="true" />
-        : <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />}
+        ? <CheckCircle2 className="mt-px h-icon-sm w-icon-sm shrink-0 text-accent-deep" strokeWidth={1.5} aria-hidden="true" />
+        : <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />}
       <div className="min-w-0 space-y-1">
         {title && <p className="font-medium">{title}</p>}
         <p>{message}</p>
@@ -286,7 +287,7 @@ export const SettingsView: React.FC = () => {
         <button type="button" onClick={handleSaveSettings} disabled={saving} aria-busy={saving || undefined} className="nc-btn nc-btn--primary">
           {saving
             ? <span className="nc-spinner" aria-hidden="true" />
-            : <Save className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+            : <Save className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
           <span>{saving ? t('common.saving') : t('settings.saveSettings')}</span>
         </button>
       </header>
@@ -318,7 +319,7 @@ export const SettingsView: React.FC = () => {
             <p className="mt-1 text-sm text-muted">{t('settings.discordDesc')}</p>
           </div>
           <span className={`inline-flex items-center gap-2 text-sm ${webhookConfigured ? 'text-accent-deep' : 'text-muted'}`}>
-            {webhookConfigured && <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />}
+            {webhookConfigured && <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />}
             {webhookConfigured
               ? t('settings.configured', { masked: settings?.discord_webhook_url_masked || t('common.active') })
               : t('settings.notConfigured')}
@@ -350,21 +351,19 @@ export const SettingsView: React.FC = () => {
                 aria-pressed={showWebhookUrl}
               >
                 {showWebhookUrl
-                  ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                  : <Eye className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+                  ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+                  : <Eye className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
               </button>
             </div>
 
             {webhookConfigured && (
-              <button type="button" onClick={() => handleClearSecret('discord_webhook_url')} className={`${iconBtn} hover:text-error`} title={t('settings.removeWebhook')} aria-label={t('settings.removeWebhook')}>
-                <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-              </button>
+              <ConfirmDeleteButton label={t('settings.removeWebhook')} onConfirm={() => handleClearSecret('discord_webhook_url')} />
             )}
 
             <button type="button" onClick={handleTestWebhook} disabled={testingWebhook} aria-busy={testingWebhook || undefined} className="nc-btn">
               {testingWebhook
                 ? <span className="nc-spinner" aria-hidden="true" />
-                : <Send className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+                : <Send className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
               <span>{testingWebhook ? t('settings.testing') : t('settings.testWebhook')}</span>
             </button>
           </div>
@@ -413,8 +412,8 @@ export const SettingsView: React.FC = () => {
           >
             <span>{t('settings.discordGuideToggle')}</span>
             {showDiscordGuide
-              ? <ChevronUp className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-              : <ChevronDown className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+              ? <ChevronUp className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+              : <ChevronDown className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
           </button>
           {showDiscordGuide && (
             <ol id="settings-discord-guide" className="mt-2 max-w-measure space-y-2 text-sm text-ink-2">
@@ -433,7 +432,7 @@ export const SettingsView: React.FC = () => {
             <p className="mt-1 text-sm text-muted">{t('settings.apiKeysDesc')}</p>
           </div>
           <button type="button" onClick={handleTestAllKeys} className="nc-btn">
-            <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+            <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
             <span>{t('settings.testAllKeys')}</span>
           </button>
         </div>
@@ -456,14 +455,14 @@ export const SettingsView: React.FC = () => {
                     <span className="text-sm text-muted">{t(item.badgeKey)}</span>
                     {hasSaved && (
                       <span className="inline-flex items-center gap-2 text-sm text-accent-deep">
-                        <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                        <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />
                         {t('settings.keyConfigured', { masked: maskedPreview || '' })}
                       </span>
                     )}
                   </div>
                   <a href={item.docsUrl} target="_blank" rel="noreferrer" className="nc-link inline-flex min-h-hit items-center gap-2 text-sm">
                     {t('settings.getKey')}
-                    <ExternalLink className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    <ExternalLink className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                   </a>
                 </div>
 
@@ -495,15 +494,13 @@ export const SettingsView: React.FC = () => {
                         aria-pressed={isVisible}
                       >
                         {isVisible
-                          ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                          : <Eye className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+                          ? <EyeOff className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+                          : <Eye className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
                       </button>
                     </div>
 
                     {hasSaved && (
-                      <button type="button" onClick={() => handleClearSecret(item.field)} className={`${iconBtn} hover:text-error`} title={t('settings.removeKey')} aria-label={t('settings.removeKey')}>
-                        <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-                      </button>
+                      <ConfirmDeleteButton label={t('settings.removeKey')} onConfirm={() => handleClearSecret(item.field)} />
                     )}
 
                     <button type="button" onClick={() => handleTestKey(item.provider, item.field)} disabled={isTesting} aria-busy={isTesting || undefined} className="nc-btn">
@@ -537,7 +534,7 @@ export const SettingsView: React.FC = () => {
               <button key={opt.id} type="button" onClick={() => handleFieldChange('primary_ai_provider', opt.id)} aria-pressed={isSelected} className={choiceBtn(isSelected)}>
                 <span className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium text-ink">{opt.title}</span>
-                  {isSelected && <Check className="h-icon-sm w-icon-sm text-accent-deep" strokeWidth={2} aria-hidden="true" />}
+                  {isSelected && <Check className="h-icon-sm w-icon-sm text-accent-deep" strokeWidth={1.5} aria-hidden="true" />}
                 </span>
                 <span className="mt-1 block text-sm text-muted">{opt.desc}</span>
               </button>

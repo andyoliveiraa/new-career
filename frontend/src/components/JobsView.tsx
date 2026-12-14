@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import type { Job, ManualJobPayload } from '../types';
 import {
   Search, MapPin, ExternalLink, RefreshCw, Send,
-  Trash2, Columns, List, Plus, Download, ShieldCheck, X
+  Trash2, Columns, List, Plus, Download, ShieldCheck, X, ChevronDown
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { StatusGlyph } from './StatusGlyph';
 
 interface JobsViewProps {
   jobs: Job[];
+  totalJobs: number;
+  onStartScan: () => void;
   loading: boolean;
   onRefresh: () => void;
   onMarkApplied: (jobId: number) => void;
@@ -37,6 +39,8 @@ interface JobsViewProps {
 
 export const JobsView: React.FC<JobsViewProps> = ({
   jobs,
+  totalJobs,
+  onStartScan,
   loading,
   onRefresh,
   onMarkApplied,
@@ -67,6 +71,19 @@ export const JobsView: React.FC<JobsViewProps> = ({
   const [checkingLivenessId, setCheckingLivenessId] = useState<number | null>(null);
   const [checkingBatch, setCheckingBatch] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+
+  const hasFilters = Boolean(filterQuery || filterLocation || filterSource || filterStatus || filterLiveness || filterRemoteOnly);
+  // Sem vagas nenhumas: convida a pesquisar. Com filtros sem resultado: oferece limpar os filtros.
+  const showNoJobs = totalJobs === 0 || !hasFilters;
+  const clearFilters = () => {
+    setFilterQuery('');
+    setFilterLocation('');
+    setFilterSource('');
+    setFilterStatus('');
+    setFilterLiveness('');
+    setFilterRemoteOnly(false);
+  };
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [manualUrl, setManualUrl] = useState('');
@@ -151,7 +168,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setShowAddModal(true)} className="nc-btn nc-btn--primary">
-            <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+            <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
             {t('jobs.addJob')}
           </button>
 
@@ -165,27 +182,52 @@ export const JobsView: React.FC<JobsViewProps> = ({
           >
             {checkingBatch
               ? <span className="nc-spinner" aria-hidden="true" />
-              : <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+              : <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
             {checkingBatch ? t('jobs.checkingLiveness') : t('jobs.batchLiveness')}
           </button>
 
-          <button type="button" onClick={() => onExportJobs('csv')} className="nc-btn" title={t('jobs.exportCsvTooltip')}>
-            <Download className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-            CSV
-          </button>
-
-          <button type="button" onClick={() => onExportJobs('json')} className="nc-btn" title={t('jobs.exportJsonTooltip')}>
-            <Download className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
-            JSON
-          </button>
+          <div
+            className="relative"
+            onKeyDown={(e) => { if (e.key === 'Escape') setExportOpen(false); }}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setExportOpen(false); }}
+          >
+            <button
+              type="button"
+              onClick={() => setExportOpen((o) => !o)}
+              aria-expanded={exportOpen}
+              aria-haspopup="menu"
+              disabled={jobs.length === 0}
+              className="nc-btn disabled:cursor-not-allowed"
+            >
+              <Download className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+              {t('jobs.exportMenu')}
+              <ChevronDown className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+            {exportOpen && (
+              <div role="menu" className="absolute end-0 z-dropdown mt-2 flex min-w-full flex-col rounded-control border border-rule bg-surface p-1">
+                {(['csv', 'json'] as const).map((format) => (
+                  <button
+                    key={format}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setExportOpen(false); onExportJobs(format); }}
+                    title={t(format === 'csv' ? 'jobs.exportCsvTooltip' : 'jobs.exportJsonTooltip')}
+                    className="min-h-control rounded-control px-3 text-start text-sm text-ink transition-colors hover:bg-paper-2"
+                  >
+                    {format.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div className="flex gap-1 rounded-control border border-rule p-1">
             <button type="button" onClick={() => setViewMode('list')} aria-pressed={viewMode === 'list'} className={toggleBtn(viewMode === 'list')}>
-              <List className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <List className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               {t('jobs.listMode')}
             </button>
             <button type="button" onClick={() => setViewMode('kanban')} aria-pressed={viewMode === 'kanban'} className={toggleBtn(viewMode === 'kanban')}>
-              <Columns className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <Columns className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               {t('jobs.kanbanMode')}
             </button>
           </div>
@@ -199,35 +241,39 @@ export const JobsView: React.FC<JobsViewProps> = ({
             title={t('jobs.refreshTooltip')}
             aria-label={t('jobs.refreshTooltip')}
           >
-            <RefreshCw className={`h-icon-sm w-icon-sm ${loading ? 'motion-safe:animate-spin' : ''}`} strokeWidth={2} aria-hidden="true" />
+            <RefreshCw className={`h-icon-sm w-icon-sm ${loading ? 'motion-safe:animate-spin' : ''}`} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </header>
 
-      <div className="nc-surface flex flex-wrap items-center gap-3 p-3">
-        <div className="relative w-full sm:w-auto sm:flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-icon-sm w-icon-sm -translate-y-1/2 text-muted" strokeWidth={2} aria-hidden="true" />
+      <div className="nc-surface space-y-3 p-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-icon-sm w-icon-sm -translate-y-1/2 text-muted" strokeWidth={1.5} aria-hidden="true" />
           <input
             type="text"
             aria-label={t('jobs.searchPlaceholder')}
             placeholder={t('jobs.searchPlaceholder')}
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
-            className="nc-control w-full pl-10"
+            className="nc-control w-full ps-10"
           />
         </div>
 
-        <div className="relative w-full sm:w-auto">
-          <MapPin className="pointer-events-none absolute left-3 top-1/2 h-icon-sm w-icon-sm -translate-y-1/2 text-muted" strokeWidth={2} aria-hidden="true" />
+        <div className="relative w-full sm:w-1/3">
+          <MapPin className="pointer-events-none absolute start-3 top-1/2 h-icon-sm w-icon-sm -translate-y-1/2 text-muted" strokeWidth={1.5} aria-hidden="true" />
           <input
             type="text"
             aria-label={t('jobs.locationPlaceholder')}
             placeholder={t('jobs.locationPlaceholder')}
             value={filterLocation}
             onChange={(e) => setFilterLocation(e.target.value)}
-            className="nc-control w-full pl-10"
+            className="nc-control w-full ps-10"
           />
         </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
 
         <select value={filterSource} onChange={(e) => setFilterSource(e.target.value)} aria-label={t('jobs.allSources')} className="nc-control text-sm">
           <option value="">{t('jobs.allSources')}</option>
@@ -271,13 +317,40 @@ export const JobsView: React.FC<JobsViewProps> = ({
           />
           <span>{t('jobs.remoteOnly')}</span>
         </label>
+
+        {hasFilters && (
+          <button type="button" onClick={clearFilters} className="nc-link min-h-hit px-2 text-sm">
+            {t('jobs.clearFilters')}
+          </button>
+        )}
+        </div>
       </div>
 
-      {viewMode === 'list' ? (
-        <div className="nc-surface overflow-hidden">
-          {jobs.length === 0 ? (
-            <p className="px-6 py-12 text-center text-ink-2">{t('jobs.emptyFiltered')}</p>
+      {jobs.length === 0 && !loading ? (
+        <div className="nc-surface px-6 py-12 text-center">
+          {showNoJobs ? (
+            <>
+              <p className="mx-auto max-w-measure text-ink-2">{t('jobs.emptyNoJobs')}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={onStartScan} className="nc-btn nc-btn--primary">
+                  <Search className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+                  {t('jobs.startScan')}
+                </button>
+                <button type="button" onClick={() => setShowAddModal(true)} className="nc-btn">
+                  <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
+                  {t('jobs.addJob')}
+                </button>
+              </div>
+            </>
           ) : (
+            <>
+              <p className="mx-auto max-w-measure text-ink-2">{t('jobs.emptyFiltered')}</p>
+              <button type="button" onClick={clearFilters} className="nc-btn mt-4">{t('jobs.clearFilters')}</button>
+            </>
+          )}
+        </div>
+      ) : viewMode === 'list' ? (
+        <div className="nc-surface overflow-hidden">
             <ul className="divide-y divide-rule">
               {jobs.map((j) => (
                 <li key={j.id} className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-paper md:flex-row md:items-center">
@@ -319,12 +392,12 @@ export const JobsView: React.FC<JobsViewProps> = ({
 
                     {j.application_status !== 'candidatado' && (
                       <button type="button" onClick={() => onMarkApplied(j.id)} className="nc-btn" title={t('jobs.applyTooltip')}>
-                        <Send className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                        <Send className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                         {t('jobs.applyBtn')}
                       </button>
                     )}
 
-                    <button type="button" onClick={() => onOpenJobAI(j)} className="nc-btn">
+                    <button type="button" onClick={() => onOpenJobAI(j)} className="nc-link min-h-hit px-2 text-sm">
                       {t('dashboard.aiStudio')}
                     </button>
 
@@ -337,7 +410,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                       title={t('jobs.checkLivenessTooltip')}
                       aria-label={t('jobs.checkLivenessTooltip')}
                     >
-                      <RefreshCw className={`h-icon-sm w-icon-sm ${checkingLivenessId === j.id ? 'motion-safe:animate-spin' : ''}`} strokeWidth={2} aria-hidden="true" />
+                      <RefreshCw className={`h-icon-sm w-icon-sm ${checkingLivenessId === j.id ? 'motion-safe:animate-spin' : ''}`} strokeWidth={1.5} aria-hidden="true" />
                     </button>
 
                     <a
@@ -348,7 +421,7 @@ export const JobsView: React.FC<JobsViewProps> = ({
                       title={t('jobs.openSourceTooltip')}
                       aria-label={t('jobs.openSourceTooltip')}
                     >
-                      <ExternalLink className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                      <ExternalLink className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                     </a>
 
                     {confirmDeleteId === j.id ? (
@@ -375,14 +448,13 @@ export const JobsView: React.FC<JobsViewProps> = ({
                         title={t('jobs.deleteTooltip')}
                         aria-label={t('jobs.deleteTooltip')}
                       >
-                        <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                        <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                       </button>
                     )}
                   </div>
                 </li>
               ))}
             </ul>
-          )}
         </div>
       ) : (
         <div className="flex gap-3 overflow-x-auto pb-4">

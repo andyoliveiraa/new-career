@@ -17,7 +17,7 @@
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Cor: papel quente, tinta verde-negra, um único verde para todos os sinais */
-  --color-paper: oklch(97.6% 0.011 88); --color-paper-2: oklch(96.5% 0.02 160); --color-paper-3: oklch(93% 0.036 160);
+  --color-paper: oklch(97.6% 0.011 88); --color-paper-2: oklch(96.2% 0.01 88); --color-paper-3: oklch(92.8% 0.012 88);
   --color-surface: oklch(99.4% 0.006 88);
   --color-ink: oklch(21% 0.025 170); --color-ink-2: oklch(31% 0.02 170); --color-muted: oklch(46% 0.024 165);
   --color-rule: oklch(86.5% 0.022 140); --color-rule-strong: oklch(72% 0.024 150);
@@ -42,6 +42,8 @@
   /* Controlos e layout */
   --control-h: 40px; --control-h-lg: 48px; --hit-target: 44px;
   --container: 1280px; --container-wide: 1600px; --measure: 68ch; --gutter: var(--space-6);
+  /* Construtor de CV: colunas laterais e altura da pré-visualização A4 (múltiplos de 4px) */
+  --cv-rail: 336px; --cv-audit: 344px; --cv-preview-h: 700px; --cv-preview-min: 680px; --cv-preview-max: 940px; --cv-preview-offset: 200px;
 
   /* Movimento: só estado, nunca decoração */
   --dur-micro: 140ms; --dur-short: 220ms; --dur-spin: 800ms; --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

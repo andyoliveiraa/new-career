@@ -53,7 +53,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ stats, recentJobs,
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={() => onNavigateTab('jobs')} className="nc-btn">{t('dashboard.viewJobs')}</button>
           <button type="button" onClick={() => onNavigateTab('scrapers')} className="nc-btn nc-btn--primary">
-            <Search className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />{t('dashboard.newScan')}
+            <Search className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('dashboard.newScan')}
           </button>
         </div>
       </header>
@@ -63,6 +63,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ stats, recentJobs,
           <h2 id="funnel-title" className="text-lg">{t('dashboard.funnelTitle')}</h2>
           <p className="text-sm text-muted">{t('dashboard.kpiTotal')} <span className="num font-medium text-ink">{stats.total_jobs}</span></p>
         </div>
+        {stats.total_jobs === 0 ? (
+          <div className="nc-surface px-6 py-12 text-center">
+            <p className="mx-auto max-w-measure text-ink-2">{t('dashboard.emptyFunnel')}</p>
+            <button type="button" onClick={() => onNavigateTab('scrapers')} className="nc-btn nc-btn--primary mt-4">
+              <Search className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('dashboard.newScan')}
+            </button>
+          </div>
+        ) : (
+        <>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {compartments.map((c) => (
             <li key={c.label} className={`flex min-w-0 flex-col justify-between gap-6 rounded-surface border border-rule p-4 ${c.tint}`}>
@@ -84,8 +93,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ stats, recentJobs,
             </div>
           ))}
         </dl>
+        </>
+        )}
       </section>
 
+      {stats.total_jobs > 0 && (
       <section aria-labelledby="recent-title" className="nc-surface p-6">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
           <h2 id="recent-title" className="text-lg">{t('dashboard.recentJobsTitle')}</h2>
@@ -95,7 +107,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ stats, recentJobs,
           <div className="border-t border-rule py-8">
             <p className="text-ink-2">{t('dashboard.emptyRecent')}</p>
             <button type="button" onClick={() => onNavigateTab('scrapers')} className="nc-btn mt-4">
-              <Search className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />{t('dashboard.newScan')}
+              <Search className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('dashboard.newScan')}
             </button>
           </div>
         ) : (
@@ -121,6 +133,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ stats, recentJobs,
           </ul>
         )}
       </section>
+      )}
 
       <div className="grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="activity-title">

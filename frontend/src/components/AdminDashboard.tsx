@@ -161,7 +161,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
             >
               {loading
                 ? <span className="nc-spinner" aria-hidden="true" />
-                : <RefreshCw className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+                : <RefreshCw className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
               <span>Atualizar</span>
             </button>
             <button
@@ -169,7 +169,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
               onClick={onLogout}
               className="nc-btn min-h-hit"
             >
-              <LogOut className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <LogOut className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               <span>Terminar sessão</span>
             </button>
           </div>
@@ -184,7 +184,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
 
         {error && (
           <div role="alert" className="nc-alert nc-alert--error">
-            <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+            <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
@@ -202,7 +202,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
           <div className="flex flex-wrap items-center justify-end gap-3 border-b border-rule p-4">
             <div className="relative w-full sm:max-w-sm">
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted" aria-hidden="true">
-                <Search className="h-icon-sm w-icon-sm" strokeWidth={2} />
+                <Search className="h-icon-sm w-icon-sm" strokeWidth={1.5} />
               </span>
               <label htmlFor="admin-user-search" className="sr-only">Pesquisar utilizadores</label>
               <input
@@ -270,7 +270,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                       <td className="whitespace-nowrap px-4 py-3 text-xs">
                         {user.has_completed_onboarding ? (
                           <span className="inline-flex items-center gap-1 font-medium text-accent-deep">
-                            <CheckCircle2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                            <CheckCircle2 className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                             Sim
                           </span>
                         ) : (
@@ -299,7 +299,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                   aria-label="Página anterior"
                   className="nc-btn min-h-hit w-hit px-0"
                 >
-                  <ChevronLeft className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                  <ChevronLeft className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -308,7 +308,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
                   aria-label="Página seguinte"
                   className="nc-btn min-h-hit w-hit px-0"
                 >
-                  <ChevronRight className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                  <ChevronRight className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
             </div>

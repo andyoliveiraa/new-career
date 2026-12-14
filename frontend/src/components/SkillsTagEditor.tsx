@@ -71,7 +71,7 @@ export const SkillsTagEditor: React.FC<SkillsTagEditorProps> = ({
           disabled={!newSkill.trim()}
           className="nc-btn shrink-0 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
           {t('common.add')}
         </button>
       </div>
@@ -90,7 +90,7 @@ export const SkillsTagEditor: React.FC<SkillsTagEditorProps> = ({
                 className="inline-flex h-hit w-hit items-center justify-center rounded-control text-muted hover:text-ink active:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                 aria-label={`${t('common.delete')} ${s}`}
               >
-                <X className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                <X className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </li>
           ))}

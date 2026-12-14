@@ -22,8 +22,13 @@ window.addEventListener('load', () => {
 });
 
 // Só se descarrega a app necessária: /admin não carrega a app pública e vice-versa.
-const isAdmin = window.location.pathname.startsWith('/admin');
-const Root = lazy(() => (isAdmin ? import('./AdminApp.tsx') : import('./App.tsx')));
+// Qualquer outro endereço mostra a página 404 em vez da app.
+const path = window.location.pathname;
+const isAdmin = path.startsWith('/admin');
+const isApp = path === '/' || path === '/index.html';
+const Root = lazy(() =>
+  isAdmin ? import('./AdminApp.tsx') : isApp ? import('./App.tsx') : import('./components/NotFoundView.tsx'),
+);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

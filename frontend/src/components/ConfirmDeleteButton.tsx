@@ -62,7 +62,7 @@ export const ConfirmDeleteButton: React.FC<ConfirmDeleteButtonProps> = ({ label,
       title={label}
       aria-label={label}
     >
-      <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+      <Trash2 className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
     </button>
   );
 };

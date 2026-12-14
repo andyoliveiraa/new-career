@@ -52,7 +52,7 @@ export const LegalView: React.FC<LegalViewProps> = ({
     <div className="min-h-dvh bg-paper text-ink">
       <header className="mx-auto flex w-full max-w-container flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <button type="button" onClick={onBack} className="nc-btn min-h-hit">
-          <ArrowLeft className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          <ArrowLeft className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
           <span>{backLabel || t('legal.backToLogin')}</span>
         </button>
 
@@ -64,7 +64,7 @@ export const LegalView: React.FC<LegalViewProps> = ({
               aria-pressed={page === 'rgpd'}
               className={tabClass(page === 'rgpd')}
             >
-              <Scale className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <Scale className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               <span>{t('legal.rgpdTab')}</span>
             </button>
             <button
@@ -73,7 +73,7 @@ export const LegalView: React.FC<LegalViewProps> = ({
               aria-pressed={page === 'privacy'}
               className={tabClass(page === 'privacy')}
             >
-              <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+              <ShieldCheck className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               <span>{t('legal.privacyTab')}</span>
             </button>
           </div>

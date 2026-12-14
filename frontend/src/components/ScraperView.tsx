@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { ScanRecord } from '../types';
 import { api } from '../api';
 import { useToast } from '../context/ToastContext';
@@ -218,7 +218,7 @@ export const ScraperView: React.FC<ScraperViewProps> = ({ onScanCompleted }) => 
           <button type="button" onClick={handleStartScan} disabled={scanning} aria-busy={scanning || undefined} className="nc-btn nc-btn--primary">
             {scanning
               ? <span className="nc-spinner" aria-hidden="true" />
-              : <Play className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />}
+              : <Play className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />}
             {scanning ? t('scraper.scanning') : t('scraper.startScan')}
           </button>
         </div>
@@ -264,8 +264,8 @@ export const ScraperView: React.FC<ScraperViewProps> = ({ onScanCompleted }) => 
                     <td className="py-3 pr-4 text-ink-2">{h.location || '-'}</td>
                     <td className="py-3 pr-4">
                       <span className={`inline-flex items-center gap-2 ${h.status === 'completed' ? 'text-accent-deep' : h.status === 'failed' ? 'text-error' : 'text-muted'}`}>
-                        {h.status === 'completed' && <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />}
-                        {h.status === 'failed' && <AlertCircle className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />}
+                        {h.status === 'completed' && <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />}
+                        {h.status === 'failed' && <AlertCircle className="h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />}
                         {h.status !== 'completed' && h.status !== 'failed' && <span className="nc-spinner" aria-hidden="true" />}
                         <span>{h.status}</span>
                       </span>

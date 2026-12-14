@@ -280,7 +280,7 @@ export const OnboardingWizard: React.FC = () => {
                 >
                   <div>
                     <div className="w-10 h-10 rounded-control bg-accent-soft text-accent flex items-center justify-center mb-3">
-                      <FolderSync className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+                      <FolderSync className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                     </div>
                     <h3 className="text-sm font-medium text-ink mb-1">
                       <span>{t('onboarding.optionCareerOpsTitle')}</span>
@@ -301,7 +301,7 @@ export const OnboardingWizard: React.FC = () => {
                 >
                   <div>
                     <div className="w-10 h-10 rounded-control bg-paper-3 text-muted flex items-center justify-center mb-3">
-                      <Layers className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+                      <Layers className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                     </div>
                     <h3 className="text-sm font-medium text-ink mb-1">
                       {t('onboarding.optionManualTitle')}
@@ -340,7 +340,7 @@ export const OnboardingWizard: React.FC = () => {
                         : 'text-muted hover:text-ink'
                     }`}
                   >
-                    <Shield className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    <Shield className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t('onboarding.privacyModeTab')}</span>
                   </button>
                   <button
@@ -353,7 +353,7 @@ export const OnboardingWizard: React.FC = () => {
                         : 'text-muted hover:text-ink'
                     }`}
                   >
-                    <Archive className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    <Archive className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                     <span>{t('onboarding.fullZipTab')}</span>
                   </button>
                 </div>
@@ -361,7 +361,7 @@ export const OnboardingWizard: React.FC = () => {
 
               {importError && (
                 <div role="alert" className="nc-alert nc-alert--error mb-4 flex items-start gap-2">
-                  <AlertCircle className="h-icon-sm w-icon-sm mt-0.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <AlertCircle className="h-icon-sm w-icon-sm mt-0.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <span>{importError}</span>
                 </div>
               )}
@@ -370,7 +370,7 @@ export const OnboardingWizard: React.FC = () => {
                 <div>
                   <div className="mb-4">
                     <h2 className="text-lg font-medium text-ink flex items-center gap-2">
-                      <Shield className="h-icon-sm w-icon-sm text-success" strokeWidth={2} aria-hidden="true" />
+                      <Shield className="h-icon-sm w-icon-sm text-success" strokeWidth={1.5} aria-hidden="true" />
                       <span>{t('onboarding.privacyModeTitle')}</span>
                     </h2>
                     <p className="text-sm text-muted mt-1">
@@ -382,7 +382,7 @@ export const OnboardingWizard: React.FC = () => {
                     <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-control bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                         </div>
                         <div>
                           <div className="text-sm font-medium text-ink flex items-center gap-2">
@@ -423,7 +423,7 @@ export const OnboardingWizard: React.FC = () => {
                     <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
-                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                         </div>
                         <div>
                           <div className="text-sm font-medium text-ink">
@@ -461,7 +461,7 @@ export const OnboardingWizard: React.FC = () => {
                     <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
-                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                          <FileText className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                         </div>
                         <div>
                           <div className="text-sm font-medium text-ink">
@@ -499,7 +499,7 @@ export const OnboardingWizard: React.FC = () => {
                     <div className="p-4 rounded-surface bg-paper border border-rule flex items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-control bg-paper-3 text-muted flex items-center justify-center shrink-0">
-                          <Archive className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                          <Archive className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                         </div>
                         <div>
                           <div className="text-sm font-medium text-ink">
@@ -558,7 +558,7 @@ export const OnboardingWizard: React.FC = () => {
                 <div>
                   <div className="mb-4">
                     <h2 className="text-lg font-medium text-ink flex items-center gap-2">
-                      <Archive className="h-icon-sm w-icon-sm text-accent" strokeWidth={2} aria-hidden="true" />
+                      <Archive className="h-icon-sm w-icon-sm text-accent" strokeWidth={1.5} aria-hidden="true" />
                       <span>{t('onboarding.fullZipTitle')}</span>
                     </h2>
                     <p className="text-sm text-muted mt-1">
@@ -584,7 +584,7 @@ export const OnboardingWizard: React.FC = () => {
                     {fullZipFile ? (
                       <span className="block">
                         <span className="flex items-center justify-center gap-2 text-sm font-medium text-success">
-                          <Check className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <Check className="h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />
                           <span className="min-w-0 break-all">{fullZipFile.name}</span>
                         </span>
                         <span className="mt-1 flex flex-wrap items-center justify-center gap-x-3 text-sm text-muted">
@@ -689,7 +689,7 @@ export const OnboardingWizard: React.FC = () => {
 
               {manualError && (
                 <div className="nc-alert nc-alert--error mb-4 flex items-start gap-2" role="alert">
-                  <AlertCircle className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <AlertCircle className="h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <span>{manualError}</span>
                 </div>
               )}
@@ -724,7 +724,7 @@ export const OnboardingWizard: React.FC = () => {
                     {attachedCvFile ? (
                       <span className="block">
                         <span className="flex items-center justify-center gap-2 text-sm font-medium text-success">
-                          <Check className="h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <Check className="h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />
                           <span className="min-w-0 break-all">{attachedCvFile.name}</span>
                         </span>
                         <span className="mt-1 flex flex-wrap items-center justify-center gap-x-3 text-sm text-muted">
@@ -777,7 +777,7 @@ export const OnboardingWizard: React.FC = () => {
               ) : (
                 <form onSubmit={handleManualSubmit} className="space-y-4">
                   <div className="flex items-start gap-3 border-l-2 border-success pl-3">
-                    <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0 text-success" strokeWidth={2} aria-hidden="true" />
+                    <CheckCircle2 className="h-icon-sm w-icon-sm shrink-0 text-success" strokeWidth={1.5} aria-hidden="true" />
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-ink">
                         {t('onboarding.reviewBannerTitle')}

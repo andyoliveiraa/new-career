@@ -72,7 +72,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
 
           {error && (
             <div role="alert" className="nc-alert nc-alert--error mt-6">
-              <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={2} aria-hidden="true" />
+              <AlertCircle className="mt-px h-icon-sm w-icon-sm shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -90,7 +90,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
               {loading ? (
                 <><span className="nc-spinner" aria-hidden="true" /><span>{t('app.loadingApp')}</span></>
               ) : (
-                <><span>{t('auth.loginButton')}</span><LogIn className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" /></>
+                <><span>{t('auth.loginButton')}</span><LogIn className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" /></>
               )}
             </button>
           </form>
@@ -105,10 +105,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
       <footer className="mx-auto flex w-full max-w-container flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4 text-sm text-muted">
         <span>{t('auth.privateNote')}</span>
         <button type="button" onClick={onOpenRgpd} className="inline-flex min-h-hit items-center gap-2 underline decoration-rule-strong transition-colors hover:text-ink">
-          <Scale className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />{t('legal.rgpdButton')}
+          <Scale className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('legal.rgpdButton')}
         </button>
         <button type="button" onClick={onOpenPrivacy} className="inline-flex min-h-hit items-center gap-2 underline decoration-rule-strong transition-colors hover:text-ink">
-          <Lock className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />{t('legal.privacyButton')}
+          <Lock className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />{t('legal.privacyButton')}
         </button>
       </footer>
     </div>

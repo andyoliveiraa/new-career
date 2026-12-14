@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, statsTo
             const isActive = activeTab === item.id;
             return (
               <button key={item.id} type="button" onClick={() => handleSelectTab(item.id)} aria-current={isActive ? 'page' : undefined} className={itemClass(isActive)}>
-                <Icon className={`h-icon-sm w-icon-sm shrink-0 ${isActive ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={2} aria-hidden="true" />
+                <Icon className={`h-icon-sm w-icon-sm shrink-0 ${isActive ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={1.5} aria-hidden="true" />
                 <span>{item.label}</span>
                 {item.badge !== undefined && <span className="num text-sm text-muted">{item.badge}</span>}
               </button>
@@ -79,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, statsTo
                 <span className="block truncate text-xs text-muted" title={user.email}>{user.email}</span>
               </span>
               <button type="button" onClick={logout} title={t('nav.logout')} aria-label={t('nav.logout')} className="flex h-hit w-hit items-center justify-center rounded-control text-muted transition-colors hover:bg-paper-2 hover:text-ink">
-                <LogOut className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                <LogOut className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, statsTo
               return (
                 <button key={item.id} type="button" onClick={() => handleSelectTab(item.id)} aria-current={isActive ? 'page' : undefined} className={`${itemClass(isActive)} min-h-hit justify-between`}>
                   <span className="flex items-center gap-3">
-                    <Icon className={`h-icon-sm w-icon-sm ${isActive ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={2} aria-hidden="true" />
+                    <Icon className={`h-icon-sm w-icon-sm ${isActive ? 'text-accent-deep' : 'text-muted'}`} strokeWidth={1.5} aria-hidden="true" />
                     <span>{item.label}</span>
                   </span>
                   {item.badge !== undefined && <span className="num text-sm text-muted">{item.badge}</span>}

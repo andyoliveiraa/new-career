@@ -81,7 +81,7 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
           onClick={() => setShowAddLang(!showAddLang)}
           className="nc-btn min-h-hit"
         >
-          <Plus className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+          <Plus className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
           {t('profile.addLanguage')}
         </button>
       </div>
@@ -205,7 +205,7 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
                       {t('common.cancel')}
                     </button>
                     <button type="button" onClick={saveEdit} className="nc-btn min-h-hit">
-                      <Check className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                      <Check className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                       {t('common.save')}
                     </button>
                   </div>
@@ -228,7 +228,7 @@ export const LanguagesEditor: React.FC<LanguagesEditorProps> = ({
                     className="h-hit w-hit inline-flex items-center justify-center rounded-control text-ink-2 hover:bg-paper-2 transition-colors"
                     aria-label={t('common.edit')}
                   >
-                    <Pencil className="h-icon-sm w-icon-sm" strokeWidth={2} aria-hidden="true" />
+                    <Pencil className="h-icon-sm w-icon-sm" strokeWidth={1.5} aria-hidden="true" />
                   </button>
                   <ConfirmDeleteButton label={t('profile.removeLanguage')} onConfirm={() => removeLanguage(idx)} />
                 </div>

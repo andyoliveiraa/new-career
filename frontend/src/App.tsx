@@ -309,6 +309,8 @@ const AppContent: React.FC = () => {
         {activeTab === 'jobs' && (
           <JobsView
             jobs={jobs}
+            totalJobs={stats.total_jobs}
+            onStartScan={() => setActiveTab('scrapers' as any)}
             loading={loading}
             onRefresh={loadData}
             onMarkApplied={handleMarkApplied}
