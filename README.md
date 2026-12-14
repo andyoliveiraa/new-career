@@ -8,193 +8,187 @@
 
 ---
 
-# 💼 New Career — Intelligent Job Platform & AI Career Ops
+# New Career: job platform and AI career ops
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-Unslop-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-**New Career** is a multi-user platform for intelligent job aggregation, real-time availability verification (*liveness check*), zero-hallucination ATS resume tailoring, and active application pipeline management.
+**New Career** is a multi-user platform for job aggregation, real-time availability checks (*liveness*), ATS resume tailoring based only on verified facts, and application pipeline tracking.
 
-The project combines the speed and resilience of asynchronous monitoring from [**V2-BOT_EMPREGO**](https://github.com/andyoliveiraa/V2-BOT_EMPREGO) and the evaluation and liveness rigor of [**career-ops**](https://github.com/career-ops-hq/career-ops), with a high-craft productivity interface built under [**Unslop**](.agents/skills/unslop/SKILL.md) design standards.
+It combines the asynchronous monitoring of [**V2-BOT_EMPREGO**](https://github.com/andyoliveiraa/V2-BOT_EMPREGO) with the evaluation and liveness approach of [**career-ops**](https://github.com/career-ops-hq/career-ops). The interface follows a closed design system documented in [`DESIGN.md`](DESIGN.md).
 
-Designed for both **local** execution and remote hosting on a **VPS (Linux / Docker)** with full multi-tenant user isolation and **7 interface languages** (English, Portuguese, German, Spanish, Simplified Chinese, Arabic with RTL, and Korean).
-
----
-
-## ✨ Key Features
-
-### 1. 👥 Multi-User Architecture, i18n & Secure Authentication
-- **JWT Session Management & Cryptographic Hashing**:
-  - Salted password hashing via `PBKDF2-HMAC-SHA256`.
-  - Authenticated sessions with JWT tokens (`PyJWT`) and credential rotation.
-- **Multi-Tenant Data Isolation**:
-  - Each user has a strictly isolated partition in **Firebase Firestore** (`users/{user_id}/profile`, `jobs`, `applications`, `scan_history`, `cv_templates`, `settings`).
-  - Different users operate 100% privately and independently.
-- **Multilingual UI & Per-User Language Persistence**:
-  - Supports **English** (default on Sign In & Sign Up), **Portuguese**, **German**, **Spanish**, **Mandarin Chinese**, **Arabic (RTL)**, and **Korean**.
-  - Users choose their preferred language during registration (`preferred_language`) and can update it anytime from the navbar or Settings.
-- **Dedicated Unslop Auth Views**:
-  - Clean **Sign In** and **Sign Up** screens with ergonomic typography, a calm neutral ramp, and real-time validation.
-
-### 2. 📦 Career-Ops Onboarding with VPS Support
-Enables instant migration for existing Career-Ops users and works seamlessly on remote servers (VPS):
-- **Privacy Mode (File-by-File Upload)**:
-  - 📝 **`cv.md`** (root) ➔ **Master Base CV** used as the foundation for all AI customizations.
-  - 📄 **`config/profile.yml`** ➔ Personal profile, skills, and verified facts.
-  - 📊 **`data/applications.md`** ➔ History of submitted jobs, fit scores, and notes.
-  - 📑 **`output.zip`** ➔ Compress only the `output/` folder of PDFs for secure upload.
-- **Fast Mode (Full Folder ZIP)**:
-  - Drag-and-drop your entire Career-Ops folder compressed as `.zip`. The VPS server unpacks it in a secure sandbox with *Zip Slip* protection, locates the files, and indexes everything automatically.
-- **Manual Mode (Start from Scratch)**:
-  - Quick setup for new users without prior history.
-
-### 3. 🚀 Multi-Source Scraping Engine
-- **Net-Empregos (Portugal)**: Native dedicated scraper supporting categories, districts/cities, sorting, and full job description extraction with `iso-8859-1` decoding.
-- **Career-Ops ATS Portals**: Direct queries to major tech companies' public job boards (Greenhouse, Lever, Ashby, Workday).
-- **Google Jobs**: Aggregation with smart fallbacks (SerpApi, JSearch).
-- **JobSpy Engine**: Aggregated scraping across LinkedIn, Indeed, Glassdoor, and ZipRecruiter.
-- **Duplicate Prevention**: Deterministic job hashing so listings are never duplicated.
-- **Geographic Filter**: Physical distance calculation in km via OpenStreetMap Nominatim and the Haversine formula.
-
-### 4. 🟢 Real-Time Availability Check (Liveness Engine)
-- **Zero-Token Layer**: Direct queries to public ATS JSON endpoints for instant closure checks without spending AI quotas or launching heavy browsers.
-- **Headless / HTTP Layer**: Inspection of closing markers ("job closed", "applications closed", "404 Not Found").
-- Immediate status badges: **Active**, **Expired**, or **Check**.
-
-### 5. 🎨 Modular CV Builder & Real-Time ATS Audit
-- **Multiple Saved CV Templates**:
-  - Create, duplicate, and switch between multiple CV templates (e.g., *Classic ATS*, *Modern Executive*, *Tech Minimalist*, *Compact Symmetrical*).
-  - Set a default template automatically used when tailoring applications.
-- **Interactive Block Builder**:
-  - Reorder sections (Summary, Skills, Work Experience, Education, Projects, Certifications, Languages) with arrow controls.
-  - Show or hide any block individually in one click.
-- **Full Color & Google Fonts Freedom**:
-  - Pick any color using `<input type="color">`, custom HEX values, or curated presets.
-  - **Google Fonts** typography: choose from popular options (Inter, Roboto, DM Sans, Plus Jakarta Sans, Outfit, Space Grotesk, Poppins, Montserrat, Lora, Merriweather) or enter **any font from the Google Fonts library** with dynamic loading.
-  - Optional photo (circular/rounded via URL or data URI) with automatic EEOC anti-discrimination compliance notice.
-- **Real-Time ATS Auditor (Score 0 to 100)**:
-  - Continuous compatibility evaluation against corporate ATS systems (Taleo, Workday, Greenhouse, Lever).
-  - Checks essential contact details, skill density, quantified metrics in bullet points, and layout safety.
-  - Instant alerts and pass/warning checklist with **Golden CV Tips** (Google XYZ formula, 6-second recruiter rule, etc.).
-
-### 6. 🎯 AI Career Studio & Zero-Hallucination CV Tailoring
-- **Template Selection**: Choose which CV design template to use when tailoring your resume for a specific job.
-- **Fit Audit & Match Score (0 to 100%)**: Detailed breakdown of aligned strengths and technical gaps relative to the posting.
-- **Surgical CV Tailoring**: Aligns your professional summary and real experience bullets to the posting's keywords while strictly respecting verified facts in your master profile.
-- **ATS-Friendly PDF Export**: Generates professional A4 PDF resumes via Playwright/HTML using the selected template's typography and accent colors.
-- **Cover Letter & LinkedIn Outreach**: Concise, persuasive cover letters free of corporate clichés, plus short recruiter connection notes.
-- **Interview Simulator (STAR+R)**: Likely behavioral and technical questions with structured STAR+R response angles.
-
-### 7. 📋 Application Pipeline ("Applied" Tracking)
-- Switch between **Dense List View** and a full **8-Column Kanban Board**.
-- Full workflow: *Available ➔ Evaluated ➔ Preparing ➔ Applied ➔ Interview ➔ Offer / Positive ➔ Rejected ➔ Discarded*.
-- **Manual Job Addition by URL**, **Batch Liveness Verification**, advanced filters (remote, liveness, sorting by match score/distance), and **CSV/JSON Export**.
-- One-click quick action to mark as applied and record the submission date.
-
-### 8. ⚙️ Settings Hub, Discord Webhook & Security
-- **Encryption at Rest & Masking**: API keys and webhook URLs are encrypted at rest (`Fernet`) and never exposed again in plaintext after saving.
-- **Real-Time Discord Webhook Notifications**:
-  - Automatic alerts when new jobs are discovered during scans **and** when an application advances to *Interview* or *Offer*.
-  - One-click **"Test Webhook"** button that sends a formatted embed and confirms delivery with Discord.
-- **Live API Key Validation & Automatic Fallback Cascade**:
-  - Real-time testing for **Google Gemini**, **OpenAI**, **Groq Cloud**, **SerpApi**, and **RapidAPI JSearch**.
-  - Automatic fallback cascade across configured AI providers before falling back to offline heuristic mode.
-- **Real-Time Scan Status**:
-  - Live progress tracking via `GET /api/scrapers/scan/{scan_id}` with real backend execution logs.
-
-### 9. 💎 Unslop Design Standard & Responsive Layout
-- **Single-Row Navbar & Mobile Menu**:
-  - Fixed height and restrained typography with `whitespace-nowrap` and smart truncation for long usernames.
-  - Expandable drawer menu for tablets and mobile devices.
-- **Collision-Free Kanban Pipeline**:
-  - Card headers protected against overflow (`min-w-0`, `truncate`, `shrink-0`) to prevent collisions between job titles, long company names, and location badges.
-- **Adaptive CV Studio**:
-  - Balanced 3-column responsive grid (Controls, A4 Preview, and ATS Audit) across laptops and ultra-wide displays.
-- **Comprehensive Master Profile**:
-  - Manages personal info, executive summary, technical skills, experiences, projects, certifications, languages, verified facts, and **Education**.
+It runs locally or on a Linux VPS with Docker, with per-user data isolation and **7 interface languages**: English, Portuguese, German, Spanish, Simplified Chinese, Arabic (RTL) and Korean.
 
 ---
 
-## 🏗️ Repository Architecture
+## Features
+
+### 1. Accounts, sessions and languages
+- **Password hashing** with salted `PBKDF2-HMAC-SHA256`.
+- **HttpOnly cookie sessions** with a CSRF guard (`X-Requested-With` header on every state-changing request). No tokens are kept in browser storage.
+- **Per-user isolation** in Firebase Firestore (`users/{user_id}/profile`, `jobs`, `applications`, `scan_history`, `cv_templates`, `settings`).
+- **7 languages**, with English as the default on Sign in and Sign up. The preferred language is saved per user and can be changed from the navbar or Settings.
+- **Separate admin area** at `/admin`, with its own HttpOnly cookie session (path `/api/admin`).
+
+### 2. Career-Ops onboarding
+Import an existing Career-Ops setup, also when the app runs on a remote server:
+- **Privacy mode (file by file):**
+  - `cv.md` → master CV used as the base for all tailoring.
+  - `config/profile.yml` → profile, skills and verified facts.
+  - `data/applications.md` → submitted applications, fit scores and notes.
+  - `output.zip` → only the `output/` folder of PDFs.
+- **Fast mode (full folder ZIP):** the server unpacks the archive in a sandbox with *Zip Slip* protection and indexes the files.
+- **Manual mode:** start from scratch.
+
+### 3. Job sources
+- **Net-Empregos (Portugal):** dedicated scraper with categories, districts/cities, sorting, pagination and full description extraction (`iso-8859-1` decoding).
+- **Career-Ops ATS portals:** public job boards on Greenhouse, Lever, Ashby and Workday.
+- **Google Jobs** through SerpApi or JSearch.
+- **JobSpy:** LinkedIn, Indeed, Glassdoor and ZipRecruiter.
+- **No duplicates:** deterministic job hashing.
+- **Distance filter:** km radius via OpenStreetMap Nominatim and the Haversine formula.
+
+### 4. Liveness checks
+- **Zero-token layer:** public ATS JSON endpoints, no AI quota and no browser.
+- **HTTP layer:** detection of closing markers ("job closed", "applications closed", 404).
+- Status shown as **Active**, **Expired** or **Check**, with an icon and a word, never colour alone.
+
+### 5. CV builder and ATS audit
+- **Multiple saved templates** that can be created, duplicated and set as default.
+- **Block editor:** reorder or hide sections (Summary, Skills, Experience, Education, Projects, Certifications, Languages).
+- **Colours and fonts:** colour picker, HEX values or presets, and any Google Fonts family with dynamic loading.
+- **Optional photo** with a notice about regions where recruiters reject photos.
+- **ATS score from 0 to 100**, updated as you edit: contact details, skill density, quantified bullets and layout safety, with a pass/warning checklist.
+
+### 6. AI Studio
+- **Fit audit and match score (0 to 100%)** with strengths and gaps for the role.
+- **CV tailoring** limited to the verified facts in the master profile.
+- **A4 PDF export** via Playwright, using the selected template.
+- **Cover letter and LinkedIn note.**
+- **Interview prep (STAR+R).**
+
+### 7. Application pipeline
+- Stages: *Available → Evaluated → Preparing → Applied → Interview → Offer → Rejected → Discarded*.
+- Manual job by URL, batch liveness check, filters (remote, liveness, sort by fit or distance) and CSV/JSON export.
+
+### 8. Settings and integrations
+- **Encryption at rest** (`Fernet`) for API keys and webhook URLs, which are only shown masked after saving.
+- **Discord webhook** for new jobs and for moves to *Interview* or *Offer*, with a test button.
+- **API key tests** for Google Gemini, OpenAI, Groq, SerpApi and RapidAPI JSearch, and an automatic fallback between AI providers before the offline heuristic mode.
+- **Live scan progress** via `GET /api/scrapers/scan/{scan_id}`.
+
+### 9. Security
+- SSRF guards on every outbound URL (private, loopback and metadata addresses are blocked).
+- Login and admin login rate limiting, backed by Redis.
+- Upload size limits, no secrets or exception text in API responses.
+- Hardened HTTP headers in Caddy (HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP).
+
+---
+
+## Design system
+
+The interface was redesigned in December 2026. The rules live in [`DESIGN.md`](DESIGN.md) and the values in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css).
+
+- **Tokens only:** colours, 4px spacing, 3 radii, one neutral overlay shadow, a named z-index scale and motion durations. `tailwind.config.js` maps every utility to these variables, so off-scale classes do not exist.
+- **Light and dark mode** via `prefers-color-scheme`.
+- **Type:** Schibsted Grotesk 700 for headings, Instrument Sans 400/500 for everything else, tabular figures (`.num`) for numbers and dates.
+- **Icons:** one family, [lucide](https://lucide.dev/).
+- **Shared components** in `index.css`: `nc-surface`, `nc-control`, `nc-label`, `nc-btn` (`--primary`, `--lg`), `nc-link`, `nc-alert`, `nc-spinner`.
+- **Accessibility:** visible labels on every field, 44px hit targets, `:focus-visible` rings, skip link, landmarks, `aria-pressed`/`aria-expanded` on toggles, live regions for status, and an inline confirmation before deleting profile items.
+- **Checks:** `sloplint` (Hallmark) and `detect_slop.py` (Unmistakable) report no blocking findings on `frontend/src`.
+
+---
+
+## Frontend performance
+
+- **Code splitting:** the public app and `/admin` are separate bundles. Jobs, Search, Profile, CV builder, Settings, AI Studio, Sign up, Onboarding and the legal pages load on demand.
+- **Translations on demand:** English ships in the main bundle; each other language is a separate file of about 12 kB gzip, loaded when chosen.
+- **Stale chunk recovery:** if a tab opened before a deploy requests a file that no longer exists, the page reloads once.
+- First visit downloads about 108 kB of gzipped JavaScript, down from 204 kB before the split.
+
+---
+
+## Repository layout
 
 ```text
 new-career/
-├── .agents/skills/                   # Integrated UI/UX, Design Tokens, and Unslop skills
-├── AGENTS.md                         # Active project design, deploy, and GitHub sync rules
-├── Caddyfile                         # Reverse proxy & automatic HTTPS config for career.andydias.pt
-├── deploy.sh                         # Docker deploy: build, containerized tests, Caddy validation, up -d & health checks
-├── docker-compose.yml                # Production stack (backend + web/Caddy, profile prod)
-├── docker-compose.dev.yml            # Development override (hot reload backend + Vite dev server)
+├── .agents/skills/                   # UI/UX, design token and Unslop skills
+├── AGENTS.md                         # Project rules: design, tests, deploy and GitHub sync
+├── DESIGN.md                         # Design system (single source of truth for the UI)
+├── Caddyfile                         # Reverse proxy and automatic HTTPS for career.andydias.pt
+├── deploy.sh                         # Build, containerised tests, Caddy validation, up -d, health checks
+├── docker-compose.yml                # Production stack: backend, redis, web (profile prod)
+├── docker-compose.dev.yml            # Development override (backend hot reload + Vite dev server)
 ├── data/                             # SQLite database (host volume, git-ignored)
 ├── secrets/                          # firebase-credentials.json (host volume, read-only, git-ignored)
+├── storage/                          # Per-user file storage (host volume, git-ignored)
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                   # FastAPI entrypoint with CORS and routers
-│   │   ├── config.py                 # Environment, JWT, and Firebase settings
-│   │   ├── firebase.py               # Multi-Tenant Firestore manager (Users, Jobs, CVs, Settings)
-│   │   ├── auth_utils.py             # PBKDF2 hashing and JWT helpers
+│   │   ├── main.py                   # FastAPI entrypoint
+│   │   ├── config.py                 # Environment, session and Firebase settings
+│   │   ├── firebase.py               # Multi-tenant Firestore manager
+│   │   ├── auth_utils.py             # Password hashing and session helpers
 │   │   ├── database.py               # Async SQLite (SQLAlchemy + aiosqlite)
 │   │   ├── models/                   # Entity models
-│   │   ├── schemas/                  # Pydantic V2 schemas (Auth, Jobs, Profile, CV Templates, Settings)
-│   │   ├── scrapers/                 # Scrapers (Net-Empregos, Google, JobSpy, ATS)
-│   │   ├── services/                 # Services: ATS Auditor, Discord Notifier, Key Tester, PDF Generator, AI Tailor
-│   │   ├── api/                      # REST routes (/auth, /jobs, /applications, /scrapers, /ai, /profile, /cv-templates, /settings)
-│   │   └── scripts/                  # Migration, reset, and Cloud Firestore sync scripts
-│   ├── tests/                        # Automated pytest suite (27 tests with multi-tenant isolation)
-│   ├── Dockerfile                    # Python 3.12 slim + Playwright Chromium image
-│   └── requirements.txt              # Python dependencies
+│   │   ├── schemas/                  # Pydantic v2 schemas
+│   │   ├── scrapers/                 # Net-Empregos, Google, JobSpy, ATS portals
+│   │   ├── services/                 # ATS auditor, Discord notifier, key tester, PDF generator, AI tailor
+│   │   ├── api/                      # REST routes (/auth, /jobs, /applications, /scrapers, /ai, /profile, /cv-templates, /settings, /analytics, /admin)
+│   │   └── scripts/                  # Migration, reset and Firestore sync scripts
+│   ├── tests/                        # pytest suite (79 tests)
+│   ├── Dockerfile                    # Python 3.12 slim + Playwright Chromium
+│   └── requirements.txt
 ├── frontend/
-│   ├── Dockerfile                    # Vite build stage + Caddy runtime image
+│   ├── Dockerfile                    # Vite build stage + Caddy runtime
+│   ├── index.html                    # Meta description, canonical, Open Graph, JSON-LD, noscript
 │   ├── src/
-│   │   ├── i18n/                     # Multilingual dictionaries (en, pt, de, es, zh, ar, ko)
-│   │   ├── components/               # LoginView, RegisterView, OnboardingWizard, Navbar, DashboardView, JobsView, CVBuilderView, SettingsView, AIStudioModal
+│   │   ├── main.tsx                  # Picks the public app or /admin and loads it lazily
+│   │   ├── App.tsx                   # Public app shell (lazy views)
+│   │   ├── AdminApp.tsx              # Admin app
+│   │   ├── components/               # Views and shared parts (Navbar, StatusGlyph, ConfirmDeleteButton, editors)
 │   │   ├── context/                  # AuthContext, LanguageContext, ToastContext
-│   │   ├── api.ts                    # Bearer-authenticated HTTP API client
-│   │   ├── types.ts                  # Strict TypeScript definitions
-│   │   └── App.tsx                   # Main application
-│   ├── tailwind.config.js            # Unslop style tokens
-│   └── package.json                  # React 19 + Tailwind CSS dependencies
-├── storage/                          # Partitioned per-user storage
-├── firebase-credentials.example.json # Google Cloud Firestore service account template
-├── sync-firebase.bat                 # 1-click Firebase Cloud sync script
-├── start.bat                         # Windows quick launcher
-├── start.ps1                         # PowerShell quick launcher
-└── README.md                         # Project documentation
+│   │   ├── i18n/                     # Dictionaries (en, pt, de, es, zh, ar, ko), loaded on demand
+│   │   ├── styles/tokens.css         # Design tokens, light and dark
+│   │   ├── index.css                 # Base layer and nc-* components
+│   │   ├── api.ts                    # Same-origin cookie-session API client
+│   │   └── types.ts                  # TypeScript definitions
+│   ├── tailwind.config.js            # Token-only Tailwind theme
+│   └── package.json                  # React 19, Vite 8, Tailwind CSS 3, lucide-react
+├── firebase-credentials.example.json # Service account template
+├── sync-firebase.bat                 # Firestore sync script
+├── start.bat / start.ps1             # Local launchers (Docker dev stack)
+└── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting started
 
-### 0. Configure Environment Variables
-Copy the configuration template in the project root and set a strong `JWT_SECRET`:
+### 0. Environment variables
 ```bash
 cp .env.example .env
 ```
-> In production (`APP_ENV=production`), be sure to set a strong `JWT_SECRET` (>= 32 characters) and restrict `CORS_ORIGINS`.
+> In production (`APP_ENV=production`) set a strong `JWT_SECRET` (32+ characters) and restrict `CORS_ORIGINS`. Values that contain `$` must be single-quoted in `.env`.
 
-### 1. Local Quick Start with Docker (recommended)
-Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/). Double-click `start.bat` or run in PowerShell:
+### 1. Local with Docker (recommended)
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/). Double-click `start.bat` or run:
 ```powershell
 .\start.ps1
 ```
-The script prepares `data/`, `storage/` and `secrets/` (copying an existing `new_career.db` / `firebase-credentials.json`), then runs:
+The script prepares `data/`, `storage/` and `secrets/` and runs:
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
-Backend with hot reload at `http://localhost:8000`, Vite frontend at `http://localhost:5173`.
+Backend with hot reload on `http://localhost:8000`, Vite on `http://localhost:5173`.
 
-Run the backend tests inside the image:
-```bash
-docker compose build backend
-docker run --rm --env-file .env new-career-backend:latest python -m pytest backend/tests/ -v
-```
+To point the local frontend at another backend, set `VITE_PROXY_TARGET` (for example `https://career.andydias.pt`) before `npm run dev`.
 
-### 2. Manual Setup (without Docker)
+### 2. Manual setup (without Docker)
 
 #### Backend
 ```bash
@@ -205,68 +199,70 @@ pip install -r requirements.txt
 cd ..
 PYTHONPATH=. uvicorn backend.app.main:app --reload --port 8000
 ```
-Interactive Swagger documentation is available at `http://localhost:8000/docs`.
+Swagger docs: `http://localhost:8000/docs`.
 
 #### Frontend
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev      # development server
+npm run build    # tsc -b && vite build
+npm run lint     # oxlint
 ```
-Open `http://localhost:5173` in your browser.
+> On Windows PowerShell with script execution disabled, use `npm.cmd` and `npx.cmd`.
 
 ---
 
-## 🌐 VPS Hosting (Linux / Ubuntu + Docker)
+## VPS hosting (Ubuntu + Docker)
 
-Because the platform uses direct browser uploads and relative storage (`storage/users/{user_id}/`), it is ready to run on any VPS:
-
-1. **Clone the repository on your VPS**:
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/andyoliveiraa/new-career.git
    cd new-career
    ```
-
-2. **Install Docker and configure the environment**:
+2. **Install Docker and configure the environment:**
    ```bash
    curl -fsSL https://get.docker.com | sh
    sudo usermod -aG docker "$USER"   # log out and back in afterwards
    cp .env.example .env              # fill in JWT_SECRET, VITE_FIREBASE_*, etc.
    mkdir -p secrets && cp /path/to/firebase-credentials.json secrets/
    ```
-
-3. **Build & Deploy**:
+3. **Build and deploy:**
    ```bash
    ./deploy.sh
    ```
-   `deploy.sh` prepares `data/`, `storage/` and `secrets/`, builds both images, runs the backend tests in a throwaway container, validates the `Caddyfile`, disables the legacy systemd units (`new-career-backend`, `caddy`) if still active, starts the stack with `docker compose --profile prod up -d`, and verifies the health checks. Ports 80 and 443 must be open so Caddy can obtain TLS certificates.
+   `deploy.sh` prepares `data/`, `storage/` and `secrets/`, builds both images, runs the backend tests in a throwaway container, validates the `Caddyfile`, disables the legacy systemd units (`new-career-backend`, `caddy`) if still active, starts the stack with `docker compose --profile prod up -d`, and checks that `http://127.0.0.1:8000/api/health` and the public site return HTTP 200. Ports 80 and 443 must be open for Caddy to obtain TLS certificates.
+4. **Updates:** on the production server a git `post-merge` hook runs `./deploy.sh` after each `git pull`, so `git pull --ff-only origin main` is enough to publish a new version.
 
 ---
 
-## 🔥 Firebase Firestore Configuration
+## Firebase Firestore
 
-The platform stores its database on **Google Cloud Firestore (Firebase)**:
-- Structured collections: `users`, `users/{user_id}/jobs`, `applications`, `profile`, `cv_templates`, `settings`, `scan_history`.
-- Includes an **automatic persistent local fallback** (`storage/local_firestore.json`) so everything works out of the box even offline or without cloud credentials.
+Data is stored in **Google Cloud Firestore**:
+- Collections: `users`, `users/{user_id}/jobs`, `applications`, `profile`, `cv_templates`, `settings`, `scan_history`.
+- A local fallback (`storage/local_firestore.json`) keeps everything working without cloud credentials.
 
-### Connecting to Your Firebase Cloud Project:
-1. Open the [Firebase Console](https://console.firebase.google.com/) and select your project (e.g., `new-career-9289e`).
+### Connecting your Firebase project
+1. Open the [Firebase Console](https://console.firebase.google.com/) and select your project.
 2. Enable Firestore under **Build > Firestore Database > Create database**.
-3. Go to **Project Settings (Gear icon) > Service Accounts > Generate new private key**.
-4. Save the downloaded JSON file to the repository root as `firebase-credentials.json`.
-5. Run [`sync-firebase.bat`](sync-firebase.bat) (or `PYTHONPATH=. python -m backend.app.scripts.sync_to_cloud_firestore`) to sync existing local data to Cloud Firestore.
+3. Go to **Project settings > Service accounts > Generate new private key**.
+4. Save the JSON file as `secrets/firebase-credentials.json` (Docker) or `firebase-credentials.json` in the repository root (manual setup).
+5. Run [`sync-firebase.bat`](sync-firebase.bat) (or `PYTHONPATH=. python -m backend.app.scripts.sync_to_cloud_firestore`) to copy existing local data to Firestore.
 
 ---
 
-## 🧪 Automated Tests
+## Tests
 
-The platform includes an automated suite of **27 pytest tests** covering JWT authentication, multi-tenant isolation, per-user language persistence, Career-Ops ZIP/privacy onboarding, Zip Slip and Path Traversal protection, API key encryption/masking, AI fallback cascade, STAR+R interview prep, CSV/JSON export, batch liveness checks, CV builder/ATS auditor, and scrapers:
+The backend has **79 pytest tests** covering authentication and cookie sessions, multi-tenant isolation, language persistence, Career-Ops onboarding, Zip Slip and path traversal, SSRF guards, rate limiting, upload limits, API key encryption and masking, AI fallback, interview prep, CSV/JSON export, liveness checks, the CV builder and ATS auditor, scrapers and first-party analytics.
 
+Run them inside the backend image:
 ```bash
-PYTHONPATH=. backend/.venv/bin/pytest backend/tests/ -v
+docker compose build backend
+docker run --rm --env-file .env new-career-backend:latest python -m pytest backend/tests/ -v
 ```
+`deploy.sh` runs the same suite before every deploy and stops if any test fails.
 
 ---
 
-## 📄 License
-Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+## License
+Distributed under the MIT License. See [LICENSE](LICENSE).
