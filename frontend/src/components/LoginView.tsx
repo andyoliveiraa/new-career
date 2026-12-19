@@ -9,8 +9,8 @@ interface LoginViewProps {
   onOpenRgpd: () => void;
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
+  onForgotPassword: () => void;
 }
-
 // As etapas reais do registo de candidaturas, cada uma no seu compartimento (motivo 1 do DESIGN.md).
 const STAGES = [
   { key: 'jobs.statusDisponivel', tint: 'bg-tint-5' },
@@ -19,7 +19,7 @@ const STAGES = [
   { key: 'jobs.statusPositiva', tint: 'bg-tint-4' },
 ] as const;
 
-export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpenRgpd, onOpenPrivacy, onOpenTerms }) => {
+export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpenRgpd, onOpenPrivacy, onOpenTerms, onForgotPassword }) => {
   const { login } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const [email, setEmail] = useState('');
@@ -87,6 +87,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister, onOpen
               <label htmlFor="login-password" className="nc-label">{t('auth.passwordLabel')}</label>
               <input id="login-password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('auth.passwordPlaceholder')} aria-invalid={error ? true : undefined} className="nc-control w-full" />
             </div>
+            <button type="button" onClick={onForgotPassword} className="nc-link text-sm">Esqueci-me da palavra-passe</button>
             <button type="submit" disabled={loading} aria-busy={loading || undefined} className="nc-btn nc-btn--primary nc-btn--lg w-full">
               {loading ? (
                 <><span className="nc-spinner" aria-hidden="true" /><span>{t('app.loadingApp')}</span></>

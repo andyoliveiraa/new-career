@@ -74,6 +74,26 @@ export const api = {
     return res.json();
   },
 
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    const res = await apiFetch('/auth/password-reset/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }, 'Não foi possível processar o pedido');
+    return res.json();
+  },
+
+  async confirmPasswordReset(token: string, password: string): Promise<{ message: string }> {
+    const res = await apiFetch('/auth/password-reset/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, password }) }, 'Não foi possível alterar a palavra-passe');
+    return res.json();
+  },
+
+  async confirmEmail(token: string): Promise<{ message: string }> {
+    const res = await apiFetch('/auth/verify-email/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) }, 'Não foi possível confirmar o email');
+    return res.json();
+  },
+
+  async requestEmailVerification(): Promise<{ message: string }> {
+    const res = await apiFetch('/auth/verify-email/request', { method: 'POST' }, 'Não foi possível reenviar o email');
+    return res.json();
+  },
+
   async getMe(): Promise<User> {
     const res = await apiFetch('/auth/me', {}, 'Session expired');
     return res.json();

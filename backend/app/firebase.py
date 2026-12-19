@@ -5,7 +5,9 @@ import os
 import tempfile
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from hashlib import sha256
+import secrets
 from typing import Any, Dict, List, Optional
 
 import firebase_admin
@@ -23,6 +25,7 @@ class FirebaseManager:
     _local_data: Dict[str, Any] = {
         "users": {},
         "user_data": {},
+        "auth_tokens": {},
         "metrics": {"global": {}, "daily": {}},
     }
 
@@ -89,6 +92,7 @@ class FirebaseManager:
                         self._local_data = {
                             "users": data.get("users", {}),
                             "user_data": data.get("user_data", {}),
+                            "auth_tokens": data.get("auth_tokens", {}),
                             "metrics": data.get("metrics", {"global": {}, "daily": {}}),
                         }
                 except Exception as e:
@@ -165,7 +169,9 @@ class FirebaseManager:
             "preferred_language": preferred_language or "en",
             "has_completed_onboarding": False,
             "created_at": now,
-            "updated_at": now
+            "updated_at": now,
+            "email_verified": False,
+            "email_verified_at": None
         }
 
         if self._is_live and self._db:
@@ -244,6 +250,51 @@ class FirebaseManager:
             self._local_data["users"][user_id] = user
             self._save_local_store()
         return user
+
+    async def create_auth_token(self, user_id: str, token_type: str, expires_minutes: int) -> str:
+        raw = secrets.token_urlsafe(32)
+        token_hash = sha256(raw.encode()).hexdigest()
+        now = datetime.now(timezone.utc)
+        token_doc = {"user_id": user_id, "type": token_type, "expires_at": (now + timedelta(minutes=expires_minutes)).isoformat(), "used_at": None}
+        if self._is_live and self._db:
+            try:
+                await self._run_cloud(lambda: self._db.collection("auth_tokens").document(token_hash).set(token_doc))
+            except Exception as e:
+                logger.warning("Aviso ao guardar token no Firestore: %s", e)
+        with self._lock:
+            self._local_data.setdefault("auth_tokens", {})[token_hash] = token_doc
+            self._save_local_store()
+        return raw
+
+    async def consume_auth_token(self, raw: str, token_type: str) -> Optional[Dict[str, Any]]:
+        token_hash = sha256(raw.encode()).hexdigest()
+        doc = None
+        if self._is_live and self._db:
+            try:
+                snap = await self._run_cloud(lambda: self._db.collection("auth_tokens").document(token_hash).get())
+                if snap.exists:
+                    doc = snap.to_dict()
+            except Exception as e:
+                logger.warning("Aviso ao ler token no Firestore: %s", e)
+        with self._lock:
+            doc = doc or self._local_data.setdefault("auth_tokens", {}).get(token_hash)
+        if not doc or doc.get("type") != token_type or doc.get("used_at"):
+            return None
+        try:
+            if datetime.fromisoformat(doc["expires_at"]) <= datetime.now(timezone.utc):
+                return None
+        except (KeyError, ValueError):
+            return None
+        doc["used_at"] = datetime.now(timezone.utc).isoformat()
+        if self._is_live and self._db:
+            try:
+                await self._run_cloud(lambda: self._db.collection("auth_tokens").document(token_hash).set(doc, merge=True))
+            except Exception as e:
+                logger.warning("Aviso ao consumir token no Firestore: %s", e)
+        with self._lock:
+            self._local_data.setdefault("auth_tokens", {})[token_hash] = doc
+            self._save_local_store()
+        return doc
 
     # ==================== PROFILE ====================
     async def get_profile(self, user_id: str) -> Dict[str, Any]:

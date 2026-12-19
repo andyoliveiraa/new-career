@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status, UploadFile, File
-from backend.app.rate_limit import client_ip, login_failures, register_limiter
+from backend.app.rate_limit import client_ip, login_failures, register_limiter, verify_email_limiter, password_reset_limiter
 import os
 from typing import Dict, Any, Optional
+from datetime import datetime, timezone
 from backend.app.config import settings
 from backend.app.schemas.auth import (
     UserRegister, UserLogin, UserResponse, TokenResponse,
-    UserPreferencesUpdate, ParseCVResponse,
+    UserPreferencesUpdate, ParseCVResponse, PasswordResetRequest, PasswordResetConfirm, EmailTokenRequest,
     CareerOpsOnboardingRequest, ManualOnboardingRequest, OnboardingResultResponse
 )
 from backend.app.auth_utils import (
@@ -19,7 +20,8 @@ from backend.app.auth_utils import (
 from backend.app.firebase import firebase_manager
 from backend.app.services.career_ops_importer import CareerOpsImporter
 from backend.app.services.cv_parser import CVParserService
-
+from backend.app.services.email_service import email_service
+from backend.app.auth_utils import verify_password
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 SESSION_MAX_AGE = settings.ACCESS_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
@@ -53,6 +55,7 @@ def _to_user_response(user: Dict[str, Any]) -> UserResponse:
         email=user["email"],
         preferred_language=user.get("preferred_language", "en"),
         has_completed_onboarding=user.get("has_completed_onboarding", False),
+        email_verified=user.get("email_verified", False),
         created_at=user.get("created_at")
     )
 
@@ -75,8 +78,12 @@ async def register(req: UserRegister, request: Request, response: Response):
         preferred_language=req.preferred_language,
     )
 
-    token = create_access_token({"sub": user["id"], "email": user["email"]})
+    token = create_access_token({"sub": user["id"], "email": user["email"], "session_version": user.get("session_version", 0)})
     await firebase_manager.record_metric("registers", user["id"])
+    if settings.EMAIL_ENABLED:
+        await email_service.send_welcome(user["email"], user["full_name"], user.get("preferred_language", "en"))
+        verify_token = await firebase_manager.create_auth_token(user["id"], "email_verify", settings.EMAIL_TOKEN_EXPIRE_MINUTES)
+        await email_service.send_action(user["email"], user["full_name"], verify_token, "verify", user.get("preferred_language", "en"))
     set_session_cookie(response, token, SESSION_MAX_AGE)
     return TokenResponse(
         access_token=token,
@@ -97,7 +104,7 @@ async def login(req: UserLogin, request: Request, response: Response):
             detail="Email ou palavra-passe incorretos."
         )
 
-    token = create_access_token({"sub": user["id"], "email": user["email"]})
+    token = create_access_token({"sub": user["id"], "email": user["email"], "session_version": user.get("session_version", 0)})
     await firebase_manager.record_metric("logins", user["id"])
     from datetime import datetime, timezone
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -108,6 +115,56 @@ async def login(req: UserLogin, request: Request, response: Response):
         token_type="bearer",
         user=_to_user_response(user)
     )
+
+
+@router.post("/password-reset/request")
+async def request_password_reset(req: PasswordResetRequest, request: Request):
+    key = f"{client_ip(request)}|{req.email.strip().lower()}"
+    password_reset_limiter.hit_or_raise(key)
+    user = await firebase_manager.get_user_by_email(req.email)
+    if user and settings.EMAIL_ENABLED:
+        token = await firebase_manager.create_auth_token(user["id"], "password_reset", settings.EMAIL_TOKEN_EXPIRE_MINUTES)
+        await email_service.send_action(user["email"], user["full_name"], token, "reset", user.get("preferred_language", "en"))
+    return {"message": "Se existir uma conta com este email, receberá instruções para recuperar o acesso."}
+
+
+@router.post("/password-reset/confirm")
+async def confirm_password_reset(req: PasswordResetConfirm):
+    password = req.password
+    token = req.token
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="A palavra-passe deve conter pelo menos 6 caracteres.")
+    token_doc = await firebase_manager.consume_auth_token(token, "password_reset")
+    if not token_doc:
+        raise HTTPException(status_code=400, detail="O link é inválido, expirou ou já foi utilizado.")
+    user = await firebase_manager.get_user_by_id(token_doc["user_id"])
+    if not user:
+        raise HTTPException(status_code=400, detail="O link é inválido, expirou ou já foi utilizado.")
+    await firebase_manager.update_user(user["id"], {"password_hash": hash_password(password), "session_version": user.get("session_version", 0) + 1})
+    if settings.EMAIL_ENABLED:
+        await email_service.send_password_changed(user["email"], user.get("preferred_language", "en"))
+    return {"message": "Palavra-passe alterada com sucesso."}
+
+
+@router.post("/verify-email/confirm")
+async def confirm_email(req: EmailTokenRequest):
+    token = req.token
+    token_doc = await firebase_manager.consume_auth_token(token, "email_verify")
+    if not token_doc:
+        raise HTTPException(status_code=400, detail="O link é inválido, expirou ou já foi utilizado.")
+    user = await firebase_manager.update_user(token_doc["user_id"], {"email_verified": True, "email_verified_at": datetime.now(timezone.utc).isoformat()})
+    if not user:
+        raise HTTPException(status_code=400, detail="O link é inválido, expirou ou já foi utilizado.")
+    return {"message": "Email confirmado com sucesso."}
+
+
+@router.post("/verify-email/request")
+async def request_email_verification(request: Request, current_user: Dict[str, Any] = Depends(get_current_user)):
+    verify_email_limiter.hit_or_raise(f"{client_ip(request)}|{current_user['id']}")
+    if not current_user.get("email_verified") and settings.EMAIL_ENABLED:
+        token = await firebase_manager.create_auth_token(current_user["id"], "email_verify", settings.EMAIL_TOKEN_EXPIRE_MINUTES)
+        await email_service.send_action(current_user["email"], current_user["full_name"], token, "verify", current_user.get("preferred_language", "en"))
+    return {"message": "Se necessário, enviámos um novo email de confirmação."}
 
 
 @router.post("/logout")

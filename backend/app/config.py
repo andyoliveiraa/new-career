@@ -45,6 +45,16 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # Email transacional (Amazon SES)
+    EMAIL_ENABLED: bool = False
+    EMAIL_PROVIDER: str = "ses"
+    EMAIL_FROM: str = "noreply@career.andydias.pt"
+    EMAIL_FROM_NAME: str = "New Career"
+    EMAIL_REPLY_TO: Optional[str] = "support@career.andydias.pt"
+    EMAIL_BASE_URL: str = "https://career.andydias.pt"
+    EMAIL_TOKEN_EXPIRE_MINUTES: int = 30
+    AWS_REGION: str = "eu-west-3"
+
     # Auth, Encryption & JWT Settings
     JWT_SECRET: str = INSECURE_DEFAULT_JWT_SECRET
     SETTINGS_ENCRYPTION_KEY: Optional[str] = None

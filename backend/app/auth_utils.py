@@ -99,4 +99,7 @@ async def get_current_user(request: Request, credentials: Optional[HTTPAuthoriza
     if not user:
         raise credentials_exception
 
+    if payload.get("session_version", 0) != user.get("session_version", 0):
+        raise credentials_exception
+
     return user

@@ -25,6 +25,19 @@ class UserRegister(BaseModel):
         return _normalize_language(v)
 
 
+class PasswordResetRequest(BaseModel):
+    email: str = Field(..., min_length=3)
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str = Field(..., min_length=16)
+    password: str = Field(..., min_length=6)
+
+
+class EmailTokenRequest(BaseModel):
+    token: str = Field(..., min_length=16)
+
+
 class UserPreferencesUpdate(BaseModel):
     preferred_language: SupportedLanguage = Field(..., description="Idioma preferido do utilizador")
 
@@ -45,6 +58,7 @@ class UserResponse(BaseModel):
     email: str
     preferred_language: str = "en"
     has_completed_onboarding: bool = False
+    email_verified: bool = False
     created_at: Optional[str] = None
 
 class TokenResponse(BaseModel):

@@ -156,10 +156,12 @@ def client_ip(request: Request) -> str:
 login_failures = SlidingWindowLimiter("login", limit=10, window_seconds=15 * 60)
 # Registrations: 20 per hour per ip
 register_limiter = SlidingWindowLimiter("register", limit=20, window_seconds=60 * 60)
+password_reset_limiter = SlidingWindowLimiter("password_reset", limit=5, window_seconds=60 * 60)
+verify_email_limiter = SlidingWindowLimiter("verify_email", limit=5, window_seconds=60 * 60)
 # Admin login failures: 5 per 15 min per ip
 admin_login_failures = SlidingWindowLimiter("admin_login", limit=5, window_seconds=15 * 60)
 
 
 def reset_all() -> None:
-    for lim in (login_failures, register_limiter, admin_login_failures):
+    for lim in (login_failures, register_limiter, admin_login_failures, password_reset_limiter, verify_email_limiter):
         lim.reset()

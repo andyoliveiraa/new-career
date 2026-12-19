@@ -11,6 +11,7 @@ import { trackEvent, trackPageView } from './firebase';
 
 // Vistas carregadas a pedido: cada uma vira um ficheiro JS separado.
 const RegisterView = lazy(() => import('./components/RegisterView').then((m) => ({ default: m.RegisterView })));
+const PasswordResetView = lazy(() => import('./components/PasswordResetView').then((m) => ({ default: m.PasswordResetView })));
 const OnboardingWizard = lazy(() => import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })));
 const JobsView = lazy(() => import('./components/JobsView').then((m) => ({ default: m.JobsView })));
 const ScraperView = lazy(() => import('./components/ScraperView').then((m) => ({ default: m.ScraperView })));
@@ -34,11 +35,13 @@ const legalFromPath = (): LegalPage | null => {
   return path === '/privacy' ? 'privacy' : path === '/rgpd' ? 'rgpd' : path === '/terms' ? 'terms' : null;
 };
 
+const resetTokenFromPath = () => new URLSearchParams(window.location.search).get('token');
+
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const { showToast } = useToast();
   const { t } = useLanguage();
-  const [authView, setAuthView] = useState<'login' | 'register' | LegalPage>(() => legalFromPath() ?? 'login');
+  const [authView, setAuthView] = useState<'login' | 'register' | 'reset' | LegalPage>(() => window.location.pathname === '/reset-password' ? 'reset' : (legalFromPath() ?? 'login'));
   const [legalOverlay, setLegalOverlay] = useState<LegalPage | null>(() => legalFromPath());
 
   // O endereço acompanha a página legal aberta; o botão Voltar do browser fecha-a.
@@ -250,6 +253,7 @@ const AppContent: React.FC = () => {
   }
 
   if (!isAuthenticated) {
+    if (authView === 'reset') return <PasswordResetView token={resetTokenFromPath() || undefined} onBack={() => setAuthView('login')} />;
     if (authView === 'rgpd' || authView === 'privacy' || authView === 'terms') {
       return (
         <Suspense fallback={fullFallback}>
@@ -279,6 +283,7 @@ const AppContent: React.FC = () => {
         onOpenRgpd={() => setAuthView('rgpd')}
         onOpenPrivacy={() => setAuthView('privacy')}
             onOpenTerms={() => setAuthView('terms')}
+        onForgotPassword={() => { window.history.pushState(null, '', '/reset-password'); setAuthView('reset'); }}
       />
     );
   }
